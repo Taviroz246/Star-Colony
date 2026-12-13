@@ -1,4 +1,4 @@
-# Star Colony 3
+# Star Colony 3.1
 
 A pixel-art space colony builder across six planets: Luna, Mars, Europa, Io, Titan and Gaia.
 
@@ -18,3 +18,16 @@ A pixel-art space colony builder across six planets: Luna, Mars, Europa, Io, Tit
 - On PC: drag with the mouse, scroll to zoom, click to build.
 
 Progress saves automatically on each device and browser.
+
+## Files (3.1)
+- `index.html`: the page
+- `style.css`: all styling, including the PC layout
+- `js/data.js`: icons, planets, buildings and pixel sprites
+- `js/engine.js`: save system, camera, map drawing and the simulation
+- `js/ui.js`: panels, buttons and input
+- `js/v31.js`: 3.1 features (Layout mode, Track, Upgrade all, info cards, Star Ranks, Megaprojects, export/import)
+- `js/status.js`: maintenance / update notices from `status.json`
+- `sw.js`: offline support. Bump `VERSION` and list any new file on every release.
+
+Saves carry over between updates from 3.1 on (versioned save with migrations in `js/engine.js`).
+Turn `"maintenance": true` in `status.json` on while working on an update to show players a notice.
