@@ -105,7 +105,8 @@ requestAnimationFrame(drawBg);
 const wc=document.getElementById('world'),wx=wc.getContext('2d');
 const view={s:1,z:0,cx:0,cy:0,ox:0,oy:0,dpr:1,ready:false};
 const G={x:0,y:0,w:1,h:1};
-function resizeWorld(){const r=document.getElementById('gridwrap').getBoundingClientRect();const dpr=Math.min(3,window.devicePixelRatio||1);view.dpr=dpr;wc.width=Math.round(innerWidth*dpr);wc.height=Math.round(innerHeight*dpr);G.x=r.left*dpr;G.y=r.top*dpr;G.w=Math.max(1,r.width*dpr);G.h=Math.max(1,r.height*dpr);if(S&&started)resetView()}
+if(window.ResizeObserver){let rq=0;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{if(typeof resizeWorld==='function')resizeWorld()})});setTimeout(()=>{ro.observe(wc);ro.observe(document.getElementById('gridwrap'))},0)}
+function resizeWorld(){const r=document.getElementById('gridwrap').getBoundingClientRect();const dpr=Math.min(3,window.devicePixelRatio||1);view.dpr=dpr;const cr=wc.getBoundingClientRect();wc.width=Math.max(1,Math.round(cr.width*dpr));wc.height=Math.max(1,Math.round(cr.height*dpr));G.x=(r.left-cr.left)*dpr;G.y=(r.top-cr.top)*dpr;G.w=Math.max(1,r.width*dpr);G.h=Math.max(1,r.height*dpr);const key=wc.width;if(S&&started){if(!view.ready||key!==view.key)resetView();else clampView()}view.key=key}
 const mapW=()=>P().size*TS, mapH=()=>TOP+P().size*TS;
 function fitScale(){const s=Math.min(G.w/(mapW()+TS*1.5),G.h/(mapH()+TS*1.5));return s>=1?Math.floor(s):s}
 function zoomSteps(){const f=fitScale(),mx=Math.max(Math.ceil(f),Math.floor(Math.min(G.w,G.h)/(4.5*TS)));const L=[f];for(let z=Math.floor(f)+1;z<=mx;z++)L.push(z);return L}
@@ -122,15 +123,16 @@ wc.addEventListener('pointerdown',e=>{if(!started)return;try{wc.setPointerCaptur
  if(ptrs.size===1){drag={x:e.clientX,y:e.clientY,cx:view.cx,cy:view.cy,moved:false};pinched=false}
  else if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)};pinched=true;if(drag)drag.moved=true}});
 wc.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(ptrs.size>=2&&pinch){const[a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y),r=wc.getBoundingClientRect(),mx=((a.x+b.x)/2-r.left)*view.dpr,my=((a.y+b.y)/2-r.top)*view.dpr;
+ if(ptrs.size>=2&&pinch){const[a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y),[mx,my]=toCv((a.x+b.x)/2,(a.y+b.y)/2);
   if(d/pinch.d>1.22){zoomBy(1,mx,my);pinch.d=d}else if(d/pinch.d<.82){zoomBy(-1,mx,my);pinch.d=d}return}
- if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)>8)drag.moved=true;if(drag.moved&&!pinched){view.cx=drag.cx-dx*view.dpr/view.z;view.cy=drag.cy-dy*view.dpr/view.z;clampView()}}});
+ if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)>8)drag.moved=true;if(drag.moved&&!pinched){const kx=wc.width/wc.getBoundingClientRect().width;view.cx=drag.cx-dx*kx/view.z;view.cy=drag.cy-dy*wc.height/wc.getBoundingClientRect().height/view.z;clampView()}}});
 const endPtr=e=>{if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;
  if(ptrs.size===0){if(drag&&!drag.moved&&!pinched)worldTap(e.clientX,e.clientY);drag=null}else if(ptrs.size===1){const[p]=[...ptrs.values()];drag={x:p.x,y:p.y,cx:view.cx,cy:view.cy,moved:true}}};
 wc.addEventListener('pointerup',endPtr);wc.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);if(ptrs.size===0){drag=null;pinch=null}});
-let wAcc=0,wT=0;wc.addEventListener('wheel',e=>{e.preventDefault();const now=performance.now();if(now-wT>250)wAcc=0;wT=now;wAcc+=e.deltaY*(e.deltaMode===1?40:1)*(e.ctrlKey?3:1);if(Math.abs(wAcc)<100)return;const r=wc.getBoundingClientRect();zoomBy(wAcc<0?1:-1,(e.clientX-r.left)*view.dpr,(e.clientY-r.top)*view.dpr);wAcc=0},{passive:false});
+let wAcc=0,wT=0;wc.addEventListener('wheel',e=>{e.preventDefault();const now=performance.now();if(now-wT>250)wAcc=0;wT=now;wAcc+=e.deltaY*(e.deltaMode===1?40:1)*(e.ctrlKey?3:1);if(Math.abs(wAcc)<100)return;zoomBy(wAcc<0?1:-1,...toCv(e.clientX,e.clientY));wAcc=0},{passive:false});
 wc.addEventListener('contextmenu',e=>{e.preventDefault();if(sel||moving!==null){sel=null;moving=null;renderBuild();toast('Cancelled')}});
-function worldTap(cxp,cyp){sfx('click');const r=wc.getBoundingClientRect(),n=P().size;const X=((cxp-r.left)*view.dpr-view.ox)/view.s,Y=((cyp-r.top)*view.dpr-view.oy)/view.s-TOP;
+function toCv(px,py){const r=wc.getBoundingClientRect();return[(px-r.left)*wc.width/r.width,(py-r.top)*wc.height/r.height]}
+function worldTap(cxp,cyp){sfx('click');const n=P().size,[qx,qy]=toCv(cxp,cyp);const X=(qx-view.ox)/view.s,Y=(qy-view.oy)/view.s-TOP;
  const tx=Math.floor(X/TS);let ty=Math.floor(Y/TS);if(tx<0||tx>=n||ty>=n||Y<-TS){if(P().col)toast(isDepo(S.cur,tx,ty)?'An unknown crystal deposit, outside your colony border.<br><span style="font-size:12px">Expand the map to reach it. Mining arrives in 3.5!</span>':'Outside colony border.<br><span style="font-size:12px">Expand the map to build here.</span>');return}
  const p=P(),placing=sel||moving!==null;
  if(!placing&&ty+1<n&&(ty<0||!p.grid[ty*MW+tx])){const below=p.grid[(ty+1)*MW+tx];if(below){const h=SPR[below.t].height,top=(ty+2)*TS-h;if(Y>=top){tileClick((ty+1)*MW+tx);return}}}
@@ -138,7 +140,7 @@ function worldTap(cxp,cyp){sfx('click');const r=wc.getBoundingClientRect(),n=P()
 
 // ================= WORLD RENDER =================
 let popAt={},parts=[],walkers=[],wKey='',meteors=[],rockets=[],wt=0,shipT={};
-function screenOf(i){const r=wc.getBoundingClientRect(),[x,y]=tileXY(i);return{x:r.left+(view.ox+(x*TS+8)*view.s)/view.dpr,y:r.top+(view.oy+(TOP+y*TS)*view.s)/view.dpr}}
+function screenOf(i){const r=wc.getBoundingClientRect(),[x,y]=tileXY(i);return{x:r.left+(view.ox+(x*TS+8)*view.s)*r.width/wc.width,y:r.top+(view.oy+(TOP+y*TS)*view.s)*r.height/wc.height}}
 function floatAt(i,txt,col){const p=screenOf(i),d=document.createElement('div');d.className='float';d.textContent=txt;if(col)d.style.color=col;d.style.left=Math.max(70,Math.min(innerWidth-70,p.x))+'px';d.style.top=Math.max(40,p.y)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}
 const nightAmt=()=>{const ph=(S.t%240)/240;return Math.max(0,Math.min(1,(-Math.cos(ph*Math.PI*2)-.15)/.85))};
 const SUITS=['#ff9f43','#5fc8ff','#7cff9e','#ff6f86','#ffd447','#e0ccff'];
