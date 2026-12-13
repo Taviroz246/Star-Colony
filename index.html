@@ -111,6 +111,7 @@ svg{display:block}
 #start small{max-width:300px;font-size:12px;opacity:.6}
 #start canvas{width:128px;height:128px;image-rendering:pixelated;animation:bob 4s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-10px)}}
+@media (pointer:fine) and (min-width:900px){#app{max-width:720px}}
 @media (pointer:fine){#build,#planets,#uniq{scrollbar-width:thin;scrollbar-color:rgba(150,170,255,.45) transparent;padding-bottom:4px}#build::-webkit-scrollbar,#planets::-webkit-scrollbar,#uniq::-webkit-scrollbar{display:block;height:6px}#build::-webkit-scrollbar-thumb,#planets::-webkit-scrollbar-thumb,#uniq::-webkit-scrollbar-thumb{background:rgba(150,170,255,.45);border-radius:3px}#build{cursor:grab}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -402,7 +403,8 @@ wc.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(
 const endPtr=e=>{if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;
  if(ptrs.size===0){if(drag&&!drag.moved&&!pinched)worldTap(e.clientX,e.clientY);drag=null}else if(ptrs.size===1){const[p]=[...ptrs.values()];drag={x:p.x,y:p.y,cx:view.cx,cy:view.cy,moved:true}}};
 wc.addEventListener('pointerup',endPtr);wc.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);if(ptrs.size===0){drag=null;pinch=null}});
-wc.addEventListener('wheel',e=>{e.preventDefault();const r=wc.getBoundingClientRect();zoomBy(e.deltaY<0?1:-1,(e.clientX-r.left)*view.dpr,(e.clientY-r.top)*view.dpr)},{passive:false});
+let wAcc=0,wT=0;wc.addEventListener('wheel',e=>{e.preventDefault();const now=performance.now();if(now-wT>250)wAcc=0;wT=now;wAcc+=e.deltaY*(e.deltaMode===1?40:1)*(e.ctrlKey?3:1);if(Math.abs(wAcc)<100)return;const r=wc.getBoundingClientRect();zoomBy(wAcc<0?1:-1,(e.clientX-r.left)*view.dpr,(e.clientY-r.top)*view.dpr);wAcc=0},{passive:false});
+wc.addEventListener('contextmenu',e=>{e.preventDefault();if(sel||moving!==null){sel=null;moving=null;renderBuild();toast('Cancelled')}});
 function worldTap(cxp,cyp){sfx('click');const r=wc.getBoundingClientRect(),n=P().size;const X=((cxp-r.left)*view.dpr-view.ox)/view.s,Y=((cyp-r.top)*view.dpr-view.oy)/view.s-TOP;
  const tx=Math.floor(X/TS);let ty=Math.floor(Y/TS);if(tx<0||tx>=n||ty>=n)return;
  const p=P(),placing=sel||moving!==null;
@@ -522,6 +524,7 @@ function worldTick(dt){wt+=dt;const sdt=paused?0:dt*speed;syncWalkers();stepWalk
  for(const m of meteors)m.t+=dt;const done=meteors.filter(m=>m.t>=m.dur);meteors=meteors.filter(m=>m.t<m.dur);for(const m of done){spawn('fire',m.x1,m.y1,14);spawn('stone',m.x1,m.y1,6);sfx('boom');m.cb&&m.cb()}
  drawWorld();
  document.getElementById('clock').textContent=nightAmt()>.3?'Night':'Day';
+ wc.style.cursor=drag&&drag.moved?'grabbing':(sel||moving!==null)?'crosshair':'grab';
  const mh=document.getElementById('modehint');if(moving!==null){mh.style.display='block';mh.textContent='Moving: tap an empty tile'}else if(sel){mh.style.display='block';mh.textContent='Building: '+B[sel].n}else mh.style.display='none'}
 document.getElementById('zIn').onclick=()=>zoomBy(1);
 document.getElementById('zOut').onclick=()=>zoomBy(-1);
@@ -798,7 +801,7 @@ $('bMenu').onclick=()=>{
  modal(`<h2>${ic('gear')} Menu</h2>
  <div class="row2"><button class="btn" id="mMus">Music: ${S.music?'On':'Off'}</button><button class="btn" id="mSfx">Sounds: ${S.sfx?'On':'Off'}</button></div>
  <p style="font-size:13px"><b>How to play</b></p>
- <p style="font-size:13px">Drag the map to look around, pinch or use + and − to zoom. Colonists need food and oxygen; most buildings need energy and workers. Tap a building to upgrade, move or demolish it. Each world produces a unique resource: build a Cargo Port there to ship it home. Scan worlds before colonizing for a random trait.</p>
+ <p style="font-size:13px">Drag the map to look around, pinch or use + and − to zoom. On PC: drag with the mouse, scroll to zoom, arrow keys or WASD to move, 0 to recenter, Space to pause, Esc or right-click to cancel. Colonists need food and oxygen; most buildings need energy and workers. Tap a building to upgrade, move or demolish it. Each world produces a unique resource: build a Cargo Port there to ship it home. Scan worlds before colonizing for a random trait.</p>
  <p style="font-size:13px"><b>Planets</b><br>${PLANETS.map(p=>`${p.n}: ${p.d}`).join('<br>')}</p>
  <div class="row2"><button class="btn red" id="mReset">Restart</button><button class="btn" data-close>Close</button></div>`);
  $('mMus').onclick=()=>{S.music=!S.music;if(musG)musG.gain.value=S.music?.5:0;$('mMus').textContent='Music: '+(S.music?'On':'Off');save()};
@@ -806,6 +809,14 @@ $('bMenu').onclick=()=>{
  $('mReset').onclick=()=>{const b=$('mReset');if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Tap again to confirm';return}const m=S.music,f=S.sfx;S=newState();S.music=m;S.sfx=f;sel=null;moving=null;popAt={};save();closeModal();renderAll()};
 };
 
+// keyboard (PC): Esc cancels or closes, + − zoom, 0 recenters, arrows/WASD pan, Space pauses
+addEventListener('keydown',e=>{if(!started||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key,open=$('modal').style.display==='flex';
+ if(k==='Escape'){if(open)closeModal();else if(moving!==null){moving=null;toast('Move cancelled')}else if(sel){sel=null;renderBuild()}return}
+ if(open)return;
+ if(k==='+'||k==='='){zoomBy(1);return}if(k==='-'||k==='_'){zoomBy(-1);return}if(k==='0'){resetView();return}
+ if(k===' '){e.preventDefault();paused=!paused;renderBottom();toast(paused?'Paused':'Resumed');return}
+ const step=4*TS,mv={ArrowLeft:[-1,0],a:[-1,0],A:[-1,0],ArrowRight:[1,0],d:[1,0],D:[1,0],ArrowUp:[0,-1],w:[0,-1],W:[0,-1],ArrowDown:[0,1],s:[0,1],S:[0,1]}[k];
+ if(mv){e.preventDefault();view.cx+=mv[0]*step;view.cy+=mv[1]*step;clampView()}});
 // ================= LOOP =================
 let last=performance.now(),acc=0,uiT=0,saveT=0;
 function loop(now){
