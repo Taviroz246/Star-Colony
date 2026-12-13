@@ -6,8 +6,9 @@
 <meta name="theme-color" content="#05060f">
 <title>Star Colony 3</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -847,5 +848,16 @@ requestAnimationFrame(loop);
 }
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}</script>
+
+<script>
+// 3.0.3: check the online status file for maintenance / new version notices
+(function(){const ME='3.0.3';let shown='';
+function box(id,html){if(shown===id)return;shown=id;let d=document.getElementById('scNote');if(!d){d=document.createElement('div');d.id='scNote';d.style.cssText='position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);z-index:60;max-width:92vw;width:380px;padding:14px 16px;border-radius:14px;background:#10142e;border:1px solid rgba(150,170,255,.5);box-shadow:0 8px 30px rgba(0,0,0,.6);color:#e8edff;font:14px/1.45 system-ui,sans-serif;text-align:center';document.body.appendChild(d)}d.innerHTML=html}
+function ver(a){return a.split('.').map(Number).reduce((s,x)=>s*100+x,0)}
+async function check(){try{const r=await fetch('status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const s=await r.json();
+ if(s.version&&ver(s.version)>ver(ME)&&!s.maintenance){box('upd','<b>🚀 Star Colony '+s.version+' is here!</b><br>Tap to update and see what\'s new.<br><button id="scUp" style="margin-top:10px;padding:9px 18px;border:none;border-radius:10px;background:linear-gradient(135deg,#3d5bff,#9b4dff);color:#fff;font:600 14px system-ui">Update now</button>');document.getElementById('scUp').onclick=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();for(const x of rs)await x.unregister();const ks=await caches.keys();for(const k of ks)await caches.delete(k)}catch(e){}location.reload()}}
+ else if(s.maintenance){box('mnt','<b>🛠️ Under maintenance</b><br>'+(s.message||'Star Colony is being upgraded. Your colony is saved.')+'<br><button onclick="this.parentNode.style.display=\'none\'" style="margin-top:10px;padding:8px 16px;border-radius:10px;border:1px solid rgba(150,170,255,.4);background:#1c2350;color:#e8edff;font:600 13px system-ui">OK</button>')}}catch(e){}}
+check();setInterval(check,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});})();
+</script>
 </body>
 </html>
