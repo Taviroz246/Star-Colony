@@ -87,12 +87,19 @@ svg{display:block}
 @keyframes tf{0%{opacity:0;transform:translateY(10px)}10%,80%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-14px)}}
 .float{position:fixed;z-index:15;pointer-events:none;font:700 13px ui-monospace,Menlo,Consolas,monospace;color:#7dffb0;text-shadow:0 1px 3px #000;transform:translateX(-50%);animation:fl 1s forwards;white-space:nowrap}
 @keyframes fl{to{transform:translate(-50%,-36px);opacity:0}}
-#start{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 35%,rgba(80,60,180,.45),rgba(5,6,15,.96))}
+#start{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:24px 24px calc(64px + env(safe-area-inset-bottom));text-align:center;background:#060814;overflow:hidden}
+#introCv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;animation:none!important}
+#startUI{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;opacity:0;transform:translateY(14px);transition:opacity .9s,transform .9s;pointer-events:none}
+#startUI.show{opacity:1;transform:none;pointer-events:auto}
+#startUI h1{text-shadow:none;filter:drop-shadow(0 0 12px rgba(120,220,255,.45))}
+#credit{position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));font:12px system-ui,sans-serif;letter-spacing:1px;color:#8f9bc8;opacity:0;transition:opacity 1.2s}
+#credit.show{opacity:.85}#credit b{color:#cfe0ff;font-weight:700}
+#skipHint{position:absolute;right:14px;top:calc(12px + env(safe-area-inset-top));font:11px system-ui;color:#8f9bc8;opacity:.7}
 #start h1{margin:0;font:800 34px ui-monospace,Menlo,Consolas,monospace;letter-spacing:2px;background:linear-gradient(90deg,#8fa2ff,#e08bff);-webkit-background-clip:text;background-clip:text;color:transparent}
 #start .sub{margin:-6px 0 0;color:#b8c2ee;font-size:14px}
 #start .btn{width:230px;padding:14px;font-size:16px}
 #start small{max-width:300px;font-size:12px;opacity:.6}
-#start canvas{width:128px;height:128px;image-rendering:pixelated;animation:bob 4s ease-in-out infinite}
+
 @keyframes bob{50%{transform:translateY(-10px)}}
 @media (pointer:fine) and (min-width:900px){#app{max-width:720px}}
 @media (pointer:fine){#build,#planets,#uniq{scrollbar-width:thin;scrollbar-color:rgba(150,170,255,.45) transparent;padding-bottom:4px}#build::-webkit-scrollbar,#planets::-webkit-scrollbar,#uniq::-webkit-scrollbar{display:block;height:6px}#build::-webkit-scrollbar-thumb,#planets::-webkit-scrollbar-thumb,#uniq::-webkit-scrollbar-thumb{background:rgba(150,170,255,.45);border-radius:3px}#build{cursor:grab}}
@@ -162,3 +169,10 @@ textarea.code{width:100%;height:90px;box-sizing:border-box;border-radius:10px;bo
 .bb{width:auto}
 #build{scrollbar-width:thin}
 }
+
+#startUI h1{background:none;-webkit-background-clip:initial;background-clip:initial;margin:0 0 2px;line-height:0}
+#logoImg{width:min(86vw,440px);height:auto;filter:drop-shadow(0 0 14px rgba(110,200,255,.35))}
+#tapBegin{position:absolute;left:0;right:0;bottom:30%;font:600 15px ui-monospace,Menlo,monospace;letter-spacing:3px;color:#cfe0ff;text-transform:uppercase;animation:tb 1.6s ease-in-out infinite;pointer-events:none}
+#tapBegin.hide{display:none}
+@keyframes tb{50%{opacity:.35}}
+@media (min-width:1000px) and (orientation:landscape){#logoImg{width:min(32vw,430px)}}

@@ -79,7 +79,7 @@ function mstep(t){const bar=(mStep>>3)%MEL.length,e=mStep&7,ch=PROG[bar%4],intro
  const m=MEL[bar][e];if(m){mosc('sine',mf(m),t,.12,.005,1.1);mosc('sine',mf(m)*2,t,.03,.003,.4)}
  if(!intro){if(e===0||e===4)mkick(t);mhat(t,e%2?.045:.02)}
  mStep++}
-function msched(){if(!AC||!S.music||AC.state!=='running')return;if(mNext<AC.currentTime)mNext=AC.currentTime+.05;while(mNext<AC.currentTime+.25){mstep(mNext);mNext+=MSP}}
+function msched(){if(!AC||!S.music||AC.state!=='running'||window.__introMusic)return;if(mNext<AC.currentTime)mNext=AC.currentTime+.05;while(mNext<AC.currentTime+.25){mstep(mNext);mNext+=MSP}}
 function music(){if(mTimer)return;const d=AC.createDelay(1);d.delayTime.value=MSP*1.5;const fb=AC.createGain();fb.gain.value=.32;const wet=AC.createGain();wet.gain.value=.45;arpBus=AC.createGain();arpBus.connect(musG);arpBus.connect(d);d.connect(fb).connect(d);d.connect(wet).connect(musG);mTimer=setInterval(msched,40)}
 
 // ================= SPACE BACKGROUND =================

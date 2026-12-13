@@ -26,6 +26,8 @@ Progress saves automatically on each device and browser.
 - `js/engine.js`: save system, camera, map drawing and the simulation
 - `js/ui.js`: panels, buttons and input
 - `js/v31.js`: 3.1 features (Layout mode, Track, Upgrade all, info cards, Star Ranks, Megaprojects, export/import)
+- `js/intro.js`: the opening scene with tap-to-begin and intro music
+- `logo.png`: the Star Colony logo
 - `js/status.js`: maintenance / update notices from `status.json`
 - `sw.js`: offline support. Bump `VERSION` and list any new file on every release.
 
