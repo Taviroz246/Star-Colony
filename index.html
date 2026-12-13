@@ -111,6 +111,7 @@ svg{display:block}
 #start small{max-width:300px;font-size:12px;opacity:.6}
 #start canvas{width:128px;height:128px;image-rendering:pixelated;animation:bob 4s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-10px)}}
+@media (pointer:fine){#build,#planets,#uniq{scrollbar-width:thin;scrollbar-color:rgba(150,170,255,.45) transparent;padding-bottom:4px}#build::-webkit-scrollbar,#planets::-webkit-scrollbar,#uniq::-webkit-scrollbar{display:block;height:6px}#build::-webkit-scrollbar-thumb,#planets::-webkit-scrollbar-thumb,#uniq::-webkit-scrollbar-thumb{background:rgba(150,170,255,.45);border-radius:3px}#build{cursor:grab}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -707,7 +708,7 @@ function renderBuild(){
   if(d.st<=S.stage)h+=`<div class="bb panel${sel===k?' sel':''}" data-t="${k}">${img(k)}<div class="n">${d.n}</div><div class="c">${costHtml(d.cost)}</div></div>`;
   else if(d.st===S.stage+1)h+=`<div class="bb panel lock" data-lock="${d.st}">${ic('lock','ic')}<div class="n">${d.n}</div><div class="c" style="color:#9aa6d6">${STAGES[d.st].n}</div></div>`;
  }
- $('build').innerHTML=h;
+ const bd=$('build'),sl=bd.scrollLeft;bd.innerHTML=h;bd.scrollLeft=sl;
 }
 function renderBottom(){
  $('bMis').innerHTML=`${ic('goal')}Goals`;
@@ -744,6 +745,16 @@ $('build').addEventListener('click',e=>{const b=e.target.closest('.bb');if(!b)re
  const t=b.dataset.t;moving=null;
  if(sel===t)sel=null;else{sel=t;const d=B[t];toast(`<b>${d.n}</b><br><span style="font-size:12px">${d.d}</span><br><span class="rw">${costHtml(d.cost)}</span>`)}
  renderBuild();renderRes()});
+// PC support: mouse wheel and click-drag scroll the horizontal bars
+function hscroll(el){
+ el.addEventListener('wheel',e=>{if(el.scrollWidth<=el.clientWidth)return;if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){el.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
+ let d=null,block=false;
+ el.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;d={x:e.clientX,sl:el.scrollLeft,moved:false}});
+ addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x;if(!d.moved&&Math.abs(dx)>6){d.moved=true;el.style.cursor='grabbing'}if(d.moved)el.scrollLeft=d.sl-dx});
+ addEventListener('pointerup',()=>{if(d&&d.moved){block=true;setTimeout(()=>block=false,0)}d=null;el.style.cursor=''});
+ el.addEventListener('click',e=>{if(block){e.stopPropagation();e.preventDefault();block=false}},true);
+}
+['build','planets','uniq'].forEach(id=>hscroll(document.getElementById(id)));
 function tileClick(i){const p=P(),g=p.grid[i];
  if(!p.col){showColonize(S.cur);return}
  if(moving!==null){if(!g&&!isVent(S.cur,i)){p.grid[i]=p.grid[moving];p.grid[moving]=null;delete popAt[S.cur+':'+moving];moving=null;popAt[S.cur+':'+i]=wt;sfx('build');vibe(20);floatAt(i,'Moved!');wKey='';save()}else{moving=null;toast('Move cancelled')}return}
