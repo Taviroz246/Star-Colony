@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Feedback · Star Colony</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,rgba(90,60,190,.35),transparent 60%),#070918;color:#e8edff;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:20px 16px calc(40px + env(safe-area-inset-bottom))}
+.wrap{max-width:560px;margin:0 auto}
+.top{text-align:center;margin-bottom:18px}
+.top img{width:min(70vw,300px);filter:drop-shadow(0 0 12px rgba(110,200,255,.35))}
+.top h1{font-size:19px;margin:8px 0 4px}
+.top p{margin:0;color:#9aa6d6;font-size:13.5px}
+.q{background:rgba(20,26,60,.8);border:1px solid rgba(140,160,255,.18);border-radius:14px;padding:14px;margin:12px 0}
+.q label.t{display:block;font-weight:700;margin-bottom:8px}
+.q .h{display:block;font-size:12.5px;color:#9aa6d6;margin:-4px 0 8px;font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips label{padding:8px 12px;border-radius:999px;border:1px solid rgba(150,170,255,.3);background:rgba(255,255,255,.04);cursor:pointer;font-size:14px;user-select:none}
+.chips input:checked+label{background:linear-gradient(135deg,#3d5bff,#9b4dff);border-color:transparent;color:#fff}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.scale.ten{grid-template-columns:repeat(10,1fr);gap:4px}
+.scale input{position:absolute;opacity:0;pointer-events:none}
+.scale label{text-align:center;padding:9px 0;border-radius:10px;border:1px solid rgba(150,170,255,.3);cursor:pointer;font-weight:700}
+.scale input:checked+label{background:linear-gradient(135deg,#3d5bff,#9b4dff);border-color:transparent}
+.ends{display:flex;justify-content:space-between;font-size:11.5px;color:#9aa6d6;margin-top:5px}
+input[type=text],textarea{width:100%;border-radius:10px;border:1px solid rgba(150,170,255,.3);background:#0a0d22;color:#e8edff;font:15px system-ui,sans-serif;padding:10px}
+textarea{min-height:72px;resize:vertical}
+.btn{display:block;width:100%;padding:14px;margin-top:10px;border:none;border-radius:12px;font:700 16px system-ui,sans-serif;color:#fff;cursor:pointer}
+.wa{background:#25d366;color:#06321a}
+.cp{background:rgba(255,255,255,.08);border:1px solid rgba(150,170,255,.3)}
+.note{text-align:center;font-size:12.5px;color:#9aa6d6;margin-top:10px}
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#1c2350;border:1px solid rgba(150,170,255,.4);padding:10px 16px;border-radius:10px;display:none}
+.foot{text-align:center;font-size:12px;color:#6f7aa8;margin-top:22px}
+.foot a{color:#9fb4ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><img src="logo.png" alt="Star Colony"><h1>Feedback Star Colony 3.1 🚀</h1><p>Makasih udah main! Isi semampunya aja, semua boleh dilewati. Cuma 2 menit.</p></div>
+ <form id="f" onsubmit="return false">
+  <div class="q"><label class="t">Nama kamu</label><input type="text" name="nama" placeholder="Biar tau ini dari siapa"></div>
+
+  <div class="q"><label class="t">Mainnya di mana?</label><div class="chips" data-multi>
+   <input type="checkbox" id="d1" name="device" value="HP"><label for="d1">📱 HP</label>
+   <input type="checkbox" id="d2" name="device" value="iPad/Tablet"><label for="d2">📲 iPad / Tablet</label>
+   <input type="checkbox" id="d3" name="device" value="PC/Laptop"><label for="d3">🖥️ PC / Laptop</label></div></div>
+
+  <div class="q"><label class="t">Berapa lama sampai Warp Gate kebuka?</label><div class="chips">
+   <input type="radio" id="w1" name="waktu" value="Kurang dari 2 jam"><label for="w1">&lt; 2 jam</label>
+   <input type="radio" id="w2" name="waktu" value="2-4 jam"><label for="w2">2–4 jam</label>
+   <input type="radio" id="w3" name="waktu" value="4-6 jam"><label for="w3">4–6 jam</label>
+   <input type="radio" id="w4" name="waktu" value="Lebih dari 6 jam"><label for="w4">&gt; 6 jam</label>
+   <input type="radio" id="w5" name="waktu" value="Belum tamat"><label for="w5">Belum tamat</label></div></div>
+
+  <div class="q"><label class="t">Tingkat kesulitannya gimana?</label><div class="scale">
+   <input type="radio" id="k1" name="susah" value="1"><label for="k1">1</label><input type="radio" id="k2" name="susah" value="2"><label for="k2">2</label><input type="radio" id="k3" name="susah" value="3"><label for="k3">3</label><input type="radio" id="k4" name="susah" value="4"><label for="k4">4</label><input type="radio" id="k5" name="susah" value="5"><label for="k5">5</label></div>
+   <div class="ends"><span>Terlalu gampang</span><span>Pas</span><span>Terlalu susah</span></div></div>
+
+  <div class="q"><label class="t">Star Rank (setelah Warp Gate): 1 rank kira-kira berapa lama?</label><div class="chips">
+   <input type="radio" id="r1" name="rank" value="Kurang dari 15 menit"><label for="r1">&lt; 15 mnt</label>
+   <input type="radio" id="r2" name="rank" value="15-30 menit"><label for="r2">15–30 mnt</label>
+   <input type="radio" id="r3" name="rank" value="30-60 menit"><label for="r3">30–60 mnt</label>
+   <input type="radio" id="r4" name="rank" value="Lebih dari 1 jam"><label for="r4">&gt; 1 jam</label>
+   <input type="radio" id="r5" name="rank" value="Belum coba"><label for="r5">Belum coba</label></div>
+   <input type="text" name="rank_now" placeholder="Sekarang udah Star Rank berapa?" style="margin-top:8px"></div>
+
+  <div class="q"><label class="t">Megaprojects (Dyson Swarm, Space Elevator, Galactic Beacon)</label><div class="chips">
+   <input type="radio" id="m1" name="mega" value="Seru & worth it"><label for="m1">🤩 Seru, worth it</label>
+   <input type="radio" id="m2" name="mega" value="Lumayan"><label for="m2">🙂 Lumayan</label>
+   <input type="radio" id="m3" name="mega" value="Terlalu grinding"><label for="m3">😮‍💨 Terlalu grinding</label>
+   <input type="radio" id="m4" name="mega" value="Belum coba"><label for="m4">Belum coba</label></div></div>
+
+  <div class="q"><label class="t">Fitur 3.1 favorit kamu?<span class="h">Boleh pilih lebih dari satu</span></label><div class="chips">
+   <input type="checkbox" id="f1" name="fav" value="Dunia penuh layar"><label for="f1">🌍 Dunia penuh layar</label>
+   <input type="checkbox" id="f2" name="fav" value="Layout mode"><label for="f2">🧩 Layout mode</label>
+   <input type="checkbox" id="f3" name="fav" value="Upgrade all"><label for="f3">⬆️ Upgrade all</label>
+   <input type="checkbox" id="f4" name="fav" value="Track"><label for="f4">📌 Track</label>
+   <input type="checkbox" id="f5" name="fav" value="Info resource & planet"><label for="f5">🔎 Info resource & planet</label>
+   <input type="checkbox" id="f6" name="fav" value="Star Ranks & Megaprojects"><label for="f6">♾️ Star Ranks & Megaprojects</label>
+   <input type="checkbox" id="f7" name="fav" value="Tampilan PC"><label for="f7">🖥️ Tampilan PC</label>
+   <input type="checkbox" id="f8" name="fav" value="Intro & musik"><label for="f8">🎵 Intro & musik</label>
+   <input type="checkbox" id="f9" name="fav" value="Kapal mendarat"><label for="f9">🚀 Kapal mendarat</label></div></div>
+
+  <div class="q"><label class="t">Ada bug, salah klik, atau yang aneh?</label><div class="chips">
+   <input type="radio" id="b1" name="bug" value="Nggak ada"><label for="b1">✅ Nggak ada</label>
+   <input type="radio" id="b2" name="bug" value="Ada"><label for="b2">🐛 Ada</label></div>
+   <textarea name="bug_detail" placeholder="Kalau ada: apa yang terjadi? Lagi ngapain? Di HP atau PC?" style="margin-top:8px"></textarea></div>
+
+  <div class="q"><label class="t">Ada yang bikin bingung?</label><textarea name="bingung" placeholder="Misal: nggak tau building mana yang bikin energi…"></textarea></div>
+
+  <div class="q"><label class="t">Paling pengen fitur apa berikutnya?<span class="h">Boleh pilih lebih dari satu</span></label><div class="chips">
+   <input type="checkbox" id="n1" name="next" value="Beam otomatis"><label for="n1">⚡ Beam otomatis antar building</label>
+   <input type="checkbox" id="n2" name="next" value="Nambang kristal"><label for="n2">💎 Nambang kristal</label>
+   <input type="checkbox" id="n3" name="next" value="Bonus building bersebelahan"><label for="n3">🧱 Bonus building bersebelahan</label>
+   <input type="checkbox" id="n4" name="next" value="Tamu & permintaan"><label for="n4">👨‍🚀 Tamu & permintaan</label>
+   <input type="checkbox" id="n5" name="next" value="Planet baru"><label for="n5">🪐 Planet baru</label>
+   <input type="checkbox" id="n6" name="next" value="Multiplayer / leaderboard"><label for="n6">🏆 Leaderboard</label></div>
+   <input type="text" name="next_lain" placeholder="Ide lain?" style="margin-top:8px"></div>
+
+  <div class="q"><label class="t">Nilai keseluruhan</label><div class="scale ten" id="rate"></div><div class="ends"><span>1 = biasa aja</span><span>10 = nagih banget</span></div></div>
+
+  <div class="q"><label class="t">Pesan lain buat developer?</label><textarea name="pesan" placeholder="Apa aja 😄"></textarea></div>
+
+  <button class="btn wa" id="send">Kirim lewat WhatsApp</button>
+  <button class="btn cp" id="copy">Salin jawaban</button>
+  <p class="note">WhatsApp kebuka dengan jawaban kamu udah ketulis. Tinggal pilih chat developernya, lalu kirim.</p>
+ </form>
+ <p class="foot">Star Colony · Developed by DN Labs · <a href="./">Main lagi</a></p>
+</div>
+<div id="toast"></div>
+<script>
+const f=document.getElementById('f');
+document.getElementById('rate').innerHTML=Array.from({length:10},(_,i)=>`<input type="radio" id="s${i+1}" name="nilai" value="${i+1}"><label for="s${i+1}">${i+1}</label>`).join('');
+const KEY='sc_feedback_draft';
+function data(){const fd=new FormData(f),o={};for(const[k,v]of fd.entries()){if(!v)continue;o[k]=o[k]?o[k]+', '+v:v}return o}
+// keep a draft so nothing is lost if the page closes
+try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in d){const vals=String(d[k]).split(', ');f.querySelectorAll(`[name="${k}"]`).forEach(el=>{if(el.type==='checkbox'||el.type==='radio')el.checked=vals.includes(el.value);else el.value=d[k]})}}catch(e){}
+f.addEventListener('input',()=>{try{localStorage.setItem(KEY,JSON.stringify(data()))}catch(e){}});
+function text(){const d=data(),L=[['Nama','nama'],['Main di','device'],['Waktu sampai Warp Gate','waktu'],['Kesulitan (1 gampang - 5 susah)','susah'],['1 Star Rank','rank'],['Star Rank sekarang','rank_now'],['Megaprojects','mega'],['Fitur favorit','fav'],['Bug','bug'],['Detail bug','bug_detail'],['Yang bikin bingung','bingung'],['Pengen fitur','next'],['Ide lain','next_lain'],['Nilai (1-10)','nilai'],['Pesan','pesan']];
+ return '🚀 *Feedback Star Colony 3.1*\n\n'+L.filter(([_,k])=>d[k]).map(([a,k])=>`*${a}:* ${d[k]}`).join('\n')}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
+document.getElementById('send').onclick=()=>{const d=data();if(!Object.keys(d).length){toast('Isi minimal satu pertanyaan dulu ya');return}location.href='https://wa.me/?text='+encodeURIComponent(text())};
+document.getElementById('copy').onclick=async()=>{const t=text();try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}toast('Jawaban disalin! Tinggal paste ke chat.')};
+</script>
+</body>
+</html>
