@@ -25,6 +25,7 @@ Boss usually writes in Indonesian or casual English; reply in his language.
 - `js/links.js` Stage 4: cross-planet effects (bonuses only, by Orbital Relay) and neighbour bonuses (multipliers g._xm, g._adj)
 - `js/districts.js` Stage 4: districts (2x2 of one kind, founded by tap; saved as g.dst)
 - `js/visitors.js` Stage 5: visitors, timed requests (timers run only in tick, not offline), reputation, specialists, boosts
+- `js/minigames.js` Stage 5: mini-game frame (offer, overlay, countdown, results, rewards) and the games (GAMES / GAMEFN)
 - `js/dev.js` dev-only jump saves (Menu → Dev on localhost or ?dev=1, never on github.io); they write only the preview save `starcolony35p_save`
 - `js/intro.js` opening scene, tap-to-begin, intro music
 - `js/status.js` maintenance / update notices read from `status.json`
