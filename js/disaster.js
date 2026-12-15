@@ -8,9 +8,9 @@
 // Damaged buildings stay offline until repaired; a ruin can be rebuilt at half the building's cost, at its old level.
 // Both get the problem badge (js/problems.js) with the Repair / Rebuild button in the fix.
 // A Shield Generator protects every building within 3 tiles from meteors and eruptions while it works.
-// Never offline / in the "While you were away" catch-up (only the live game loop starts them), never in the first
-// 10 minutes, and never while a celebration is open (a running countdown waits for it).
-const WARN=20,DZ_MIN_T=600,SHIELD_R=3,ERUPT_RUIN=.25;
+// Never offline / in the "While you were away" catch-up (only the live game loop starts them), never before
+// Star City (none in Outpost, Colony or Settlement), and never while a celebration is open (a running countdown waits).
+const WARN=20,DZ_MIN_STAGE=3,SHIELD_R=3,ERUPT_RUIN=.25;
 const DZ={meteor:{n:'Meteor shower',w:4,tip:'Buildings on the red tiles will be damaged. Move them away, or repair them after.'},
  dust:{n:'Dust storm',w:2,tip:'Solar arrays on Mars will stop for 35s. Make sure you have other power.'},
  ice:{n:'Ice crack',w:1.5,tip:'Buildings on the red tiles will go offline until repaired. Move them away.'},
@@ -36,7 +36,7 @@ function dzPlan(k){
   for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*MW+x;if(isVent(3,i)&&around(3,i,1).some(j=>{const g=S.pl[3].grid[j];return g&&!B[g.t].wonder&&!g.ruin}))vents.push(i)}
   if(!vents.length)return null;const c=rnd(vents);return{pi:3,c,tiles:around(3,c,1)}}
  return null}
-function disasterStart(force){if(S._dz)return 0;if(!force&&(S.t<DZ_MIN_T||(typeof celeb!=='undefined'&&celeb)))return 0;
+function disasterStart(force){if(S._dz)return 0;if(!force&&(S.stage<DZ_MIN_STAGE||(typeof celeb!=='undefined'&&celeb)))return 0;
  const ks=force?[force]:Object.keys(DZ);let tot=ks.reduce((a,k)=>a+DZ[k].w,0);
  for(let n=0;n<6;n++){let x=Math.random()*tot,k=ks[0];for(const q of ks){x-=DZ[q].w;if(x<=0){k=q;break}}const pl=dzPlan(k);
   if(pl){S._dz=Object.assign({k,at:S.t+WARN},pl);sfx('alarm');vibe([60,40,60]);dzBanner();return 1}}
