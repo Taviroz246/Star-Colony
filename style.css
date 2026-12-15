@@ -323,3 +323,13 @@ body.tutOn #toast{z-index:37}
 #placehint{position:absolute;left:6px;bottom:6px;display:none;align-items:center;gap:6px;padding:4px 10px 4px 6px;max-width:calc(100% - 64px);font-size:12px;line-height:1.3;z-index:3;color:#e2e8f0;pointer-events:none}
 #placehint img{width:22px;height:22px;object-fit:contain;image-rendering:pixelated;flex:none}
 #placehint.bad{border-image:var(--f-panel-amber) 3 stretch!important}
+/* ===== 3.5 clearer top bar: meters on energy and population, wider cards on phone ===== */
+#res .r{position:relative}
+#res .r b small{font-size:.8em;margin:0 2px;color:#94A3B8;font-weight:400}
+.mbar{position:absolute;left:5px;right:5px;bottom:2px;height:3px;background:#05080f;box-shadow:0 0 0 1px #1b2536}
+.mbar i{display:block;height:100%;transition:width .4s}
+.mbar.ok i{background:var(--mint);box-shadow:0 0 4px rgba(74,222,128,.6)}.mbar.warn i{background:#FACC15;box-shadow:0 0 4px rgba(250,204,21,.6)}.mbar.bad i{background:var(--coral);box-shadow:0 0 4px rgba(248,113,113,.7);animation:mbb 1s ease-in-out infinite}
+@keyframes mbb{50%{opacity:.55}}
+#res .r i.warn{color:#FACC15}
+/* phone: 10 narrow columns, singles take 2 and Population / Energy take 3, so all 9 cards fit in 2 rows */
+@media not all and (min-width:1000px) and (orientation:landscape){#res.r9{grid-template-columns:repeat(10,minmax(0,1fr));grid-auto-flow:row dense}#res.r9 .r{grid-column:span 2}#res.r9 .r.wide{grid-column:span 3}#res.r9 .r.wide b{font-size:11px;letter-spacing:-.2px}}

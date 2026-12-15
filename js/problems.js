@@ -1,6 +1,7 @@
 // ================= STAR COLONY 3.5: problems shown on the buildings (Stage 2, part 2B) =================
-// One visual language for every problem: a small bobbing pixel badge above the building (the newest affected
-// building gets a bigger, glowing one), and tapping it (or opening the building) explains it with a one-tap fix.
+// One visual language for every problem: every affected building dims or slows down, and a small bobbing pixel badge
+// marks the 3 most recently built affected buildings per problem type and planet (the newest gets a bigger, glowing
+// one). Tapping a badge, or opening any affected building, explains it with a one-tap fix.
 //   en    energy short: buildings that use energy dim, lights off, animations slow
 //   jobs  not enough workers: buildings with jobs run slower
 //   food / ox  colonists starving or suffocating: shown on homes, colonists walk slowly
@@ -10,9 +11,10 @@
 
 // ---------- what is wrong, per building (every tick) ----------
 const PROB_ORDER=['en','jobs','food','ox','cry','house'];
-let probN={},probNewest={};                     // how many buildings have each problem, and the newest one's id
+const BADGES=3;                                  // badges per problem type and planet (the newest ones)
+let probN={},probNewest={};                     // how many buildings have each problem; 'planet:problem' -> newest id
 function probScan(){const c=S._c||calc(),short=c.enC-c.enP>1e-6,noWork=c.jobs>S.pop+.5,houseFull=c.cap>0&&S.pop>=c.cap*.98;
- const food=S.fo<=0,ox=S.ox<=0;probN={};probNewest={};
+ const food=S.fo<=0,ox=S.ox<=0,by={};probN={};probNewest={};
  each((g,pi,i)=>{const d=B[g.t];let p=null;
   if(g.dis<=0){
    if(short&&d.en<0)p='en';
@@ -20,8 +22,9 @@ function probScan(){const c=S._c||calc(),short=c.enC-c.enP>1e-6,noWork=c.jobs>S.
    else if(d.cap&&(food||ox))p=food?'food':'ox';
    else if(g._idle&&(isMiner(g)||isStore(g)||isHub(g)))p='cry';
    else if(d.cap&&houseFull)p='house'}
-  g._prob=p;g._dim=p==='en';
-  if(p){probN[p]=(probN[p]||0)+1;if(!probNewest[p]||g.id>probNewest[p])probNewest[p]=g.id}})}
+  g._prob=p;g._dim=p==='en';g._badge=false;
+  if(p){probN[p]=(probN[p]||0)+1;(by[pi+':'+p]=by[pi+':'+p]||[]).push(g)}});
+ for(const k in by){const L=by[k].sort((a,b)=>b.id-a.id).slice(0,BADGES);L.forEach(g=>g._badge=true);probNewest[k]=L[0].id}}
 const _mineTick37=mineTick;
 mineTick=function(dt,w,r){_mineTick37(dt,w,r);probScan()};
 
@@ -42,7 +45,7 @@ function drawBadge(x,y,p,big){const k=big?2:1,s=9*k,X=Math.round(x-s/2),Y=Math.r
  R_(X+s/2-k,Y+s,2*k,k,C32.o)}
 const _drawV37=drawV35;
 drawV35=function(pi){_drawV37(pi);probHits=[];
- for(const id in IX){const e=IX[id];if(e.pi!==pi||!e.g._prob)continue;const g=e.g,[x,y]=tileXY(e.i),sp=SPR[g.t],dy=TOP+y*TS+TS-sp.height,big=probNewest[g._prob]===g.id;
+ for(const id in IX){const e=IX[id];if(e.pi!==pi||!e.g._badge)continue;const g=e.g,[x,y]=tileXY(e.i),sp=SPR[g.t],dy=TOP+y*TS+TS-sp.height,big=probNewest[pi+':'+g._prob]===g.id;
   const bx=x*TS+TS-7,by=dy+6+Math.round(Math.sin(wt*3+g.id)*1.5);drawBadge(bx,by,g._prob,big);probHits.push([bx,by-(big?9:4.5),big?11:7,g.id])}
  placeLabel()};
 // a darker copy of each sprite, laid over buildings without power

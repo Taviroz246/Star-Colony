@@ -5,14 +5,22 @@ function renderPlanets(){
   if(!st.col){if(S.stage>=p.st){cls+=' can';extra=st.scan?' · Colonize':' · Scan'}else{cls+=' lock';extra=` · ${STAGES[p.st].n}`}}
   return`<div class="${cls}" data-p="${i}"><span class="dot" style="background:${p.col}"></span>${p.n}${extra}${st.col?'<span class="inf">i</span>':''}</div>`}).join('');
 }
-function card(icon,val,sub,cls){return`<div class="r panel" data-k="${icon}" title="Tap for details">${ic(icon)}<div class="tx"><b>${val}</b><i class="${cls||'mut'}">${sub}</i></div></div>`}
+// a resource card; bar = [share 0..1, 'ok' | 'warn' | 'bad'] draws a thin meter along its bottom edge; wide = a wider card
+function card(icon,val,sub,cls,bar,wide){return`<div class="r panel${wide?' wide':''}" data-k="${icon}" title="Tap for details">${ic(icon)}<div class="tx"><b>${val}</b><i class="${cls||'mut'}">${sub}</i></div>${bar?`<span class="mbar ${bar[1]}"><i style="width:${(Math.max(0,Math.min(1,bar[0]))*100).toFixed(1)}%"></i></span>`:''}</div>`}
+// a rate with an arrow: ▲ rising, ▼ falling, – steady
+const arrowRate=v=>Math.abs(v)<.05?`– ${rate(0).slice(1)}`:(v>0?'▲ ':'▼ ')+rate(v);
+// energy and housing numbers: one decimal when small and not whole (beams cost 0.5)
+const efmt=n=>Math.abs(n%1)>.05&&Math.abs(n)<100?n.toFixed(1):fmt(Math.round(n));
 function renderRes(){
  const c=S._c||calc(),R=S.rates||{},en=c.enP-c.enC,rc=k=>Math.abs(R[k]||0)<.05?'mut':(R[k]||0)>0?'pos':'neg';
- $('res').innerHTML=card('cr',fmt(S.cr),rate(R.cr||0),rc('cr'))+card('mi',fmt(S.mi),rate(R.mi||0),rc('mi'))+card('fo',fmt(S.fo),rate(R.fo||0),rc('fo'))+card('ox',fmt(S.ox),rate(R.ox||0),rc('ox'))
-  +card('pop',fmt(S.pop),`max ${fmt(c.cap)}`)
-  +card('en',(en>=0?'+':'')+fmt(en),en>=0?(S.flare>0?'Flare!':`of ${fmt(c.enP)}`):'Too low',en>=0?'pos':'neg')
+ const ur=k=>card(k,fmt(S[k]),arrowRate(R[k]||0),rc(k));
+ $('res').innerHTML=ur('cr')+ur('mi')+ur('fo')+ur('ox')
+  // population: people / housing, with a bar (yellow from 85%, red when full)
+  +(()=>{const k=c.cap?S.pop/c.cap:1,full=k>=.98;return card('pop',`${fmt(S.pop)}<small>/</small>${fmt(c.cap)}`,full?'Full':`${fmt(c.cap-S.pop)} free`,full?'neg':'mut',[k,full?'bad':k>=.85?'warn':'ok'],1)})()
+  // energy: used / produced, with a bar (yellow from 85%, red when short)
+  +(()=>{const k=c.enP?c.enC/c.enP:c.enC?2:0,short=en<-1e-6;return card('en',`${efmt(c.enC)}<small>/</small>${efmt(c.enP)}`,short?`Short ${efmt(-en)}`:`${S.flare>0?'Flare! ':''}${efmt(en)} spare`,short?'neg':k>=.85?'warn':'pos',[k,short?'bad':k>=.85?'warn':'ok'],1)})()
   +card('hap',Math.round(S.hap)+'%',S.hap>=70?'Great':S.hap>=50?'OK':S.hap>=35?'Grumpy':'Unrest',S.hap>=50?'pos':'neg')
-  +card('rs',fmt(S.rs),rate(R.rs||0),rc('rs'));
+  +ur('rs');
  $('uniq').innerHTML=UNI.filter(k=>S[k]>0||S.pl[PLANETS.findIndex(p=>p.u===k)].col).map(k=>`<div class="u panel" data-k="${k}">${ic(k)}${fmt(S[k])}${R[k]>0?` <i>${rate(R[k])}</i>`:''}</div>`).join('');
  $('stname').textContent=`${STAGES[S.stage].n} · ${Math.floor(S.t/60)}m`;
  const nx=STAGES[S.stage+1];
