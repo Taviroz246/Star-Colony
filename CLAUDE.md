@@ -6,7 +6,7 @@ Boss usually writes in Indonesian or casual English; reply in his language.
 
 ## Where the plans live
 - The full feedback history and the **3.5 plan** are in the claude.ai Project "Game dDevelopment", doc `claude/star-colony-feedback.md`. Read it before planning or building anything; update it when decisions change.
-- Local studio folder on Boss's PC: `C:\DN Labs\` with `star-colony\` (this repo), `tools\` (e.g. pixelcore) and `references\` (logo, icon art, Gemini mockups, screenshots).
+- Local studio folder on Boss's PC: `O:\Star-Colony\` (outside OneDrive) with `game\` (this repo), `tools\` (e.g. pixelcore) and `references\` (logo, icon art, Gemini mockups, screenshots).
 
 ## Files
 - `index.html`, `style.css`
