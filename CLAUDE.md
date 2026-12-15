@@ -1,0 +1,30 @@
+# Star Colony — notes for Claude
+
+Star Colony is a pixel-art space colony builder by **DN Labs** (Boss, GitHub Taviroz246). It runs offline in the browser as an installable PWA, live at https://taviroz246.github.io/Star-Colony/. Players are Boss, his wife (iPad) and friends (phone and PC). The game is free.
+
+Boss usually writes in Indonesian or casual English; reply in his language.
+
+## Where the plans live
+- The full feedback history and the **3.5 plan** are in the claude.ai Project "Game dDevelopment", doc `claude/star-colony-feedback.md`. Read it before planning or building anything; update it when decisions change.
+- Local studio folder on Boss's PC: `C:\DN Labs\` with `star-colony\` (this repo), `tools\` (e.g. pixelcore) and `references\` (logo, icon art, Gemini mockups, screenshots).
+
+## Files
+- `index.html`, `style.css`
+- `js/data.js` icons, planets, buildings, pixel sprites (drawn in code) and the `shadeSprite` pass
+- `js/engine.js` save system, camera, map drawing, simulation, events, goals
+- `js/ui.js` panels, input, game loop, startup
+- `js/v31.js` 3.1 features (Layout mode, Track, Upgrade all, info cards, Star Ranks, Megaprojects, export/import, crystal deposits)
+- `js/intro.js` opening scene, tap-to-begin, intro music
+- `js/status.js` maintenance / update notices read from `status.json`
+- `feedback.html` player feedback form (answers go out via WhatsApp)
+- `sw.js` offline cache, `manifest.json`, icons, `logo.png`
+
+## Rules
+1. **Saves.** localStorage key `starcolony_save` (+ `starcolony_save_backup`). Versioned with `SAVE_V` and a `MIGRATE` table in `js/engine.js`. Never wipe a save on a load error. 3.5 and 4.0 are planned fresh starts (Boss's decision): archive the old save, don't delete it.
+2. **Phone and PC.** Every feature must work on phone and in the PC layout (≥1000 px wide, landscape). Test at 390×844, 1366×768, 1920×1080, 1280×600, and tap accuracy with a canvas taller than the window (iPhone toolbar case). Map taps must go through `toCv()`.
+3. **Releasing.** While working, set `"maintenance": true` in `status.json` (players see a notice). To release: bump `VERSION` in `sw.js` and list every new file in its `FILES`, set `window.GAME_VERSION` in `index.html`, then set `status.json` to `{"maintenance": false, "version": "<new>"}`. Open games show "Update now" within a minute.
+4. **Ask before pushing** anything that changes the live game.
+5. Test with Playwright (headless Chromium) before every release: no page errors, features work, screenshots look right. Test hooks: `window.__SC` and `window.__intro`.
+
+## Run locally
+`python -m http.server 8765` (or `npx serve`) in this folder, then open http://localhost:8765/. Opening `index.html` directly from disk won't register the service worker.
