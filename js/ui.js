@@ -37,7 +37,6 @@ function renderBuild(){
   if(d.st<=S.stage)h+=`<div class="bb panel${sel===k?' sel':''}" data-t="${k}">${img(k)}<div class="n">${d.n}</div><div class="c">${costHtml(d.cost)}</div></div>`;
   else if(d.st===S.stage+1)h+=`<div class="bb panel lock" data-lock="${d.st}">${ic('lock','ic')}<div class="n">${d.n}</div><div class="c" style="color:#9aa6d6">${STAGES[d.st].n}</div></div>`;
  }
- h+=`<div class="bb panel soon" data-soon="1">${ic('scan','ic')}<div class="n">Beam Lab</div><div class="c">Coming in 3.5</div></div>`;
  const bd=$('build'),sl=bd.scrollLeft,st=bd.scrollTop;bd.innerHTML=h;bd.scrollLeft=sl;bd.scrollTop=st;
 }
 function renderBottom(){
@@ -54,6 +53,9 @@ function statsHtml(d,k,l,pi){const m=LM[l],a=[];
  if(d.jobs)a.push(['jobs',`${d.jobs*Math.ceil(m)} jobs`]);
  if(d.hap)a.push(['hap',`${d.hap>0?'+':''}${Math.round(d.hap*(d.hap>0?m:1))} happy`]);
  if(k==='cargo')a.push(['rocket',`ships ${fmt(2*m)}/s`]);
+ if(d.mine)a.push([PLANETS[pi].u,`mines ${(d.mine*m*kmod(pi,PLANETS[pi].u)).toFixed(1)}/s`]);
+ if(d.store)a.push([PLANETS[pi].u,`holds ${STCAP[l]}`]);
+ if(k==='relay'||k==='split')a.push(['scan',k==='split'?'4 beams':`${l} beam${l>1?'s':''}, 6 tiles`]);
  return`<div class="stats">${a.map(([i,t])=>`<div>${ic(i)}${t}</div>`).join('')}</div>`}
 
 // ================= INPUT =================
@@ -72,7 +74,6 @@ function showColonize(i){const p=PLANETS[i],st=S.pl[i];
  $('cY').onclick=()=>{if(!canPay(p.cost)){sfx('err');toast('Not enough resources');return}pay(p.cost);st.col=true;st.grid[START]={t:'hab',l:1,dis:0};popAt[i+':'+START]=wt;sfx('launch');vibe([40,40,40,40,120]);closeModal();renderAll();toast(`<b>Welcome to ${p.n}!</b><br>Your first colonists landed with a free Habitat Pod.`);checkProgress();save()};
 }
 $('build').addEventListener('click',e=>{const b=e.target.closest('.bb');if(!b)return;
- if(b.dataset.soon){sfx('scan');toast('<b>Beam Lab · Coming in 3.5</b><br><span style="font-size:12px">Link buildings with energy beams so resources flow on their own. And those crystal deposits? You\'ll be able to mine them.</span>');return}
  if(layoutMode)exitLayout(true);
  if(b.dataset.lock){sfx('err');toast(`Unlocks at the ${STAGES[b.dataset.lock].n} stage`);return}
  const t=b.dataset.t;moving=null;

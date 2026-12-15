@@ -6,6 +6,7 @@ Boss usually writes in Indonesian or casual English; reply in his language.
 
 ## Where the plans live
 - The full feedback history and the **3.5 plan** are in the claude.ai Project "Game dDevelopment", doc `claude/star-colony-feedback.md`. Read it before planning or building anything; update it when decisions change.
+- A copy of the 3.5 plan is in this repo at `docs/3.5-plan.md` (the Project copy is the master; update both).
 - Local studio folder on Boss's PC: `O:\Star-Colony\` (outside OneDrive) with `game\` (this repo), `tools\` (e.g. pixelcore) and `references\` (logo, icon art, Gemini mockups, screenshots).
 
 ## Files
@@ -14,7 +15,8 @@ Boss usually writes in Indonesian or casual English; reply in his language.
 - `js/art.js` all map art drawn by hand in code at 32 px tiles: building sprites (each type has an accent colour in `ACC`), terrain, decorations, vents, crystal deposits, colonists, rovers, drones, rockets
 - `js/engine.js` save system, camera, map drawing, simulation, events, goals
 - `js/ui.js` panels, input, game loop, startup
-- `js/v31.js` 3.1 features (Layout mode, Track, Upgrade all, info cards, Star Ranks, Megaprojects, export/import, crystal deposits)
+- `js/v31.js` 3.1 features (Layout mode, Track, Upgrade all, info cards, Star Ranks, Megaprojects, export/import)
+- `js/v35.js` 3.5 mining and automation: deposits, Extractors, Storage, beams (Relay, Splitter, feeding), idle warnings, just-in-time tutorials + Guides, the 3.1 archive
 - `js/intro.js` opening scene, tap-to-begin, intro music
 - `js/status.js` maintenance / update notices read from `status.json`
 - `feedback.html` player feedback form (answers go out via WhatsApp)

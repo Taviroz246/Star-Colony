@@ -1,6 +1,7 @@
 // ================= UI ICONS =================
 const I={
  cr:'<circle cx="16" cy="16" r="12.5" fill="#ffd447" stroke="#c99a10" stroke-width="2"/><circle cx="16" cy="16" r="8" fill="none" stroke="#e6b422" stroke-width="1.2"/><path d="M16 10v12M13 13.5q0-2 3-2t3 2-3 2.5-3 2.5 3 2 3-2" stroke="#8a6200" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
+ lq:'<path d="M16 2l7 6v15l-7 7-7-7V8z" fill="#e8ecff"/><path d="M16 2l7 6-7 4-7-4z" fill="#ffffff"/><path d="M16 12v18l7-7V8z" fill="#b6bfe8"/><path d="M12 14v9" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>',
  mi:'<path d="M16 3L26.5 12L16 29L5.5 12Z" fill="#6fe6ff"/><path d="M5.5 12h21M16 3l-4.5 9L16 29l4.5-17z" fill="none" stroke="#d2f8ff" stroke-width="1"/>',
  fo:'<circle cx="16" cy="18.5" r="10.5" fill="#ff5a5f"/><circle cx="12" cy="15" r="2.5" fill="#ff9599"/><path d="M16 9Q18 3 23.5 4Q21.5 9.5 16 9Z" fill="#4fd67a"/>',
  ox:'<circle cx="12" cy="18.5" r="8.5" fill="#9fe2ff"/><circle cx="22.5" cy="10.5" r="5.2" fill="#c9f2ff"/><circle cx="23.5" cy="23.5" r="3.6" fill="#c9f2ff"/><circle cx="9.5" cy="15.5" r="2.4" fill="#fff" opacity=".7"/>',
@@ -32,17 +33,17 @@ const ic=(n,cls)=>`<svg viewBox="0 0 32 32"${cls?` class="${cls}"`:''}>${I[n]||'
 // ================= DATA =================
 // 3.5: tiles are 32 px. U = world px per old 16-px-art px (offsets written for 16 px tiles are multiplied by U)
 const MW=20,TS=32,U=TS/16,TOP=14*U,CLIFF=6*U;
-const UNI=['rm','ice','mag','he','bio'];
-const RN={cr:'Credits',mi:'Minerals',fo:'Food',ox:'Oxygen',rs:'Research',rm:'Rare Metals',ice:'Ice',mag:'Magma Crystals',he:'Helium-3',bio:'Bio-Spores'};
+const UNI=['lq','rm','ice','mag','he','bio'];
+const RN={cr:'Credits',mi:'Minerals',fo:'Food',ox:'Oxygen',rs:'Research',lq:'Lunar Quartz',rm:'Rare Metals',ice:'Cryo Ice',mag:'Magma Crystals',he:'Helium-3',bio:'Bio-Spores'};
 const PLANETS=[
- {id:'luna',n:'Luna',col:'#a7afc2',glow:'#8f9bc0',mod:{},cost:null,st:0,fac:1,u:null,d:'Your first home. Balanced, no surprises.',
+ {id:'luna',n:'Luna',col:'#a7afc2',glow:'#8f9bc0',mod:{},cost:null,st:0,fac:1,u:'lq',d:'Your first home. Balanced, no surprises. Source of Lunar Quartz.',
   t:{a:'#5d6378',b:'#575c71',sp:['#6c7288','#4b5063','#646a80'],cliff:['#3e4255','#2c2f3e']},traits:[]},
  {id:'mars',n:'Mars',col:'#d2643a',glow:'#ff7a45',mod:{mine:1.5,drill:1.5,harv:1.5,quant:1.5,rmx:1.5,solar:.7,farm:.6},cost:{cr:3000,mi:400},st:2,fac:1.5,u:'rm',d:'Mining +50%, solar -30%, farms -40%. Source of Rare Metals.',
   t:{a:'#9a4a2c',b:'#90442a',sp:['#b25a36','#7a3622','#a5502f'],cliff:['#6a2e1b','#4a1f12']},
   traits:[['rich','Rich veins','Mining on Mars +25%'],['stable','Stable crust','No dust storms on Mars'],['ruins','Ancient ruins','One-time +200 research']]},
- {id:'europa',n:'Europa',col:'#bfe6ff',glow:'#7fd0ff',mod:{solar:0,oxy:2,farm:1.3},cost:{cr:15000,mi:2000},st:3,fac:2,u:'ice',d:'No sunlight, oxygen x2, farms +30%. Source of Ice.',
+ {id:'europa',n:'Europa',col:'#bfe6ff',glow:'#7fd0ff',mod:{solar:0,oxy:2,farm:1.3},cost:{cr:15000,mi:2000},st:3,fac:2,u:'ice',d:'No sunlight, oxygen x2, farms +30%. Source of Cryo Ice.',
   t:{a:'#9fc7dd',b:'#97bfd6',sp:['#c9e6f5','#7fa9c2','#b3d6ea'],cliff:['#6f97b0','#4f7489']},
-  traits:[['deep','Deep ice','Ice output +50%'],['warm','Warm vents','Farms on Europa +20%'],['ruins','Frozen ruins','One-time +300 research']]},
+  traits:[['deep','Deep ice','Cryo Ice output +50%'],['warm','Warm vents','Farms on Europa +20%'],['ruins','Frozen ruins','One-time +300 research']]},
  {id:'io',n:'Io',col:'#e8c547',glow:'#ffcf4a',mod:{},cost:{cr:30000,mi:4000,rm:100},st:4,fac:2.5,u:'mag',d:'Volcanic: energy buildings +50%, but lava vents block some tiles. Source of Magma Crystals.',
   t:{a:'#3e3238',b:'#382d33',sp:['#d9c24a','#2a2228','#5a4a52'],cliff:['#2a2228','#1b1418']},
   traits:[['calm','Calm crust','No lava vents'],['hot','Hot core','Energy on Io +25% more'],['crys','Crystal fields','Magma Crystal output +50%']]},
@@ -56,6 +57,8 @@ const PLANETS=[
 const B={
  hab:{n:'Habitat Pod',cost:{cr:60},cap:10,en:-1,st:0,d:'Houses 10 colonists.'},
  solar:{n:'Solar Array',cost:{cr:40},en:5,st:0,d:'Basic energy from sunlight.'},
+ ext:{n:'Crystal Extractor',cost:{cr:80},en:-1,jobs:1,st:0,dep:1,mine:.4,d:'Mines the crystal deposit it stands on. Beam its crystals to a Storage, or it fills up and stops.'},
+ store:{n:'Storage',cost:{cr:60,mi:10},st:0,store:1,upq:10,d:'Holds crystals: 100, 200 or 400 by level. When it is full, new crystals are lost.'},
  oxy:{n:'O2 Generator',cost:{cr:60},p:{ox:3},en:-1,jobs:2,st:0,d:'Produces breathable oxygen.'},
  farm:{n:'Hydro Farm',cost:{cr:60},p:{fo:3},en:-1,jobs:2,st:0,d:'Grows food.'},
  mine:{n:'Asteroid Mine',cost:{cr:80},p:{mi:1.2},en:-2,jobs:3,st:0,d:'Extracts minerals. Tier 1.'},
@@ -66,23 +69,25 @@ const B={
  reactor:{n:'Fusion Reactor',cost:{cr:600,mi:100},en:25,jobs:4,hap:-3,st:2,d:'Huge energy output.'},
  factory:{n:'Nano Factory',cost:{cr:400,mi:50},p:{cr:12,mi:-1.5},en:-3,jobs:6,hap:-2,st:2,d:'Turns minerals into credits.'},
  med:{n:'Med Bay',cost:{cr:350,mi:50},hap:8,en:-1,jobs:3,st:2,d:'Keeps colonists healthy and happy.'},
+ relay:{n:'Relay Tower',cost:{cr:120,mi:20,lq:10},en:-1,st:2,upq:10,d:'Passes crystals on to the next building. Its beams reach 6 tiles instead of 4.'},
+ split:{n:'Splitter',cost:{cr:150,mi:20,lq:15},en:-1,st:2,upq:10,d:'Sends what it receives along up to 4 beams: shared round-robin, or filled in order.'},
  cargo:{n:'Cargo Port',cost:{cr:500,mi:80},en:-2,jobs:3,st:2,noLuna:1,d:'Launches cargo rockets that ship this planet\'s unique resource home. Upgrades ship faster.'},
- rmx:{n:'Rare Metal Drill',cost:{cr:900,mi:120},p:{rm:.6},en:-4,jobs:4,st:2,pl:'mars',d:'Extracts Rare Metals. Mars only. Needs a Cargo Port to ship them.'},
+ rmx:{n:'Rare Metal Drill',cost:{cr:900,mi:120},p:{},en:-4,jobs:4,st:2,pl:'mars',dep:1,mine:1.2,d:'Advanced extractor: mines a Mars deposit 3x faster. Mars only. Beam to Storage; a Cargo Port ships it home.'},
  arc:{n:'Arcology',cost:{cr:1100,mi:180},cap:60,en:-4,st:3,d:'Mega-tower housing 60.'},
  port:{n:'Spaceport',cost:{cr:1800,mi:300,rm:20},p:{cr:28},hap:5,en:-5,jobs:10,st:3,d:'Interstellar trade hub.'},
  uni:{n:'Star Academy',cost:{cr:1500,mi:250,ice:20},p:{rs:3},hap:4,en:-4,jobs:8,st:3,d:'Advanced research.'},
  harv:{n:'Asteroid Harvester',cost:{cr:2800,mi:350,rm:40},p:{mi:15},en:-8,jobs:8,st:3,d:'Orbital ship that strips asteroids. Minerals tier 3.'},
- ice:{n:'Ice Harvester',cost:{cr:2000,mi:250},p:{ox:20,fo:8,ice:.6},en:-4,jobs:5,st:3,pl:'europa',d:'Melts ice into oxygen and water, and cuts Ice blocks. Europa only.'},
+ ice:{n:'Ice Harvester',cost:{cr:2000,mi:250},p:{ox:20,fo:8},en:-4,jobs:5,st:3,pl:'europa',dep:1,mine:1.2,d:'Advanced extractor on a Europa deposit: mines Cryo Ice 3x faster and melts ice into oxygen and water. Europa only.'},
  terra:{n:'Terraformer',cost:{cr:4000,mi:600,ice:60},p:{ox:35,fo:35},en:-10,jobs:8,st:4,d:'Massive oxygen and food.'},
  spire:{n:'Sky Spire',cost:{cr:6000,mi:800,rm:60},cap:200,en:-8,st:4,d:'A gleaming tower housing 200.'},
  gex:{n:'Galactic Exchange',cost:{cr:12000,mi:1500,mag:40},p:{cr:60},hap:4,en:-8,jobs:14,st:4,d:'Trades across the system. Income tier 4.'},
  qins:{n:'Quantum Institute',cost:{cr:10000,mi:1500,ice:60},p:{rs:9},hap:3,en:-8,jobs:12,st:4,d:'Research tier 4.'},
  quant:{n:'Quantum Extractor',cost:{cr:9000,mi:1200,rs:300,mag:80},p:{mi:60},en:-25,jobs:12,st:4,d:'Pulls matter from folded space. Minerals tier 4.'},
- magx:{n:'Magma Tap',cost:{cr:8000,mi:1000},p:{mag:.5},en:10,jobs:8,st:4,pl:'io',d:'Taps lava for Magma Crystals and geothermal energy. Io only.'},
- he3:{n:'He-3 Extractor',cost:{cr:12000,mi:1500},p:{he:.5},en:-10,jobs:10,st:4,pl:'titan',d:'Siphons Helium-3 from Titan\'s seas. Titan only.'},
+ magx:{n:'Magma Tap',cost:{cr:8000,mi:1000},p:{},en:10,jobs:8,st:4,pl:'io',dep:1,mine:1.2,d:'Advanced extractor on an Io deposit: mines Magma Crystals 3x faster and gives geothermal energy. Io only.'},
+ he3:{n:'He-3 Extractor',cost:{cr:12000,mi:1500},p:{},en:-10,jobs:10,st:4,pl:'titan',dep:1,mine:1.2,d:'Advanced extractor on a Titan deposit: siphons Helium-3 3x faster. Titan only.'},
  ring:{n:'Orbital Ring',cost:{cr:25000,mi:3000,bio:80},cap:600,hap:5,en:-15,st:5,d:'A floating ring city housing 600.'},
  anti:{n:'Antimatter Plant',cost:{cr:30000,mi:4000,he:150},p:{he:-.3},en:250,jobs:12,hap:-4,st:5,d:'Burns Helium-3 for enormous power.'},
- biox:{n:'Spore Garden',cost:{cr:20000,mi:2000},p:{bio:.4,fo:15},en:-6,jobs:8,hap:3,st:5,pl:'gaia',d:'Cultivates Bio-Spores. Gaia only.'},
+ biox:{n:'Spore Garden',cost:{cr:20000,mi:2000},p:{fo:15},en:-6,jobs:8,hap:3,st:5,pl:'gaia',dep:1,mine:1.2,d:'Advanced extractor on a Gaia deposit: cultivates Bio-Spores 3x faster and grows food. Gaia only.'},
  dyson:{n:'Dyson Ring',cost:{cr:60000,mi:8000,rs:1500},en:800,hap:20,st:5,wonder:1,d:'A wonder of engineering around the sun.'},
  gate:{n:'Warp Gate',cost:{cr:250000,mi:40000,rs:6000,he:1500,bio:500,mag:300,ice:300,rm:300},hap:30,st:6,wonder:1,d:'Opens a path to the stars. Building it wins the game.'}
 };

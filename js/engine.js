@@ -1,21 +1,25 @@
 // ================= STATE =================
 let S,sel=null,speed=1,paused=false,started=false,moving=null,openIdx=null,layoutMode=false;const lsel=new Set();
 const START=2*MW+2;
-function newPlanet(i){return{grid:new Array(MW*MW).fill(null),size:6,col:i===0,stock:0,scan:null}}
+function newPlanet(i){return{grid:new Array(MW*MW).fill(null),size:6,col:i===0,stock:0,scan:null,dep:{}}}
 function newState(){
- const s={v:SAVE_V,cr:300,mi:20,fo:60,ox:60,rs:0,rm:0,ice:0,mag:0,he:0,bio:0,pop:5,hap:60,pl:PLANETS.map((_,i)=>newPlanet(i)),cur:0,stage:0,mis:0,t:0,nextEv:110,flare:0,dust:0,won:false,music:true,sfx:true,rates:{},ship:{},rank:0,infl:0,mega:{},track:null,seen:'',ext:{}};
+ const s={v:SAVE_V,cr:300,mi:20,fo:60,ox:60,rs:0,lq:0,rm:0,ice:0,mag:0,he:0,bio:0,pop:5,hap:60,pl:PLANETS.map((_,i)=>newPlanet(i)),cur:0,stage:0,mis:0,t:0,nextEv:110,flare:0,dust:0,won:false,music:true,sfx:true,rates:{},ship:{},rank:0,infl:0,mega:{},track:null,seen:'',ext:{},beams:[],nid:0,tut:{}};
  s.pl[0].grid[START]={t:'hab',l:1,dis:0};s.pl[0].grid[START+1]={t:'solar',l:1,dis:0};
  return s;
 }
 // ---- save system (3.1+): versioned, migrated on load, with a backup copy ----
 // SAVE_V goes up whenever the save format changes; add a step to MIGRATE for each new version.
-const SAVE_KEY='starcolony_save',SAVE_BAK='starcolony_save_backup',SAVE_V=1;
+const SAVE_KEY='starcolony_save',SAVE_BAK='starcolony_save_backup',SAVE_V=2;
+// 3.5 is a fresh start: a 3.1 save (format 1) is copied here on first open and a new colony begins. Never deleted.
+const ARCH_KEY='starcolony_save_31';
 const MIGRATE={
- // 1: first 3.1 format. Example for the future: 2:s=>{s.links=[]},
+ // 1: 3.1. 2: 3.5 (beams, deposits, tutorials). Format-1 saves are archived, not migrated (3.5 is a fresh start).
+ // Example for the future: 3:s=>{s.visitors=[]},
 };
 function saveData(){const c=Object.assign({},S);for(const k in c)if(k[0]==='_')delete c[k];c.v=SAVE_V;c.ver=window.GAME_VERSION;c.when=Date.now();return c}
 let lastBak=0;
-function save(){try{const j=JSON.stringify(saveData());localStorage.setItem(SAVE_KEY,j);if(Date.now()-lastBak>60000){lastBak=Date.now();localStorage.setItem(SAVE_BAK,j)}}catch(e){}}
+const saveJSON=o=>JSON.stringify(o,(k,v)=>k[0]==='_'?undefined:v);
+function save(){try{const j=saveJSON(saveData());localStorage.setItem(SAVE_KEY,j);if(Date.now()-lastBak>60000){lastBak=Date.now();localStorage.setItem(SAVE_BAK,j)}}catch(e){}}
 window.__saveNow=()=>{if(started)save()};
 function upgradeSave(s){if(!s||typeof s!=='object'||!Array.isArray(s.pl)||s.pl.length!==6)throw new Error('bad save');
  let v=s.v||1;while(v<SAVE_V){v++;if(MIGRATE[v])MIGRATE[v](s)}s.v=SAVE_V;
@@ -23,7 +27,9 @@ function upgradeSave(s){if(!s||typeof s!=='object'||!Array.isArray(s.pl)||s.pl.l
  s.pl.forEach((p,i)=>{const b=newPlanet(i);for(const k in b)if(p[k]===undefined)p[k]=b[k];if(p.grid.length!==MW*MW)throw new Error('bad grid')});
  return s}
 let loadNote='';
-function load(){for(const key of[SAVE_KEY,SAVE_BAK]){try{const t=localStorage.getItem(key);if(!t)continue;const s=upgradeSave(JSON.parse(t));if(key===SAVE_BAK)loadNote='Your save had a problem, so the backup copy from a minute earlier was loaded.';return s}catch(e){try{localStorage.setItem('starcolony_save_broken_'+Date.now(),localStorage.getItem(key)||'')}catch(_){}}}return null}
+function load(){for(const key of[SAVE_KEY,SAVE_BAK]){try{const t=localStorage.getItem(key);if(!t)continue;const raw=JSON.parse(t);
+  if((raw.v||1)<2){if(!localStorage.getItem(ARCH_KEY))localStorage.setItem(ARCH_KEY,t);continue}   // 3.1 colony: archive it, start fresh
+  const s=upgradeSave(raw);if(key===SAVE_BAK)loadNote='Your save had a problem, so the backup copy from a minute earlier was loaded.';return s}catch(e){try{localStorage.setItem('starcolony_save_broken_'+Date.now(),localStorage.getItem(key)||'')}catch(_){}}}return null}
 const P=()=>S.pl[S.cur],PD=()=>PLANETS[S.cur];
 const tileXY=i=>[i%MW,Math.floor(i/MW)];
 const each=f=>S.pl.forEach((p,pi)=>{if(p.col)p.grid.forEach((g,i)=>{if(g)f(g,pi,i)})});
@@ -139,7 +145,7 @@ let wAcc=0,wT=0;wc.addEventListener('wheel',e=>{e.preventDefault();const now=per
 wc.addEventListener('contextmenu',e=>{e.preventDefault();if(sel||moving!==null){sel=null;moving=null;renderBuild();toast('Cancelled')}});
 function toCv(px,py){const r=wc.getBoundingClientRect();return[(px-r.left)*wc.width/r.width,(py-r.top)*wc.height/r.height]}
 function worldTap(cxp,cyp){sfx('click');const n=P().size,[qx,qy]=toCv(cxp,cyp);const X=(qx-view.ox)/view.s,Y=(qy-view.oy)/view.s-TOP;
- const tx=Math.floor(X/TS);let ty=Math.floor(Y/TS);if(tx<0||tx>=n||ty>=n||Y<-TS){if(P().col)toast(isDepo(S.cur,tx,ty)?'An unknown crystal deposit, outside your colony border.<br><span style="font-size:12px">Expand the map to reach it. Mining arrives in 3.5!</span>':'Outside colony border.<br><span style="font-size:12px">Expand the map to build here.</span>');return}
+ const tx=Math.floor(X/TS);let ty=Math.floor(Y/TS);if(tx<0||tx>=n||ty>=n||Y<-TS){if(P().col)toast(isDepo(S.cur,tx,ty)?'A crystal deposit outside your colony border.<br><span style="font-size:12px">Expand the map to mine it.</span>':'Outside colony border.<br><span style="font-size:12px">Expand the map to build here.</span>');return}
  const p=P(),placing=sel||moving!==null;
  if(!placing&&ty+1<n&&(ty<0||!p.grid[ty*MW+tx])){const below=p.grid[(ty+1)*MW+tx];if(below){const h=SPR[below.t].height,top=(ty+2)*TS-h;if(Y>=top){tileClick((ty+1)*MW+tx);return}}}
  if(ty<0)return;tileClick(ty*MW+tx)}
@@ -197,7 +203,7 @@ function drawBuilding(g,i,ghost){const[tx,ty]=tileXY(i),sp=SPR[g.t],h=sp.height;
   R_(dx+28,dy+1,1,5,pole);R_(dx+27,dy-1,3,2,on?lit:off);if(gd){R_(dx+3,dy+1,1,5,pole);R_(dx+2,dy-1,3,2,on?off:lit)}}
  wx.globalAlpha=1;
  if(!live){if(Math.floor(wt*6)%2)R_(dx+TS/2-2,dy+Math.floor(h/2),4,4,'#ff5a3d')}
- else if(sp.fx)sp.fx((a,b,w,hh,c)=>R_(dx+a,dy+b,w,hh,c),i,wt);
+ else if(sp.fx)sp.fx((a,b,w,hh,c)=>R_(dx+a,dy+b,w,hh,c),i,wt,g);
 }
 // drawRocket, drawWalker, decor, drawVent: js/art.js
 function drawWorld(){
@@ -226,6 +232,7 @@ function drawWorld(){
  for(const d of D){if(d.b!==undefined)drawBuilding(p.grid[d.b],d.b,placing);else drawWalker(d.w)}
  if(layoutMode)for(const i of lsel){const[x,y]=tileXY(i),X=x*TS,Y=TOP+y*TS;wx.fillStyle=`rgba(255,211,107,${(pulse+.35).toFixed(2)})`;wx.fillRect(X,Y,TS,U);wx.fillRect(X,Y+TS-U,TS,U);wx.fillRect(X,Y,U,TS);wx.fillRect(X+TS-U,Y,U,TS)}
  if(moving!==null){const[x,y]=tileXY(moving),X=x*TS,Y=TOP+y*TS;wx.fillStyle=`rgba(125,255,176,${(pulse+.3).toFixed(2)})`;wx.fillRect(X,Y,TS,U);wx.fillRect(X,Y+TS-U,TS,U);wx.fillRect(X,Y,U,TS);wx.fillRect(X+TS-U,Y,U,TS)}
+ drawV35(pi);
  for(const rk of rockets)if(rk.pi===pi)drawRocket(rk);
  drawParts();
  for(const m of meteors){const k=Math.min(1,m.t/m.dur),x=m.x0+(m.x1-m.x0)*k,y=m.y0+(m.y1-m.y0)*k;R_(Math.round(x),Math.round(y),2*U,2*U,'#ffd447');for(let s=1;s<6;s++)R_(Math.round(x-(m.x1-m.x0)*.02*s),Math.round(y-(m.y1-m.y0)*.02*s),U,U,'rgba(255,122,61,.8)')}
@@ -258,7 +265,7 @@ const rate=n=>{const a=Math.abs(n),s=n>=0?'+':'-';return s+(a<10?a.toFixed(1):fm
 const costHtml=c=>Object.entries(c).map(([k,v])=>`<span>${ic(k)}${fmt(v)}</span>`).join('');
 const canPay=c=>Object.entries(c).every(([k,v])=>S[k]>=v);
 const pay=c=>Object.entries(c).forEach(([k,v])=>S[k]-=v);
-const upCost=(d,l)=>{const o={};for(const k in d.cost)if(k==='cr'||k==='mi')o[k]=Math.round(d.cost[k]*1.6*l);return o};
+const upCost=(d,l)=>{const o={};for(const k in d.cost)if(k==='cr'||k==='mi')o[k]=Math.round(d.cost[k]*1.6*l);if(d.upq)o.lq=d.upq*l;return o};
 function toast(h){const d=document.createElement('div');d.className='toast';d.innerHTML=h;$('toast').appendChild(d);while($('toast').children.length>2)$('toast').firstChild.remove();setTimeout(()=>d.remove(),2900)}
 // Click guard: a tap on the map opens a window on pointerup, and the browser then delivers that same tap's click into
 // the window (it pressed Upgrade). Clicks inside #modal in the first 450 ms after it opens are ignored.
@@ -282,13 +289,14 @@ function calc(){
 function tick(dt){
  const c=calc();S._c=c;
  const w=c.jobs?Math.min(1,S.pop/c.jobs):1,r=c.enC?Math.min(1,c.enP/c.enC):1;
- const R={cr:0,mi:0,fo:0,ox:0,rs:0,rm:0,ice:0,mag:0,he:0,bio:0};
+ const R={cr:0,mi:0,fo:0,ox:0,rs:0,lq:0,rm:0,ice:0,mag:0,he:0,bio:0};
+ mineTick(dt,w,r);                                                            // js/v35.js: deposits, extractors, beams, feeding
  each((g,pi)=>{if(g.dis>0)return;const d=B[g.t];if(!d.p)return;
   for(const k in d.p)if(d.p[k]<0&&S[k]<1)return;
-  const m=LM[g.l]*w*(d.en<0?r:1)*pmod(pi,g.t)*prodBoost();
+  const m=LM[g.l]*w*(d.en<0?r:1)*pmod(pi,g.t)*prodBoost()*(g._fed?FED_BONUS:1);
   for(const k in d.p){const v=d.p[k];if(v<0){R[k]+=v*LM[g.l];continue}const q=v*m*kmod(pi,k)*dt;if(UNI.includes(k))S.pl[pi].stock+=q;else R[k]+=q/dt}});
- // shipping: cargo ports move each planet's unique resource home
- S.pl.forEach((p,pi)=>{const u=PLANETS[pi].u;if(!p.col||!u)return;let cap=0;p.grid.forEach(g=>{if(g&&g.t==='cargo'&&g.dis<=0)cap+=2*LM[g.l]});const mv=Math.min(p.stock,cap*dt);p.stock-=mv;R[u]+=mv/dt;S.ship[pi]=cap});
+ // shipping: Cargo Ports move what is in a planet's Storages home (js/v35.js)
+ shipCrystals(R,dt);
  R.ox-=S.pop*.04;R.fo-=S.pop*.04;R.cr+=S.pop*.03*(S.hap/60);
  for(const k in R)S[k]+=R[k]*dt;
  const store=200+S.pop*3;S.fo=Math.min(S.fo,store);S.ox=Math.min(S.ox,store);
@@ -341,6 +349,9 @@ function randomEvent(){
 const anyL=l=>{let n=0;each(g=>{if(g.l>=l)n++});return n};
 const GOALS=[
  ['Build an O2 Generator and a Hydro Farm',()=>count('oxy')&&count('farm'),{cr:120}],
+ ['Build a Crystal Extractor on a deposit',()=>count('ext'),{cr:100}],
+ ['Build a Storage near your Extractor',()=>count('store'),{cr:60,mi:10}],
+ ['Link your first beam',()=>S.beams.length>0,{cr:120,mi:15}],
  ['Have 3 Habitat Pods',()=>count('hab')>=3,{cr:100}],
  ['Reach 25 colonists',()=>S.pop>=25,{cr:150}],
  ['Build an Asteroid Mine',()=>count('mine'),{cr:100,mi:15}],
@@ -350,6 +361,7 @@ const GOALS=[
  ['Expand Luna to 8×8',()=>S.pl[0].size>=8,{cr:250}],
  ['Build a Bio Dome Park',()=>count('park'),{cr:150}],
  ['Upgrade any building to level 2',()=>anyL(2),{cr:250,mi:30}],
+ ['Have 3 beams running',()=>{reindex();return S.beams.filter(b=>!beamProblem(b)).length>=3},{cr:300,mi:30}],
  ['Reach the Settlement stage',()=>S.stage>=2,{cr:500,mi:60}],
  ['Build a Fusion Reactor',()=>count('reactor'),{cr:400}],
  ['Scan Mars',()=>!!S.pl[1].scan,{rs:20}],

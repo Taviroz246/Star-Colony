@@ -2,9 +2,7 @@
 // Crystal deposits, Star Ranks, Megaprojects, Track, Layout mode, Upgrade all,
 // even map expansion, planet and resource info cards, export/import, what's new.
 
-// ---------- crystal deposits (decorative seeds for 3.5 mining) ----------
-const DEPOS=PLANETS.map((_,pi)=>{const L=new Set();for(let k=0;L.size<6&&k<80;k++){const x=Math.floor(h01(pi*313+k*17)*26)-3,y=Math.floor(h01(pi*733+k*29)*26)-3;if(x>=1&&x<=4&&y>=1&&y<=4)continue;L.add(x+','+y)}return L});
-function isDepo(pi,x,y){return DEPOS[pi].has(x+','+y)}
+// ---------- crystal deposits: see js/v35.js (mining arrived in 3.5) ----------
 
 // ---------- end game: Star Ranks and Megaprojects ----------
 const MEGA=[
@@ -74,7 +72,7 @@ function planetInfo(i){const p=PLANETS[i],st=S.pl[i],tr=st.scan?p.traits.find(t=
  modal(`<h2>${dot}${p.n}</h2>
  <div class="sec">Bonuses</div><p>${p.d}</p>
  <div class="sec">Scan trait</div>${tr?`<div class="trait"><b>${tr[1]}</b><br>${tr[2]}</div>`:'<p style="color:#9aa6d6;font-size:13px">Not scanned.</p>'}
- ${p.u?`<div class="sec">Unique resource</div><div class="brk"><div>${ic(p.u)}${RN[p.u]}<span class="v">${fmt(st.stock)} waiting</span></div><div>${ic('rocket')}Shipping home<span class="v">${S.ship[i]?rate(S.ship[i]):'no Cargo Port'}</span></div></div>`:''}
+ ${p.u?`<div class="sec">Crystal</div><div class="brk"><div>${ic(p.u)}${RN[p.u]}<span class="v">${fmt(st.stock)} in Storage</span></div>${i===0?`<div>${ic('lq')}Luna's Storages are your total</div>`:`<div>${ic('rocket')}Shipping home<span class="v">${S.ship[i]?rate(S.ship[i]):'no Cargo Port'}</span></div>`}</div>`:''}
  ${only?`<div class="sec">Only on ${p.n}</div><div class="brk">${only}</div>`:''}
  <div class="sec">Colony</div><p style="font-size:13px">${st.size}×${st.size} land · ${nB} building${nB===1?'':'s'}</p>
  <div class="row2"><button class="btn" data-close>Close</button></div>`)}
@@ -99,7 +97,8 @@ function resInfo(k){const c=S._c||calc(),w=c.jobs?Math.min(1,S.pop/c.jobs):1,r=c
  let extraMake='',extraUse='';
  if(k==='fo'||k==='ox')extraUse+=`<div>${ic('pop')}Colonists (${fmt(S.pop)})<span class="v neg">−${(S.pop*.04).toFixed(1)}/s</span></div>`;
  if(k==='cr')extraMake+=`<div>${ic('pop')}Colonist taxes<span class="v pos">+${(S.pop*.03*(S.hap/60)).toFixed(1)}/s</span></div>`;
- if(UNI.includes(k)){const pi=PLANETS.findIndex(p=>p.u===k);if(S.pl[pi].col)extraMake+=`<div>${ic('rocket')}Shipped home by Cargo Ports<span class="v pos">${S.ship[pi]?'up to '+rate(S.ship[pi]):'none built'}</span></div><div>${ic(k)}Waiting on ${PLANETS[pi].n}<span class="v">${fmt(S.pl[pi].stock)}</span></div>`}
+ if(k==='lq')extraMake+=`<div>${ic('ext')}Mined on Luna, beamed into Storage<span class="v">${fmt(S.lq)} stored</span></div>`;
+ else if(UNI.includes(k)){const pi=PLANETS.findIndex(p=>p.u===k);if(S.pl[pi].col)extraMake+=`<div>${ic('rocket')}Shipped home by Cargo Ports<span class="v pos">${S.ship[pi]?'up to '+rate(S.ship[pi]):'none built'}</span></div><div>${ic(k)}In Storage on ${PLANETS[pi].n}<span class="v">${fmt(S.pl[pi].stock)}</span></div>`}
  if(k==='hap'){if(S.pl[5].col)extraMake+=`<div>${ic('hap')}Gaia's garden world<span class="v pos">+${10+(trait(5,'kind')?5:0)}</span></div>`;if(hapBoost())extraMake+=`<div>${ic('star')}Galactic Beacon<span class="v pos">+${hapBoost()}</span></div>`;
   const un=c.jobs<S.pop;if(un)extraUse+=`<div>${ic('jobs')}Not enough jobs<span class="v neg">unhappy</span></div>`;if(S._r<1)extraUse+=`<div>${ic('en')}Energy shortage<span class="v neg">−15</span></div>`;if(S._short)extraUse+=`<div>${ic('fire')}Food or oxygen shortage<span class="v neg">−30</span></div>`}
  const M=Object.values(make).sort((a,b)=>b.v-a.v),U=Object.values(use).sort((a,b)=>b.v-a.v);
@@ -131,8 +130,8 @@ function layoutTap(i){const p=P(),g=p.grid[i];
  const L=[...lsel].map(j=>tileXY(j)),mx=Math.min(...L.map(a=>a[0])),my=Math.min(...L.map(a=>a[1])),[tx,ty]=tileXY(i),dx=tx-mx,dy=ty-my,n=p.size;
  if(!dx&&!dy)return;
  const moves=L.map(([x,y])=>({from:y*MW+x,to:(y+dy)*MW+(x+dx),x:x+dx,y:y+dy}));
- const bad=moves.find(m=>m.x<0||m.y<0||m.x>=n||m.y>=n||isVent(S.cur,m.to)||(p.grid[m.to]&&!lsel.has(m.to)));
- if(bad){sfx('err');vibe(30);toast(bad.x<0||bad.y<0||bad.x>=n||bad.y>=n?'The group doesn\'t fit there. Part of it would leave the border.':'Something is in the way there.');return}
+ const bad=moves.find(m=>m.x<0||m.y<0||m.x>=n||m.y>=n||isVent(S.cur,m.to)||(p.grid[m.to]&&!lsel.has(m.to))||!!B[p.grid[m.from].t].dep!==isDepo(S.cur,m.x,m.y));
+ if(bad){sfx('err');vibe(30);toast(bad.x<0||bad.y<0||bad.x>=n||bad.y>=n?'The group doesn\'t fit there. Part of it would leave the border.':!!B[p.grid[bad.from].t].dep!==isDepo(S.cur,bad.x,bad.y)?'Extractors must stay on crystal deposits, and only extractors can stand on them.':'Something is in the way there.');return}
  const objs=moves.map(m=>p.grid[m.from]);moves.forEach(m=>{p.grid[m.from]=null;delete popAt[S.cur+':'+m.from]});
  lsel.clear();moves.forEach((m,k)=>{p.grid[m.to]=objs[k];popAt[S.cur+':'+m.to]=wt;lsel.add(m.to)});
  sfx('build');vibe(20);wKey='';renderLBar();save()}
@@ -152,8 +151,8 @@ function expandEven(pi,size){const p=S.pl[pi],d=Math.floor((size-p.size)/2),old=
  p.size=size;lsel.clear();shipT={}}
 
 // ---------- export / import save ----------
-const enc=o=>'SC31:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
-const dec=t=>{t=t.trim().replace(/\s+/g,'');if(t.startsWith('SC31:'))t=t.slice(5);return JSON.parse(decodeURIComponent(escape(atob(t))))};
+const enc=o=>'SC35:'+btoa(unescape(encodeURIComponent(saveJSON(o))));
+const dec=t=>{t=t.trim().replace(/\s+/g,'');if(/^SC3\d:/.test(t))t=t.slice(5);return JSON.parse(decodeURIComponent(escape(atob(t))))};
 function exportSave(){save();const code=enc(saveData());
  modal(`<h2>Export save</h2><p style="font-size:13px">Copy this code and send it to yourself (WhatsApp, notes, email). On your other device, open Menu → <b>Import save</b> and paste it.</p>
  <textarea class="code" readonly id="xCode">${code}</textarea>
@@ -165,7 +164,7 @@ function importSave(){modal(`<h2>Import save</h2><p style="font-size:13px">Paste
  <div class="row2"><button class="btn" id="iFileB">Choose file</button><button class="btn g" id="iGo">Check save</button></div><input type="file" id="iFile" accept=".txt,.json,text/plain" style="display:none"><div id="iPrev"></div><div class="row2"><button class="btn" data-close>Cancel</button></div>`);
  $('iFileB').onclick=()=>$('iFile').click();
  $('iFile').onchange=async e=>{const f=e.target.files[0];if(f){$('iCode').value=await f.text();$('iGo').onclick()}};
- $('iGo').onclick=()=>{let s;try{s=upgradeSave(dec($('iCode').value))}catch(e){sfx('err');$('iPrev').innerHTML='<p class="neg">That doesn\'t look like a Star Colony 3.1 save code.</p>';return}
+ $('iGo').onclick=()=>{let s;try{const raw=dec($('iCode').value);if(raw&&Array.isArray(raw.pl)&&(raw.v||1)<2){localStorage.setItem(ARCH_KEY,JSON.stringify(raw));sfx('good');$('iPrev').innerHTML='<div class="trait">This is a <b>Star Colony 3.1</b> colony. 3.5 is a fresh start, so it was saved as your <b>3.1 archive</b> (Menu → 3.1 archive) instead of replacing this colony.</div>';return}s=upgradeSave(raw)}catch(e){sfx('err');$('iPrev').innerHTML='<p class="neg">That doesn\'t look like a Star Colony save code.</p>';return}
   const w=PLANETS.filter((_,i)=>s.pl[i].col).map(p=>p.n).join(', ');
   $('iPrev').innerHTML=`<div class="trait"><b>${STAGES[s.stage].n}</b> · ${fmt(s.pop)} colonists · ${Math.floor(s.t/60)} min played<br>Worlds: ${w}${s.when?`<br><span style="font-size:12px;color:#9aa6d6">Saved ${new Date(s.when).toLocaleString()}</span>`:''}</div><p style="font-size:12.5px;color:#ffb3b3">This replaces the colony on this device.</p><div class="row2"><button class="btn red" id="iOk">Replace my colony</button></div>`;
   $('iOk').onclick=()=>{const b=$('iOk');if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Tap again to confirm';return}
@@ -173,21 +172,13 @@ function importSave(){modal(`<h2>Import save</h2><p style="font-size:13px">Paste
 
 // ---------- what's new in 3.1 ----------
 function whatsNew(fresh){const N=[
- ['🌍','The planet now fills the whole screen, with a glowing border around your colony'],
- ['🎨','Buildings and ground have shading and depth'],
- ['🖥️','A proper PC layout with a big map and the building list on the side'],
- ['🧩','<b>Layout mode</b>: select several buildings and move them together'],
- ['↔️','Expanding the map now grows on all sides, so your layout stays put'],
- ['⬆️','<b>Upgrade all</b> buildings of one type at once'],
- ['📌','<b>Track</b> any building\'s cost on screen (great for the Warp Gate)'],
- ['🔎','Tap a resource to see what makes and uses it; tap the planet tab for its bonuses'],
- ['🚀','Ships now land at the Spaceport too'],
- ['♾️','After the Warp Gate: <b>Star Ranks</b> and three huge <b>Megaprojects</b>'],
- ['💾','Export and import saves to move your colony between phone and PC'],
- ['💎','Strange crystals have appeared on every world… (more in 3.5)']];
- modal(`<h2>${img('gate')}Welcome to Star Colony 3.1!</h2>
+ ['💎','<b>Mining</b>: build Crystal Extractors on the glowing deposits. Every world has its own crystal'],
+ ['⚡','<b>Beams</b>: link buildings and crystals zap from one to the next on their own'],
+ ['🎨','A whole new look: hand-drawn 32 px art and console-style panels'],
+ ['🧭','Short guides show up the moment something new unlocks (replay them from Menu → Guides)']];
+ modal(`<h2>${img('ext')}Welcome to Star Colony 3.5!</h2>
  <ul class="news">${N.map(([a,b])=>`<li><span>${a}</span><span>${b}</span></li>`).join('')}</ul>
- <div class="trait" style="font-size:13px">3.1 starts a <b>fresh colony</b>. From now on, your progress carries into every future update, so you'll never have to start over again.</div>
+ <div class="trait" style="font-size:13px">3.5 starts a <b>fresh colony</b>. Your 3.1 colony is kept safe: export it any time from Menu → <b>3.1 archive</b>.</div>
  <div class="row2"><button class="btn g" id="wnOk">Let's go!</button></div>`);
  $('wnOk').onclick=()=>{S.seen=window.GAME_VERSION;save();closeModal();if(fresh)setTimeout(()=>modal(`<h2>${img('hab')} Welcome, Commander</h2><p>Your lander touched down on <b>Luna</b> with 5 colonists, a habitat and a solar array.</p><p>Grow your colony, scan and settle <b>five more worlds</b>, ship their unique resources home with Cargo Ports, and build the <b>Warp Gate</b>.</p><p style="font-size:12px;color:#9aa6d6">Tip: drag the map to look around, pinch or use + and − to zoom, tap a building to upgrade or move it, and tap any resource to learn where it comes from.</p><div class="row2"><button class="btn g" data-close>Let's go!</button></div>`),250)}}
 renderBottom();

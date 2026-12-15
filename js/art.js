@@ -27,7 +27,8 @@ const ACC={
  market:['#ff96aa','#e0506e','#a02e4a'],gex:['#ffd98a','#e8a83a','#a86e14'],port:['#94f2d6','#2ec8a0','#1a8a6c'],cargo:['#ffa878','#e66a3a','#a43e1a'],factory:['#ecdc7a','#b89c2a','#7a6414'],
  farm:['#96ea8e','#3fb85a','#257a3a'],park:['#ccf27e','#7cc83a','#4a8a22'],terra:['#86ecc6','#2ab88a','#18805c'],biox:['#b4ff78','#5ad03a','#2e8a1e'],
  oxy:['#a4f2ff','#38c8e0','#1e88a0'],ice:['#e0f6ff','#8cc8ea','#4f8ab0'],med:['#ff9494','#e83a4a','#a01e30'],
- rmx:['#ffa478','#c8502a','#82301a'],magx:['#ffb894','#ff5a3d','#b02818'],he3:['#ffcf94','#ff9f43','#b8661a'],gate:['#dcc0ff','#a070ff','#6a3ad8']};
+ rmx:['#ffa478','#c8502a','#82301a'],
+ ext:['#86f2dc','#20b89a','#127a66'],store:['#cdd8ea','#8a9ab4','#56647e'],relay:['#a6ecff','#22b8f0','#1478a8'],split:['#ecbaff','#b35cf0','#7330a8'],magx:['#ffb894','#ff5a3d','#b02818'],he3:['#ffcf94','#ff9f43','#b8661a'],gate:['#dcc0ff','#a070ff','#6a3ad8']};
 const AR=k=>{const a=ACC[k];return[mixHex(a[0],'#ffffff',.4),a[0],a[1],a[2],mixHex(a[2],C32.o,.45)]};
 
 // ---- drawing helpers (r = fillRect in sprite px) ----
@@ -61,12 +62,14 @@ function outline32(c){const x=c.getContext('2d'),W=c.width,H=c.height,d=x.getIma
  x.putImageData(d,0,0)}
 // a 32-px-wide sprite: f(r, accent ramp, ctx) paints it, then the navy outline is added.
 // lights: small [x,y,w,h] (windows, lamps) that glow at night; big glowing parts are bright already and stay off it.
-// fx(r,i,t): a live animation drawn over it every frame (sprite px). core: the rect pulseFx brightens.
+// fx(r,i,t,g): a live animation drawn over it every frame (sprite px); g is the building (level, stock ...). core: the rect pulseFx brightens.
 function spr32(h,k,f,lights,fx,core){const c=document.createElement('canvas');c.width=32;c.height=h;const x=c.getContext('2d');const r=(a,b,w,hh,col)=>{x.fillStyle=col;x.fillRect(a,b,w,hh)};f(r,k?AR(k):null,x);outline32(c);c.lights=lights||[];c.fx=fx||null;c.core=core||null;return c}
 const clearPx=(x,a,b)=>x.clearRect(a,b,1,1);
 // the generic "core pulses" animation, on a sprite's core rect
 const pulseFx=sp=>(r,i,t)=>{const L=sp().core,a=.25+.25*Math.sin(t*4+i);r(L[0]-1,L[1]-1,L[2]+2,L[3]+2,`rgba(255,255,255,${a.toFixed(2)})`)};
 
+// the colour of each crystal (Storage gauges, beam sparks): light, body, dark
+const CRYCOL={lq:['#ffffff','#e8ecff','#b6bfe8'],rm:['#ffffff','#d6dce8','#8a94aa'],ice:['#ffffff','#bfe6ff','#6fb0e0'],mag:['#fff09a','#ff9a3a','#d8501a'],he:['#fff3a6','#ffb347','#c9761a'],bio:['#eaffd0','#7cff9e','#2f9a4f']};
 // solar panel rows: left and right edge of the tilted panel at row y (3..17)
 const solL=y=>7-Math.floor((y-3)/4),solR=y=>28-Math.floor((y-3)/4);
 
@@ -125,6 +128,36 @@ const SPR={
   r(22,3,8,3,A[2]);r(22,3,8,1,A[1]);r(27,3,3,3,A[3]);r(25,6,1,10,ST[0]);                            // head, cable
   r(3,25,6,4,A[3]);r(3,25,6,1,A[2]);r(4,24,4,1,'#c9a46a');r(5,23,2,1,C.c2);r(4,29,1,1,ST[3]);r(7,29,1,1,ST[3]); // ore cart
  },[[14,22,1,1]]),
+ // ---- 3.5 mining and automation ----
+ ext:spr32(36,'ext',(r,A)=>{const C=C32;
+  for(const [x,y,h] of[[3,27,6],[6,25,8],[23,26,7],[26,28,5]]){r(x,y,2,h,C.c2);r(x,y,1,h,C.c0);r(x+1,y+1,1,h-1,C.c3)}      // the deposit's crystals
+  plinth(r,6,28,20,5);stripes(r,8,30,3,4);
+  const wy=box(r,A,8,10,16,3,13);win(r,11,wy+2,6,5);r(11,wy+4,6,3,C.c2);r(12,wy+5,1,1,C.c0);r(15,wy+6,1,1,C.c0); // hopper with crystals
+  r(19,wy+2,3,9,A[3]);r(19,wy+2,1,9,A[2]);                                                            // chute
+  cyl(r,13,3,6,7,ST);r(12,6,8,1,A[2]);r(15,1,2,2,A[0]);                                               // drill motor, light
+  r(24,17,4,2,ST[1]);r(26,19,2,8,ST[2]);r(26,19,1,8,ST[1]);                                           // arm into the ground
+ },[[11,17,6,5]],(r,i,t)=>{if(Math.floor(t*4+i)%2)r(15,1,2,2,'#ffffff');const k=Math.floor((t*3+i)%6);if(k<2)r(7+k*16,26-k,1,1,'#ffffff')}),
+ store:spr32(35,'store',(r,A)=>{const C=C32;
+  const wy=box(r,A,2,12,28,6,11);
+  r(5,13,6,4,C.w2);r(5,13,6,1,C.w3);r(13,13,6,4,C.w2);r(13,13,6,1,C.w3);r(21,13,5,4,C.w3);r(21,13,5,1,C.w4);   // roof hatches
+  r(5,wy+1,16,9,'#1d2f70');r(6,wy+2,14,7,'#0B101B');for(let x=9;x<20;x+=4)r(x,wy+2,1,7,'#17223a');    // fill gauge (filled by fx)
+  door(r,A,23,wy+3,4,8);band(r,A,2,31,28);
+  r(14,6,4,6,ST[2]);r(14,6,1,6,ST[1]);r(13,5,6,2,A[2]);r(13,5,6,1,A[1]);                              // vent stack
+ },[],(r,i,t,g)=>{if(!g||typeof g.st!=='number')return;const cap=STCAP[g.l]||100,k=Math.max(0,Math.min(1,g.st/cap)),h=Math.round(k*7),col=(CRYCOL[PLANETS[S.cur].u]||CRYCOL.lq);
+  if(h>0){r(6,29-h,14,h,col[1]);r(6,29-h,14,1,col[0]);r(6,28,14,1,col[2])}if(k>=.98&&Math.floor(t*3)%2)r(6,22,14,7,'rgba(248,113,113,.45)')}),
+ relay:spr32(50,'relay',(r,A)=>{const C=C32;
+  plinth(r,7,42,18,6);r(9,40,14,2,C.w2);r(9,40,14,1,C.w1);
+  cyl(r,13,14,6,27,ST);for(const y of[20,28,36])r(13,y,6,1,A[2]);                                    // mast
+  line(r,9,40,14,30,ST[1]);line(r,22,40,17,30,ST[3]);                                                // struts
+  ball(r,16,12,7,3,WH,9,14);r(9,12,14,2,A[2]);r(9,12,5,1,A[1]);r(19,12,4,2,A[3]);                   // emitter ring
+  glow(r,16,7,4,4,['#ffffff',C.c0,C.c1,C.c2]);r(15,1,2,2,A[0]);                                      // emitter orb
+ },[],(r,i,t)=>{const a=.25+.25*Math.sin(t*5+i);r(11,3,10,9,'rgba(143,246,255,'+a.toFixed(2)+')')}),
+ split:spr32(34,'split',(r,A)=>{const C=C32;
+  const wy=box(r,A,3,18,26,4,7);win(r,6,wy+2,4,2);door(r,A,19,wy+1,5,6);band(r,A,3,31,26);           // base block
+  for(const [x,y] of[[5,15],[24,15],[8,9],[21,9]]){r(x,y,3,3,ST[2]);r(x,y,3,1,ST[1]);r(x+1,y-1,1,1,A[0])} // emitter knobs
+  for(let y=3;y<=19;y++){const h=y<=11?(y-3):(19-y),w=Math.max(1,Math.round(h*.8));r(16-w,y,w,1,A[1]);r(16,y,w,1,A[3]);r(16,y,1,1,A[0])} // prism
+  r(14,6,1,3,C.w0);
+ },[[6,26,4,2]],(r,i,t)=>{const k=Math.floor((t*2+i)%4),P=[[6,14],[25,14],[9,8],[22,8]][k];r(P[0],P[1],1,1,'#ffffff')}),
  // ---- tier 1 ----
  market:spr32(34,'market',(r,A)=>{const C=C32;
   const wy=box(r,A,2,13,28,5,11);
@@ -426,3 +459,9 @@ function drawRocket(rk){const k=rk.t/rk.dur;if(k>1)return;const x=Math.round(rk.
   R_(x-2,y-11,5,10,C32.w2);R_(x-2,y-11,2,10,C32.w1);R_(x+1,y-11,1,10,C32.w3);R_(x-1,y-13,3,2,A[1]);R_(x-1,y-8,2,2,C32.c2);
   R_(x-4,y-3,2,3,A[1]);R_(x+3,y-3,2,3,A[2]);R_(x-1,y,3,2+fl,'#ffb347');R_(x,y,1,1+fl,'#fff3a6')}
  wx.globalAlpha=1}
+// Storage capacity by level (1-3)
+const STCAP=[0,100,200,400];
+// a small amber hazard mark over a building that can't work (world px; x, y = the mark's bottom centre)
+function drawIdleMark(x,y){const a=.55+.45*Math.sin(wt*4);wx.globalAlpha=a;
+ R_(x-4,y,9,1,C32.o);R_(x-4,y-1,9,1,C32.o);R_(x-3,y-3,7,2,C32.o);R_(x-2,y-5,5,2,C32.o);R_(x-1,y-7,3,2,C32.o);
+ R_(x-3,y-1,7,1,'#F59E0B');R_(x-2,y-3,5,2,'#F59E0B');R_(x-1,y-5,3,2,'#fbbf24');R_(x,y-6,1,1,'#fbbf24');R_(x,y-4,1,2,'#1a0f05');R_(x,y-1,1,1,'#1a0f05');wx.globalAlpha=1}
