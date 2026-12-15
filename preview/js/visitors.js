@@ -43,7 +43,7 @@ const rewTxt=r=>[r.cr&&`${ic('cr')}${fmt(r.cr)}`,r.rs&&`${ic('rs')}${fmt(r.rs)}`
 // ---------- arrivals ----------
 let vw=null;                                                              // the visitor on the map (transient)
 function visArrive(force){if(S.vis||(!force&&(S.stage<V_ST||(typeof celeb!=='undefined'&&celeb)||S._dz)))return false;const ks=Object.keys(VK),kind=ks[Math.floor(Math.random()*ks.length)];
- const offer=reqPick(kind);if(!offer){S.vNext=S.t+60;return false}
+ const offer=(typeof gameOffer==='function'&&gameOffer(kind,force))||reqPick(kind);if(!offer){S.vNext=S.t+60;return false}
  S.vis={kind,name:VNAMES[Math.floor(Math.random()*VNAMES.length)],offer,until:S.t+V_STAY};vw=null;
  sfx('good');toast(`<b>A ${VK[kind].n.toLowerCase()} has arrived!</b><br><span style="font-size:12px">Tap them on the map, or open Goals.</span>`);renderBottom();save();return true}
 function visLeave(why){if(!S.vis)return;if(why==='ignored'){S.rep=Math.max(0,S.rep-1);toast(`${VK[S.vis.kind].n} ${S.vis.name} left without an answer`)}
@@ -115,7 +115,7 @@ const _renderBottom47=renderBottom;
 renderBottom=function(){_renderBottom47();if(S&&S.vis&&!$('bMis').querySelector('.badge'))$('bMis').insertAdjacentHTML('beforeend','<span class="badge">!</span>')};
 const _bMis47=$('bMis').onclick;
 $('bMis').onclick=()=>{_bMis47();const h2=document.querySelector('#mbox h2');if(!h2)return;const v=S.vis,bs=S.boosts.filter(b=>b.until>S.t);
- h2.insertAdjacentHTML('afterend',`<div class="sec">Visitors</div>${v?`<div class="xfx on">${ic('pop')}<span><b>${VK[v.kind].n} ${v.name} is waiting</b><br>${fmt(v.offer.need)} ${RN[v.offer.k]} within ${mmss(v.offer.T)}</span><button class="btn g" id="gVis">Talk</button></div>`:''}
+ h2.insertAdjacentHTML('afterend',`<div class="sec">Visitors</div>${v?`<div class="xfx on">${ic('pop')}<span><b>${VK[v.kind].n} ${v.name} is waiting</b><br>${typeof visLine==='function'?visLine(v):`${fmt(v.offer.need)} ${RN[v.offer.k]} within ${mmss(v.offer.T)}`}</span><button class="btn g" id="gVis">Talk</button></div>`:''}
  <div class="brk"><div>${ic('star')}<span>Reputation</span><span class="v">${Math.round(S.rep)} / 100</span></div>
  ${S.spec.length?`<div>${ic('pop')}<span>Specialists: ${S.spec.map(k=>`${SPEC[k][0]} (${SPEC[k][1]})`).join(', ')}</span></div>`:''}
  ${bs.map(b=>`<div>${ic(b.k==='rs'?'rs':b.k==='prod'?'star':'cr')}<span>${{rs:'+25% research',prod:'+15% production',hubpen:'Trade Hub prices −25%',norsb:'No research boosts'}[b.k]}</span><span class="v">${mmss(b.until-S.t)}</span></div>`).join('')}</div>`);
