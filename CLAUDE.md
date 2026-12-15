@@ -24,6 +24,7 @@ Boss usually writes in Indonesian or casual English; reply in his language.
 - `js/worlds.js` Stage 4: Ceres (planet 6) and Venus (planet 7, Platforms, corrosion), Orbital Relays between worlds
 - `js/links.js` Stage 4: cross-planet effects (bonuses only, by Orbital Relay) and neighbour bonuses (multipliers g._xm, g._adj)
 - `js/districts.js` Stage 4: districts (2x2 of one kind, founded by tap; saved as g.dst)
+- `js/visitors.js` Stage 5: visitors, timed requests (timers run only in tick, not offline), reputation, specialists, boosts
 - `js/dev.js` dev-only jump saves (Menu → Dev on localhost or ?dev=1, never on github.io); they write only the preview save `starcolony35p_save`
 - `js/intro.js` opening scene, tap-to-begin, intro music
 - `js/status.js` maintenance / update notices read from `status.json`
