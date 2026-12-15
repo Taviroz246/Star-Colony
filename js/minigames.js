@@ -8,7 +8,11 @@
 const GAMES={land:{n:'Safe Landing',by:'pilot',st:1,len:30,tiers:[120,300,480],
  how:'Land your craft softly on the yellow pad, 3 times in 30 seconds.',
  tips:[['Hold anywhere','fires the engine'],['Hold left or right of the craft','steers it there'],['Slow and centred','scores the most']],
- keys:'Space / ↑ fire · ← → steer'}};
+ keys:'Space / ↑ fire · ← → steer'},
+ meteor:{n:'Meteor Defense',by:'astro',st:2,len:25,tiers:[250,500,800],
+ how:'Meteors are falling on your colony! Blast them before they land.',
+ tips:[['Tap a meteor','blasts it (big ones take 2)'],['Quick hits in a row','build a combo'],['3 shields','each meteor that lands costs one']],
+ keys:'click a meteor · Space blasts the lowest'}};
 const MEDAL=[['No medal','#64748b'],['Bronze','#cd7f32'],['Silver','#cbd5e1'],['Gold','#ffd447']];
 const gameFor=kind=>Object.keys(GAMES).find(g=>GAMES[g].by===kind&&S.stage>=GAMES[g].st);
 const mgReward=tier=>{if(!tier)return{};const base=150*(S.stage+1);const r={cr:base*tier,rep:tier};if(tier===3)r.boost='prod';return r};
@@ -39,8 +43,8 @@ function mgOpen(id){if(MG)return;const G=GAMES[id],was=paused;paused=true;sel=nu
  mgSize();mgCard(`<h3>${G.n}</h3><p>${G.how}</p><div class="mgtips">${G.tips.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>
   <p class="mgkeys">PC: ${G.keys}</p><button class="btn g mgbig" id="mgGo">Start</button>`);
  $('mgGo').onclick=e=>{e.stopPropagation();mgCount()};$('mgX').onclick=e=>{e.stopPropagation();mgEnd(true)};
- const box=el.querySelector('.mgbox'),pt=e=>{const r=cv.getBoundingClientRect();return(e.clientX-r.left)*MG.W/r.width};
- box.addEventListener('pointerdown',e=>{if(!MG||MG.state!=='fly'||e.target.closest('button'))return;e.preventDefault();MG.hold=true;MG.hx=pt(e);try{box.setPointerCapture(e.pointerId)}catch(_){}});
+ const box=el.querySelector('.mgbox'),pt=e=>{const r=cv.getBoundingClientRect();return(e.clientX-r.left)*MG.W/r.width},ptY=e=>{const r=cv.getBoundingClientRect();return(e.clientY-r.top)*MG.H/r.height};
+ box.addEventListener('pointerdown',e=>{if(!MG||MG.state!=='fly'||e.target.closest('button'))return;e.preventDefault();MG.hold=true;MG.hx=pt(e);const F=GAMEFN[MG.id];if(F.tap)F.tap(MG,pt(e),ptY(e));try{box.setPointerCapture(e.pointerId)}catch(_){}});
  box.addEventListener('pointermove',e=>{if(MG&&MG.hold)MG.hx=pt(e)});
  const up=()=>{if(MG){MG.hold=false;MG.hx=null}};box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
  box.addEventListener('contextmenu',e=>e.preventDefault());
@@ -60,10 +64,10 @@ function mgFrame(now){if(!MG)return;MG.raf=requestAnimationFrame(mgFrame);const 
  for(const p of MG.fx){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.g||0)*dt;p.life-=dt}MG.fx=MG.fx.filter(p=>p.life>0);
  GAMEFN[MG.id].draw(MG);mgHud()}
 function mgHud(){const s=GAMEFN[MG.id].hud(MG);$('mgL').textContent=s.l;$('mgT').textContent=`⏱ ${Math.ceil(MG.left)}s`;$('mgS').textContent=`★ ${MG.score}`;
- const f=$('mgF');f.style.width=(100*s.fuel)+'%';f.className=s.fuel<.25?'low':'';const v=$('mgV');v.textContent=s.v||'';v.className='mgspd '+(s.vok?'ok':'bad');v.style.display=s.v?'block':'none'}
+ const f=$('mgF');f.parentElement.style.display=s.fuel===undefined?'none':'block';if(s.fuel!==undefined){f.style.width=(100*s.fuel)+'%';f.className=s.fuel<.25?'low':''}const v=$('mgV');v.textContent=s.v||'';v.className='mgspd '+(s.vok?'ok':'bad');v.style.display=s.v?'block':'none'}
 function mgFinish(){if(MG.state==='done')return;MG.state='done';MG.hold=false;const G=MG.G,tier=G.tiers.filter(t=>MG.score>=t).length,r=mgReward(tier);MG.tier=tier;MG.rew=r;
  if(tier===3&&typeof fanfare==='function')fanfare();else sfx(tier?'good':'click');vibe(tier?[30,40,30]:20);
- mgCard(`<div class="medal" style="--m:${MEDAL[tier][1]}"><span>${tier?'★':'·'}</span></div><h3>${MEDAL[tier][0]}${tier?'!':''}</h3><p class="mgpts">${fmt(MG.score)} points</p>
+ mgCard(`<div class="medal" style="--m:${MEDAL[tier][1]}"><span>${tier?'★':'·'}</span></div><h3>${MEDAL[tier][0]}${tier?'!':''}</h3>${MG.endNote?`<p class="mgnote">${MG.endNote}</p>`:''}<p class="mgpts">${fmt(MG.score)} points</p>
   <p>${mgRewTxt(r)}</p><button class="btn g mgbig" id="mgOk">Collect</button>`);
  $('mgOk').onclick=e=>{e.stopPropagation();mgEnd(false)}}
 function mgEnd(quit){if(!MG)return;if(quit&&MG.state!=='done'){if(MG.state==='intro'){mgClose();return}mgFinish();return}
@@ -112,6 +116,40 @@ GAMEFN.land={
   if(M.state==='count')mgText(x,String(Math.ceil(M.t)),W/2,H/2-30,'#ffd447',5);
   if(M.msg&&M.state==='pause'){mgText(x,M.msg[0],W/2,H/2-40,M.msg[2],3);mgText(x,M.msg[1],W/2,H/2-12,'#e2e8f0',2)}},
  hud(M){const L=M.L;return{l:`Landing ${Math.min(3,M.n+1)}/3`,fuel:L?L.fuel:0,v:L&&M.state==='fly'?`↓ ${Math.max(0,Math.round(L.vy))}`:'',vok:L&&L.vy<=30}}};
+
+// ---------- 2. Meteor Defense ----------
+GAMEFN.meteor={
+ init(M){M.stars=[...Array(40)].map(()=>[Math.random()*M.W,Math.random()*M.H*.75,Math.random()]);M.gy=M.H-36;M.met=[];M.sp=0;M.shields=3;M.combo=0;M.lastHit=-9;M.cool=0;M.shake=0;M.rings=[];M.age=0;
+  M.sky=[...Array(9)].map((_,k)=>({x:6+k*16+Math.random()*4,h:8+Math.floor(Math.random()*10),c:['#e8edf6','#cfd6e4','#ffd447','#7dd3fc'][k%4],dome:k%3===1}))},
+ spawn(M){const r=Math.random(),big=r<.18,fast=!big&&r<.4,gold=M.age>6&&Math.random()<.05,x=10+Math.random()*(M.W-20),tx=Math.max(8,Math.min(M.W-8,x+(Math.random()-.5)*60)),sp=gold?95:fast?62:big?28:40,dy=M.gy-(-8),T=dy/sp;
+  M.met.push({x,y:-8,vx:(tx-x)/T,vy:sp*(1+M.age/60),r:gold?4:big?8:fast?4:6,hp:big?2:1,pts:gold?50:fast?15:big?25:10,gold,rot:Math.random()*6})},
+ hitAt(M,x,y,R){let best=null,bd=1e9;for(const m of M.met){const d=Math.hypot(m.x-x,m.y-y);if(d<=m.r+R&&d<bd){bd=d;best=m}}return best},
+ blast(M,m){m.hp--;if(m.hp>0){mgBurst(M,m.x,m.y,6,['#c9b8a6','#ffffff'],30,20);tone(330,.06,'square',.08);m.r=6;return}
+  M.met.splice(M.met.indexOf(m),1);const now=M.age;M.combo=now-M.lastHit<.7?M.combo+1:0;M.lastHit=now;const bonus=Math.min(20,M.combo*5),pts=m.pts+bonus;M.score+=pts;
+  mgBurst(M,m.x,m.y,m.gold?22:14,m.gold?['#ffd447','#fff6a6','#ffffff']:['#ff7a3d','#ffd447','#9a8f86','#ffffff'],50,30);M.pops=(M.pops||[]).concat([{x:m.x,y:m.y,t:.7,s:'+'+pts+(M.combo>0?' x'+(M.combo+1):''),c:m.gold?'#ffd447':'#7dffb0'}]);
+  tone(m.gold?1200:700+M.combo*60,.07,'square',.09);if(m.gold)tone(1600,.1,'square',.08,.06);vibe(12)},
+ tap(M,x,y){const m=this.hitAt(M,x,y,9);if(m){this.blast(M,m);return}M.rings.push({x,y,t:.35})},
+ step(M,dt){M.age+=dt;M.sp-=dt;if(M.sp<=0){this.spawn(M);M.sp=Math.max(.42,.95-M.age*.022)*(.7+Math.random()*.6)}
+  M.cool-=dt;if(M.keys.fire&&M.cool<=0&&M.met.length){M.cool=.45;const low=M.met.reduce((a,b)=>a.y>b.y?a:b);M.rings.push({x:low.x,y:low.y,t:.2,k:1});this.blast(M,low)}
+  for(const m of[...M.met]){m.x+=m.vx*dt;m.y+=m.vy*dt;m.rot+=dt*3;if(Math.random()<.6)M.fx.push({x:m.x-m.vx*.05+(Math.random()-.5)*m.r,y:m.y-m.r,vx:0,vy:-12,life:.3,c:m.gold?'#fff6a6':Math.random()<.5?'#ff7a3d':'#ffd447'});
+   if(m.y>=M.gy-2){M.met.splice(M.met.indexOf(m),1);if(m.gold)continue;M.shields--;M.shake=.35;M.combo=0;mgBurst(M,m.x,M.gy,24,['#ff3b3b','#ff7a3d','#ffd447'],60,70);tone(90,.3,'sawtooth',.14);vibe([50,30,50]);
+    if(M.shields<=0){M.endNote='Three meteors hit the colony';M.left=Math.min(M.left,.01)}}}
+  for(const r of M.rings)r.t-=dt;M.rings=M.rings.filter(r=>r.t>0);for(const p of M.pops||[])p.t-=dt;M.pops=(M.pops||[]).filter(p=>p.t>0);M.shake=Math.max(0,M.shake-dt)},
+ next(M){},
+ draw(M){const x=M.x,W=M.W,H=M.H,pd=PLANETS[S.cur]||PLANETS[0],sx=M.shake?Math.round((Math.random()-.5)*4):0;x.save();x.translate(sx,0);
+  x.fillStyle='#070b1c';x.fillRect(-4,0,W+8,H);for(const[a,b,c]of M.stars){x.fillStyle=c>.8?'#ffffff':'#7f8ab8';x.fillRect(Math.round(a),Math.round(b),1,1)}
+  x.fillStyle='rgba(125,211,252,'+(.06+.04*M.shields)+')';x.fillRect(0,M.gy-30,W,30);x.fillStyle='rgba(125,211,252,.5)';if(M.shields>0)for(let k=0;k<W;k+=3)x.fillRect(k,M.gy-30+Math.round(Math.sin(k*.3+performance.now()/300)*1.5),2,1);
+  for(const b of M.sky){const y=M.gy-b.h;x.fillStyle='#0b101b';x.fillRect(Math.round(b.x)-1,y-1,12,b.h+1);x.fillStyle=b.c;if(b.dome){x.fillRect(Math.round(b.x)+1,y+2,8,b.h-2);x.fillRect(Math.round(b.x)+2,y,6,2)}else x.fillRect(Math.round(b.x),y,10,b.h);
+   x.fillStyle='#38bdf8';x.fillRect(Math.round(b.x)+3,y+4,2,2);x.fillRect(Math.round(b.x)+6,y+4,2,2)}
+  x.fillStyle=pd.t.cliff[1];x.fillRect(0,M.gy,W,H-M.gy);x.fillStyle=pd.t.a;x.fillRect(0,M.gy,W,3);
+  for(const m of M.met){const r=m.r;x.fillStyle=m.gold?'#fff6a6':'#ff7a3d';x.globalAlpha=.35;x.beginPath();x.arc(m.x,m.y,r+3,0,7);x.fill();x.globalAlpha=1;
+   x.fillStyle='#0b101b';x.beginPath();x.arc(m.x,m.y,r+1,0,7);x.fill();x.fillStyle=m.gold?'#ffd447':m.hp>1?'#8a7a6a':'#9a8f86';x.beginPath();x.arc(m.x,m.y,r,0,7);x.fill();
+   x.fillStyle=m.gold?'#fff6a6':'#c9b8a6';x.fillRect(Math.round(m.x-r/2),Math.round(m.y-r/2),Math.max(1,Math.round(r/2)),Math.max(1,Math.round(r/2)));x.fillStyle='#5a4e44';x.fillRect(Math.round(m.x+r/4),Math.round(m.y),2,2)}
+  for(const r of M.rings){x.strokeStyle=r.k?'rgba(125,255,176,'+(r.t*4)+')':'rgba(226,232,240,'+(r.t*2.5)+')';x.lineWidth=1;x.beginPath();x.arc(r.x,r.y,(r.k?4:6)+(.35-r.t)*20,0,7);x.stroke()}
+  mgFx(M);for(const p of M.pops||[])mgText(x,p.s,p.x,Math.round(p.y-20+p.t*12),p.c,1);x.restore();
+  if(M.state==='count')mgText(x,String(Math.ceil(M.t)),W/2,H/2-30,'#ffd447',5);
+},
+ hud(M){return{l:'Shields '+'♥'.repeat(Math.max(0,M.shields))+'♡'.repeat(3-Math.max(0,M.shields))}}};
 
 // ---------- Goals line for a game offer; the first mini-game guide ----------
 window.__SC.vis.visWindow=visWindow;
