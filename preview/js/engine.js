@@ -225,7 +225,7 @@ function drawWorld(){
  const x0=Math.max(0,X0),x1=Math.min(n,X1),y0=Math.max(0,Y0),y1=Math.min(n,Y1);
  // seamless world: the planet continues past the colony border to every screen edge (scenery only)
  for(let y=Y0;y<Y1;y++)for(let x=X0;x<X1;x++){const inside=x>=0&&x<n&&y>=0&&y<n,X=x*TS,Y=TOP+y*TS;
-  if(inside){const v=Math.floor(h01(pi*977+y*MW+x)*4);wx.drawImage(TILES[pi][v],X,Y);if(pi===7&&p.plat&&p.plat[y*MW+x]&&typeof PLAT!=='undefined')wx.drawImage(PLAT,X,Y);continue}
+  if(inside){const v=Math.floor(h01(pi*977+y*MW+x)*4);wx.drawImage(TILES[pi][v],X,Y);if(pi===7&&p.plat&&p.plat[y*MW+x]&&typeof PLAT!=='undefined')wx.drawImage(PLAT,X,Y);if(typeof tileUnder==='function')tileUnder(pi,x,y,X,Y);continue}
   const k=(y+60)*131+(x+60),v=Math.floor(h01(pi*977+k*7+3)*4);wx.drawImage(TILES[pi][v],X,Y);
   if(isDepo(pi,x,y))wx.drawImage(DEPO,X,Y);else{const dv=h01(pi*5003+k*13+1);if(dv<.34)decor(pi,X,Y,dv*.55)}
   const dd=Math.max(x<0?-x:x>=n?x-n+1:0,y<0?-y:y>=n?y-n+1:0);R_(X,Y,TS,TS,`rgba(4,6,20,${Math.min(.5,.16+dd*.045).toFixed(3)})`)}
