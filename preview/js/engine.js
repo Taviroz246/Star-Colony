@@ -274,7 +274,12 @@ const rate=n=>{const a=Math.abs(n),s=n>=0?'+':'-';return s+(a<10?a.toFixed(1):fm
 const costHtml=c=>Object.entries(c).map(([k,v])=>`<span>${ic(k)}${fmt(v)}</span>`).join('');
 const canPay=c=>Object.entries(c).every(([k,v])=>S[k]>=v);
 const pay=c=>Object.entries(c).forEach(([k,v])=>S[k]-=v);
-const upCost=(d,l)=>{const o={};for(const k in d.cost)if(k==='cr'||k==='mi')o[k]=Math.round(d.cost[k]*1.6*l);if(d.upq)o.lq=d.upq*l;return o};
+// rising cost: each extra building of a type costs 6% more (3% for homes, Solar Arrays, Market Stalls); wonders don't
+const RISE={hab:.03,solar:.03,stall:.03},RISE_DEF=.06;
+function costOf(t){const d=B[t],n=count(t);if(d.wonder||!n)return d.cost;const f=1+(RISE[t]??RISE_DEF)*n,o={};for(const k in d.cost)o[k]=Math.ceil(d.cost[k]*f);return o}
+// colonists need 10% more food and oxygen per stage
+const needMul=()=>1+.1*S.stage;
+const upCost=(d,l)=>{const o={};for(const k in d.cost)if(k==='cr'||k==='mi')o[k]=Math.round(d.cost[k]*1.6*l);if(d.upq){o.lq=d.upq*l;if(l>=2)o.glass=Math.round(d.upq/2)}return o};
 function toast(h){const d=document.createElement('div');d.className='toast';d.innerHTML=h;$('toast').appendChild(d);while($('toast').children.length>2)$('toast').firstChild.remove();setTimeout(()=>d.remove(),2900)}
 // Click guard: a tap on the map opens a window on pointerup, and the browser then delivers that same tap's click into
 // the window (it pressed Upgrade). Clicks inside #modal in the first 450 ms after it opens are ignored.
@@ -302,11 +307,11 @@ function tick(dt){
  mineTick(dt,w,r);                                                            // js/v35.js: deposits, extractors, beams, feeding
  each((g,pi)=>{if(g.dis>0)return;const d=B[g.t];if(!d.p)return;
   for(const k in d.p)if(d.p[k]<0&&S[k]<1)return;
-  const m=LM[g.l]*w*(d.en<0?r:1)*pmod(pi,g.t)*prodBoost()*(g._fed?FED_BONUS:1);
+  const m=LM[g.l]*w*(d.en<0?r:1)*pmod(pi,g.t)*prodBoost()*(g._fed?FED_BONUS:1)*(g._slow?.5:1);
   for(const k in d.p){const v=d.p[k];if(v<0){R[k]+=v*LM[g.l];continue}const q=v*m*kmod(pi,k)*dt;if(UNI.includes(k))S.pl[pi].stock+=q;else R[k]+=q/dt}});
  // shipping: Cargo Ports move what is in a planet's Storages home (js/v35.js)
  shipCrystals(R,dt);
- R.ox-=S.pop*.04;R.fo-=S.pop*.04;R.cr+=S.pop*.03*(S.hap/60);
+ R.ox-=S.pop*.04*needMul();R.fo-=S.pop*.04*needMul();R.cr+=S.pop*.03*(S.hap/60);
  for(const k in R)S[k]+=R[k]*dt;
  const store=200+S.pop*3;S.fo=Math.min(S.fo,store);S.ox=Math.min(S.ox,store);
  const short=S.fo<=0||S.ox<=0;for(const k of['fo','ox','mi','rm','ice','mag','he','bio'])S[k]=Math.max(0,S[k]);
@@ -407,7 +412,7 @@ const GOALS=[
 ];
 function checkProgress(){
  const nx=STAGES[S.stage+1];
- if(nx&&S.pop>=nx.pop&&S.rs>=nx.rs&&(!nx.pl||colonized()>=nx.pl)){S.stage++;sfx('stage');vibe([60,40,120]);
+ if(nx&&S.pop>=nx.pop&&S.rs>=nx.rs&&(!nx.pl||colonized()>=nx.pl)&&(!nx.parts||Object.entries(nx.parts).every(([k,v])=>S[k]>=v))){if(nx.parts)for(const k in nx.parts)S[k]-=nx.parts[k];S.stage++;sfx('stage');vibe([60,40,120]);
   const un=Object.keys(B).filter(k=>B[k].st===S.stage).map(k=>`<div>${img(k)}${B[k].n}</div>`).join('');
   const np=PLANETS.filter(p=>p.st===S.stage&&p.cost).map(p=>`<p><b>${p.n}</b> can now be scanned and colonized!</p>`).join('');
   if(typeof celebrateStage==='function')celebrateStage(S.stage);                 // the big stage-up moment (js/feel.js)

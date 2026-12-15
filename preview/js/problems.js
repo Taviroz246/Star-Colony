@@ -10,21 +10,24 @@
 // While a building is being placed, a hint shows what it will do (energy, jobs, housing) before it is built.
 
 // ---------- what is wrong, per building (every tick) ----------
-const PROB_ORDER=['en','jobs','food','ox','cry','house'];
+const PROB_ORDER=['ruin','dmg','en','upk','full','jobs','food','ox','cry','house'];
 const BADGES=3;                                  // badges per problem type and planet (the newest ones)
 let probN={},probNewest={};                     // how many buildings have each problem; 'planet:problem' -> newest id
 function probScan(){const c=S._c||calc(),short=c.enC-c.enP>1e-6,noWork=c.jobs>S.pop+.5,houseFull=c.cap>0&&S.pop>=c.cap*.98;
  const food=S.fo<=0,ox=S.ox<=0,by={};probN={};probNewest={};
  each((g,pi,i)=>{const d=B[g.t];let p=null;
-  if(g.dis<=0){
+  if(g.ruin)p='ruin';else if(g.dmg)p='dmg';
+  else if(g.dis<=0){
    if(short&&d.en<0)p='en';
+   else if(S._broke&&typeof upkeepOf==='function'&&upkeepOf(g)>0)p='upk';
    else if(noWork&&d.jobs)p='jobs';
    else if(d.cap&&(food||ox))p=food?'food':'ox';
-   else if(g._idle&&(isMiner(g)||isStore(g)||isHub(g)))p='cry';
+   else if(g._idle&&(isMiner(g)||isStore(g)||isHub(g)||g.t==='refin'||g.t==='fab'))p='cry';
+   else if(typeof fullOf==='function'&&fullOf(g,pi))p='full';
    else if(d.cap&&houseFull)p='house'}
   g._prob=p;g._dim=p==='en';g._badge=false;
   if(p){probN[p]=(probN[p]||0)+1;(by[pi+':'+p]=by[pi+':'+p]||[]).push(g)}});
- for(const k in by){const L=by[k].sort((a,b)=>b.id-a.id).slice(0,BADGES);L.forEach(g=>g._badge=true);probNewest[k]=L[0].id}}
+ for(const k in by){const L=by[k].sort((a,b)=>b.id-a.id).slice(0,/:(dmg|ruin)$/.test(k)?999:BADGES);L.forEach(g=>g._badge=true);probNewest[k]=L[0].id}}
 const _mineTick37=mineTick;
 mineTick=function(dt,w,r){_mineTick37(dt,w,r);probScan()};
 
@@ -46,7 +49,7 @@ function drawBadge(x,y,p,big){const k=big?2:1,s=9*k,X=Math.round(x-s/2),Y=Math.r
 const _drawV37=drawV35;
 drawV35=function(pi){_drawV37(pi);probHits=[];
  for(const id in IX){const e=IX[id];if(e.pi!==pi||!e.g._badge)continue;const g=e.g,[x,y]=tileXY(e.i),sp=SPR[g.t],dy=TOP+y*TS+TS-sp.height,big=probNewest[pi+':'+g._prob]===g.id;
-  const bx=x*TS+TS-7,by=dy+6+Math.round(Math.sin(wt*3+g.id)*1.5);drawBadge(bx,by,g._prob,big);probHits.push([bx,by-(big?9:4.5),big?11:7,g.id])}
+  const s=big?18:9,X0=x*TS+TS-s-4,Y0=TOP+y*TS+5+Math.round(Math.sin(wt*3+g.id)*1.5);drawBadge(X0+s/2,Y0+s,g._prob,big);probHits.push([X0+s/2,Y0+s/2,big?11:7,g.id])}
  placeLabel()};
 // a darker copy of each sprite, laid over buildings without power
 const DIM={};
