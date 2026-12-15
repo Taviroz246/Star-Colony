@@ -390,3 +390,6 @@ body.celebOn #modal{visibility:hidden}
 .u.nearcap{outline:1px solid #c084fc;color:#e9d5ff}
 @media(max-width:999px){#dwarn.after i{display:none}}
 #dwarn.after{top:auto;bottom:8px;left:8px;transform:none;max-width:calc(100% - 64px)}
+.xfx{display:flex;align-items:center;gap:8px;margin:8px 0;padding:8px 10px;border:1px solid #334155;border-radius:6px;background:rgba(15,23,42,.6);font-size:12.5px;line-height:1.35}
+.xfx.on{border-color:#2f9e6a;background:rgba(6,40,24,.55)}.xfx svg{width:20px;height:20px;flex:none}.xfx span{flex:1}.xfx .btn{flex:none;padding:5px 10px;font-size:12px}
+#bcard *{pointer-events:none}#bcard .bx{pointer-events:auto}

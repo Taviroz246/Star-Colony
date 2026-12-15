@@ -22,6 +22,7 @@ Boss usually writes in Indonesian or casual English; reply in his language.
 - `js/disaster.js` Stage 3 disasters: warnings and red zones, damage and ruins, repair/rebuild, Shield Generator
 - `js/difficulty.js` Stage 3 difficulty: upkeep, Warehouse caps and their badges (rising cost `costOf` and `needMul` are in engine.js)
 - `js/worlds.js` Stage 4: Ceres (planet 6) and Venus (planet 7, Platforms, corrosion), Orbital Relays between worlds
+- `js/links.js` Stage 4: cross-planet effects (bonuses only, by Orbital Relay) and neighbour bonuses (multipliers g._xm, g._adj)
 - `js/dev.js` dev-only jump saves (Menu → Dev on localhost or ?dev=1, never on github.io); they write only the preview save `starcolony35p_save`
 - `js/intro.js` opening scene, tap-to-begin, intro music
 - `js/status.js` maintenance / update notices read from `status.json`

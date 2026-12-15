@@ -17,8 +17,10 @@ Object.assign(I,{
  sulf:'<path d="M16 3l8 9-8 17-8-17z" fill="#ffe14a"/><path d="M16 3l8 9h-8z" fill="#fff6a6"/><path d="M8 12h16l-8 17z" fill="#e8b820"/><path d="M12 12l4 13" stroke="#fff" stroke-width="1.5"/>'});
 // which building each crystal feeds (on any world it reaches)
 const FEEDK={lq:'lab',rm:'factory',ice:'oxy',mag:'drill',he:'reactor',bio:'farm',grav:'cargo',sulf:'reactor'};
-const FEEDABLE=new Set(Object.values(FEEDK));
-const feedsOf=t=>Object.keys(FEEDK).filter(k=>FEEDK[k]===t);
+// plus cross-planet feeds that are not a crystal's usual building (js/links.js): Cryo Ice cools Io's Magma Taps
+const XFEEDK={magx:['ice']};
+const FEEDABLE=new Set([...Object.values(FEEDK),...Object.keys(XFEEDK)]);
+const feedsOf=t=>[...Object.keys(FEEDK).filter(k=>FEEDK[k]===t),...(XFEEDK[t]||[])];
 
 // ---------- new save fields: Orbital Relay links, goals ----------
 function worlds35(s){if(!Array.isArray(s.olinks))s.olinks=[];for(const k of['grav','sulf'])if(s[k]===undefined)s[k]=0;if(s.pl[7]&&!s.pl[7].plat)s.pl[7].plat={};return s}
@@ -96,7 +98,7 @@ decor=function(pi,x0,y0,v){if(pi===VENUS){const x=Math.floor(x0/TS),y=Math.floor
 const isOrb=g=>g&&g.t==='orb',ORB_CAP=g=>30*g.l,ORB_RATE=g=>g.l;                 // crystals held, crystals per second up
 const inSum=g=>Object.values(g.in||{}).reduce((a,v)=>a+v,0);
 const olinksOf=id=>S.olinks.filter(o=>o.f===id);
-const _put44=put;put=function(g,a,pi){if(isOrb(g)){g.buf=(g.buf||0)+a;return}_put44(g,a,pi)};
+const _put44=put;put=function(g,a,pi){if(isOrb(g)){g.buf=(g.buf||0)+a;return}if(!isStore(g)&&!isHub(g)&&g.t!=='market')g.fk=crystalOf(pi);_put44(g,a,pi)};
 const _roomOf44=roomOf;roomOf=function(g){if(isOrb(g))return ORB_CAP(g)-(g.buf||0);return _roomOf44(g)};
 // beams from an Orbital Relay go to buildings that the crystals it receives can feed
 const _beamOk44=beamOk;
@@ -146,7 +148,7 @@ openTile=function(i){_openTile44(i);const g=P().grid[i];if(!isOrb(g))return;cons
   <div>${ic(u)}<span>To send: ${fmt(g.buf||0)} / ${ORB_CAP(g)} ${RN[u]}</span><span class="v">${ORB_RATE(g)}/s up</span></div>
   ${outs.map((o,k)=>`<div>${ic('rocket')}<span>Sends to ${nm(o.t)}</span><button class="btn" style="margin-left:auto;padding:3px 10px" data-ounl="${S.olinks.indexOf(o)}">Unlink</button></div>`).join('')}
   ${ins.map(o=>`<div>${ic('rocket')}<span>Receives from ${nm(o.f)}</span></div>`).join('')}
-  ${Object.entries(g.in||{}).map(([k,v])=>`<div>${ic(k)}<span>Arrived: ${fmt(v)} ${RN[k]} → feeds ${B[FEEDK[k]].n}</span></div>`).join('')}</div>
+  ${Object.entries(g.in||{}).map(([k,v])=>`<div>${ic(k)}<span>Arrived: ${fmt(v)} ${RN[k]} → feeds ${[FEEDK[k],...Object.keys(XFEEDK).filter(t=>XFEEDK[t].includes(k))].map(t=>B[t].n).join(' or ')}</span></div>`).join('')}</div>
   <p style="font-size:12.5px;color:#94A3B8">Beam ${RN[u]} into it to send it up. What arrives here is beamed into the buildings it feeds.</p>
   <div class="row2">${outs.length<g.l?`<button class="btn g" id="oLink">${ic('rocket')}Link to another world</button>`:''}<button class="btn" id="oBeam">${ic('scan')}Beam to a building</button></div>`;
  mv.closest('.row2').insertAdjacentHTML('beforebegin',h);

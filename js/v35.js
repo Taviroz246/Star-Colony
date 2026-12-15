@@ -69,7 +69,7 @@ function mineTick(dt,w,r){
   if(isMiner(g)){if(g.dis>0)return;const k=depOfTile(pi,i);if(!k){g._idle='Not on a crystal deposit';return}
    g.buf=g.buf||0;const cap=bufCap(g);
    if(g.buf>=cap-1e-6){g._idle=outsOf(g.id).length?'Its beams can\'t take more':'Full: link a beam to move its crystals';g._rate=0;return}
-   const d=B[g.t],want=d.mine*LM[g.l]*w*(d.en<0?r:1)*kmod(pi,crystalOf(pi))*(1+(S.netb||0))*dt,amt=depAmt(pi,k),got=Math.max(0,Math.min(want,amt,cap-g.buf));
+   const d=B[g.t],want=d.mine*LM[g.l]*w*(d.en<0?r:1)*kmod(pi,crystalOf(pi))*(1+(S.netb||0))*(g._xm||1)*(g._adj||1)*dt,amt=depAmt(pi,k),got=Math.max(0,Math.min(want,amt,cap-g.buf));
    S.pl[pi].dep[k]=amt-got;g.buf+=got;g._rate=got/dt;if(amt<.05)g._idle='Deposit empty: it refills slowly'}
   if(g.t===FEED[pi]||((g.feed||0)>0&&g.t!=='refin'&&g.t!=='orb')){g.feed=g.feed||0;g._fed=g.feed>0&&g.dis<=0;if(g._fed)g.feed=Math.max(0,g.feed-FEED_USE*LM[g.l]*dt)}else g._fed=false;
   if(isHub(g)&&(g.buf||0)>=bufCap(g)-1e-6)g._idle='Its beams can\'t take more';
@@ -203,7 +203,7 @@ function panel35(g,i){const pi=S.cur,u=crystalOf(pi),d=B[g.t],L=[];let h='';
  if(isHub(g))line(u,`Passing on ${fmt(g.buf||0)} / ${bufCap(g)}${g.t==='split'?` · ${g.fill==='order'?'fills in order':'shares round-robin'}`:''}`);
  const fp=Object.keys(FEED).find(q=>FEED[q]===g.t);
  if(fp!==undefined){if(+fp===pi)line(crystalOf(pi),g._fed?`<span class="pos">Fed by beam: +25%</span> · uses ${(FEED_USE*LM[g.l]).toFixed(1)}/s`:`Beam ${RN[crystalOf(pi)]} here for +25%`);
-  else line(crystalOf(+fp),`<span class="mut">Fed with ${RN[crystalOf(+fp)]} on ${PLANETS[+fp].n} only</span>`)}
+  else line(crystalOf(+fp),`<span class="mut">Fed with ${RN[crystalOf(+fp)]}: on ${PLANETS[+fp].n}, or sent from there by Orbital Relay${S.stage<4?' (Metropolis)':''}</span>`)}
  if(g._idle)line('fire',`<span style="color:#fbbf24">${g._idle}</span>`);
  if(g.t==='market'){const have=UNI.filter(k=>S[k]>=1);
   h+=`<div class="sec">Sell crystals</div>`;

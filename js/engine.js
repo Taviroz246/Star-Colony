@@ -294,8 +294,8 @@ $('modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.close
 function calc(){
  let cap=0,jobs=0,enP=0,enC=0,hapB=0;
  each((g,pi)=>{if(g.dis>0)return;const d=B[g.t],m=LM[g.l];
-  cap+=(d.cap||0)*m*(pi===5?1.2:1)*capBoost();jobs+=(d.jobs||0)*Math.ceil(m);
-  if(d.en>0){let k=d.en*m*enMod(pi);if(g.t==='solar')k*=pmod(pi,'solar')*(S.flare>0?.5:1)*(S.dust>0&&pi===1?0:1);enP+=k}
+  cap+=(d.cap||0)*m*(pi===5?1.2:1)*capBoost()*(g._adj||1);jobs+=(d.jobs||0)*Math.ceil(m);
+  if(d.en>0){let k=d.en*m*enMod(pi)*(g._xm||1);if(g.t==='solar')k*=pmod(pi,'solar')*(S.flare>0?.5:1)*(S.dust>0&&pi===1?0:1);enP+=k}
   else if(d.en<0)enC+=-d.en*m;
   hapB+=(d.hap||0)*(d.hap>0?m:1)});
  if(S.pl[5].col)hapB+=10+(trait(5,'kind')?5:0);hapB+=hapBoost();
@@ -308,7 +308,7 @@ function tick(dt){
  mineTick(dt,w,r);                                                            // js/v35.js: deposits, extractors, beams, feeding
  each((g,pi)=>{if(g.dis>0)return;const d=B[g.t];if(!d.p)return;
   for(const k in d.p)if(d.p[k]<0&&S[k]<1)return;
-  const m=LM[g.l]*w*(d.en<0?r:1)*pmod(pi,g.t)*prodBoost()*(g._fed?FED_BONUS:1)*(g._slow?.5:1);
+  const m=LM[g.l]*w*(d.en<0?r:1)*pmod(pi,g.t)*prodBoost()*(g._fed?FED_BONUS:1)*(g._slow?.5:1)*(g._xm||1)*(g._adj||1);
   for(const k in d.p){const v=d.p[k];if(v<0){R[k]+=v*LM[g.l];continue}const q=v*m*kmod(pi,k)*dt;if(UNI.includes(k))S.pl[pi].stock+=q;else R[k]+=q/dt}});
  // shipping: Cargo Ports move what is in a planet's Storages home (js/v35.js)
  shipCrystals(R,dt);
