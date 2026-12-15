@@ -47,7 +47,7 @@ function adjGain(pi,i,t){const G=S.pl[pi].grid;if(G[i])return null;const own=adj
 
 // ---------- every tick: the multipliers ----------
 const _mineTick45=mineTick;
-mineTick=function(dt,w,r){each((g,pi,i)=>{const a=adjOf(pi,i,g.t);g._adj=1+a.b;g._adjL=a.L;const x=xActive(g,pi);g._xm=x&&x.xm?x.xm():1});
+mineTick=function(dt,w,r){each((g,pi,i)=>{const a=adjOf(pi,i,g.t);g._adj=1+a.b;g._adjB=a.b;g._adjL=a.L;const x=xActive(g,pi);g._xm=x&&x.xm?x.xm():1});
  _mineTick45(dt,w,r)};
 
 // ---------- placing: "+%" on every free tile that helps, lines on the hovered tile (PC) ----------
@@ -66,7 +66,7 @@ function line2(x0,y0,x1,y1){const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))/2;
 // ---------- the building window and card ----------
 const _openTile45=openTile;
 openTile=function(i){_openTile45(i);const g=P().grid[i];if(!g)return;const mv=$('tMove');if(!mv)return;const pi=S.cur,x=xfxOf(g.t,pi);let h='';
- if(g._adjL&&g._adjL.length)h+=`<div class="xfx on">${ic('star')}<span><b>Neighbour bonus +${Math.round((g._adj-1)*100)}%</b><br>${g._adjL.join(' · ')}</span></div>`;
+ if(g._adjL&&g._adjL.length)h+=`<div class="xfx on">${ic('star')}<span><b>Neighbour bonus +${Math.round((g._adjB||0)*100)}%</b><br>${g._adjL.join(' · ')}</span></div>`;
  if(x){const on=xActive(g,pi),fp=fromPl(x.k),orbI=P().grid.findIndex(q=>q&&q.t==='orb');
   h+=on?`<div class="xfx on">${ic(x.k)}<span><b>${x.ok} ✓</b><br>${x.gain}</span></div>`
    :`<div class="xfx">${ic(x.k)}<span><b>Bring ${RN[x.k]} from ${PLANETS[fp].n}: ${x.gain}</b><br>${S.stage<B.orb.st?`Orbital Relays arrive at ${STAGES[B.orb.st].n}.`:'Send it here with an Orbital Relay, then beam it into this building.'}</span>${S.stage>=B.orb.st?(orbI>=0?`<button class="btn" id="xOrb">Open the relay</button>`:`<button class="btn g" data-pfix="orb">${img('orb')}Build one</button>`):''}</div>`}
