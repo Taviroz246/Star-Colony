@@ -78,8 +78,8 @@ function showColonize(i){const p=PLANETS[i],st=S.pl[i];
  <p>Colony ship cost:</p><div class="stats">${Object.entries(p.cost).map(([k,v])=>`<div>${ic(k)}${fmt(v)} ${RN[k]}</div>`).join('')}</div>
  <div class="row2">${tr?'':`<button class="btn" id="cS">${ic('scan')}Scan · ${fmt(scanCost)} research</button>`}<button class="btn g" id="cY">Launch ship</button></div>
  <div class="row2"><button class="btn" data-close>Later</button></div>`);
- if(!tr)$('cS').onclick=()=>{if(S.rs<scanCost){sfx('err');toast('Not enough research');return}S.rs-=scanCost;const t=p.traits[Math.floor(Math.random()*3)];st.scan=t[0];if(t[0]==='ruins'){const b={1:200,2:300,4:500}[i]||0;S.rs+=b}sfx('scan');renderPlanets();checkProgress();showColonize(i);save()};
- $('cY').onclick=()=>{if(!canPay(p.cost)){sfx('err');toast('Not enough resources');return}pay(p.cost);st.col=true;st.grid[START]={t:'hab',l:1,dis:0};popAt[i+':'+START]=wt;sfx('launch');vibe([40,40,40,40,120]);closeModal();renderAll();if(typeof celebratePlanet==='function')celebratePlanet(i);else toast(`<b>Welcome to ${p.n}!</b><br>Your first colonists landed with a free Habitat Pod.`);checkProgress();save()};
+ if(!tr)$('cS').onclick=()=>{if(S.rs<scanCost){sfx('err');toast('Not enough research');return}S.rs-=scanCost;const t=p.traits[Math.floor(Math.random()*3)];st.scan=t[0];if(t[0]==='ruins'){const b={1:200,2:300,4:500,6:250,7:400}[i]||0;S.rs+=b}sfx('scan');renderPlanets();checkProgress();showColonize(i);save()};
+ $('cY').onclick=()=>{if(!canPay(p.cost)){sfx('err');toast('Not enough resources');return}pay(p.cost);st.col=true;if(typeof onColonize==='function')onColonize(i);st.grid[START]={t:'hab',l:1,dis:0};popAt[i+':'+START]=wt;sfx('launch');vibe([40,40,40,40,120]);closeModal();renderAll();if(typeof celebratePlanet==='function')celebratePlanet(i);else toast(`<b>Welcome to ${p.n}!</b><br>Your first colonists landed with a free Habitat Pod.`);checkProgress();save()};
 }
 $('build').addEventListener('click',e=>{const b=e.target.closest('.bb');if(!b)return;
  if(layoutMode)exitLayout(true);

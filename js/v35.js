@@ -22,12 +22,13 @@ const DEPOS=PLANETS.map((_,pi)=>{const old=new Set();
 function depKey(pi,x,y){const o=mapOff(S.pl[pi].size),k=(x+o)+','+(y+o);return DEPOS[pi].has(k)?k:null}
 function isDepo(pi,x,y){return !!depKey(pi,x,y)}
 const depOfTile=(pi,i)=>{const[x,y]=tileXY(i);return depKey(pi,x,y)};
-const depAmt=(pi,k)=>{const d=S.pl[pi].dep||(S.pl[pi].dep={});return d[k]===undefined?DEP_MAX:d[k]};
+const depMax=pi=>DEP_MAX*(pi===6?2:1);                                      // Ceres deposits hold twice as much
+const depAmt=(pi,k)=>{const d=S.pl[pi].dep||(S.pl[pi].dep={});return d[k]===undefined?depMax(pi):d[k]};
 
 // ---------- building roles ----------
 const isMiner=g=>!!B[g.t].mine,isStore=g=>g.t==='store',isHub=g=>g.t==='relay'||g.t==='split';
 const canSend=g=>isMiner(g)||isStore(g)||isHub(g);
-const canTake=(g,pi)=>isStore(g)||isHub(g)||g.t===FEED[pi]||g.t==='market'||(typeof craftTakes==='function'&&craftTakes(g,pi));
+const canTake=(g,pi)=>isStore(g)||isHub(g)||g.t===FEED[pi]||g.t==='market'||g.t==='orb'||(typeof craftTakes==='function'&&craftTakes(g,pi));
 // crystal prices at a Trade Hub (credits each). Feeding a building is still worth more over time.
 const SELL={lq:3,rm:6,ice:6,mag:9,he:9,bio:12};
 // a Trade Hub pays more per level: level 2 +25%, level 3 +50%
@@ -63,14 +64,14 @@ function lunaSync(){const st=[];S.pl[0].grid.forEach(g=>{if(g&&g.t==='store'){g.
 function mineTick(dt,w,r){
  reindex();lunaSync();
  S.beams=S.beams.filter(b=>IX[b.f]&&IX[b.t]);                              // demolished ends
- S.pl.forEach(p=>{if(!p.col)return;const d=p.dep||(p.dep={});for(const k in d){d[k]+=DEP_REGEN*dt;if(d[k]>=DEP_MAX)delete d[k]}});
+ S.pl.forEach((p,pi)=>{if(!p.col)return;const d=p.dep||(p.dep={});for(const k in d){d[k]+=DEP_REGEN*dt;if(d[k]>=depMax(pi))delete d[k]}});
  each((g,pi,i)=>{g._idle='';
   if(isMiner(g)){if(g.dis>0)return;const k=depOfTile(pi,i);if(!k){g._idle='Not on a crystal deposit';return}
    g.buf=g.buf||0;const cap=bufCap(g);
    if(g.buf>=cap-1e-6){g._idle=outsOf(g.id).length?'Its beams can\'t take more':'Full: link a beam to move its crystals';g._rate=0;return}
    const d=B[g.t],want=d.mine*LM[g.l]*w*(d.en<0?r:1)*kmod(pi,crystalOf(pi))*(1+(S.netb||0))*dt,amt=depAmt(pi,k),got=Math.max(0,Math.min(want,amt,cap-g.buf));
    S.pl[pi].dep[k]=amt-got;g.buf+=got;g._rate=got/dt;if(amt<.05)g._idle='Deposit empty: it refills slowly'}
-  if(g.t===FEED[pi]){g.feed=g.feed||0;g._fed=g.feed>0&&g.dis<=0;if(g._fed)g.feed=Math.max(0,g.feed-FEED_USE*LM[g.l]*dt)}else g._fed=false;
+  if(g.t===FEED[pi]||((g.feed||0)>0&&g.t!=='refin'&&g.t!=='orb')){g.feed=g.feed||0;g._fed=g.feed>0&&g.dis<=0;if(g._fed)g.feed=Math.max(0,g.feed-FEED_USE*LM[g.l]*dt)}else g._fed=false;
   if(isHub(g)&&(g.buf||0)>=bufCap(g)-1e-6)g._idle='Its beams can\'t take more';
   if(isStore(g)&&(g.st||0)>=STCAP[g.l]-.5&&(S.pl[pi]._loss||0)>.01)g._idle='Full: new crystals are lost'});
  pulseT+=dt;if(pulseT>=PULSE){pulseT-=PULSE;pulse()}
@@ -80,7 +81,7 @@ function mineTick(dt,w,r){
 // order" fills its beams one after another instead.
 function pulse(){const src=[];each((g,pi,i)=>{if(g.dis<=0&&canSend(g))src.push({g,pi,i})});
  src.sort((a,b)=>(isHub(a.g)?1:0)-(isHub(b.g)?1:0));                       // mines and stores first, hubs pass on after
- const loss=[0,0,0,0,0,0];for(const b of S.beams)b._got=0;S._lqIn=0;S._soldIn=0;
+ const loss=PLANETS.map(()=>0);for(const b of S.beams)b._got=0;S._lqIn=0;S._soldIn=0;
  for(const{g,pi}of src){const outs=outsOf(g.id).filter(b=>!beamProblem(b));if(!outs.length)continue;
   const hold=isStore(g);let A=hold?(g.st||0):(g.buf||0);if(A<=1e-6)continue;
   const cap=perPulse(g),order=g.fill==='order';let sent=0;
@@ -95,7 +96,7 @@ function pulse(){const src=[];each((g,pi,i)=>{if(g.dis<=0&&canSend(g))src.push({
  S._lqr=(S._lqr||0)*.4+S._lqIn/PULSE*.6;S._sold=(S._sold||0)*.4+S._soldIn/PULSE*.6}
 // Cargo Ports ship what is in a planet's Storages home (not Luna: its Storages are home)
 function shipCrystals(R,dt){S.pl.forEach((p,pi)=>{const u=crystalOf(pi);if(!p.col||!u||pi===0)return;let cap=0,sum=0;const st=[];
- p.grid.forEach(g=>{if(!g)return;if(g.t==='cargo'&&g.dis<=0)cap+=2*LM[g.l];if(g.t==='store'){g.st=g.st||0;sum+=g.st;st.push(g)}});
+ p.grid.forEach(g=>{if(!g)return;if(g.t==='cargo'&&g.dis<=0)cap+=2*LM[g.l]*(g._fed?FED_BONUS:1);if(g.t==='store'){g.st=g.st||0;sum+=g.st;st.push(g)}});
  const mv=Math.min(sum,cap*dt);if(mv>0)for(const g of st)g.st-=mv*g.st/sum;R[u]+=mv/dt;S.ship[pi]=cap;p.stock=sum-mv})}
 // energy for beams, and +25% from a fed Fusion Reactor
 const _calc35=calc;
@@ -110,7 +111,7 @@ const flowLbl=[];let t35=0,t35p=performance.now();
 function drawV35(pi){reindex();{const n=performance.now();t35+=Math.min(.1,(n-t35p)/1000)*(paused?0:1);t35p=n}const col=(CRYCOL[crystalOf(pi)]||CRYCOL.lq);
  // deposit gauges under miners, and idle marks
  for(const id in IX){const e=IX[id];if(e.pi!==pi)continue;const g=e.g,[x,y]=tileXY(e.i),sp=SPR[g.t],dx=x*TS,dy=TOP+y*TS+TS-sp.height,base=TOP+y*TS+TS;
-  if(isMiner(g)){const k=depOfTile(pi,e.i);if(k){const f=depAmt(pi,k)/DEP_MAX;R_(dx+5,base-4,22,4,'#090D16');R_(dx+6,base-3,20,2,'#0B101B');R_(dx+6,base-3,Math.round(20*f),2,f<.2?'#F87171':col[1])}}
+  if(isMiner(g)){const k=depOfTile(pi,e.i);if(k){const f=depAmt(pi,k)/depMax(pi);R_(dx+5,base-4,22,4,'#090D16');R_(dx+6,base-3,20,2,'#0B101B');R_(dx+6,base-3,Math.round(20*f),2,f<.2?'#F87171':col[1])}}
   }                                                                            // problems: badges in js/problems.js
  // beams: a soft glow and a bright core; brighter when what they carry arrives; a spark after each pulse
  for(const b of S.beams){const a=IX[b.f];if(!a||a.pi!==pi||!IX[b.t])continue;const C=beamCurve(b),bad=beamProblem(b),live=wt-(b._t??-99)<PULSE*2.5/Math.max(1,speed)+1;
@@ -141,7 +142,7 @@ function beamOk(a,e,quiet){const pi=a.pi,why=t=>quiet?false:t;
  if(e.g.id===a.g.id)return why('');
  if(e.pi!==pi)return why('Beams stay on one planet.');
  if(!canTake(e.g,pi)){const fk=Object.keys(FEED).find(q=>FEED[q]===e.g.t);   // a feedable building on another planet's crystal?
-  return why(fk===undefined?`A ${B[e.g.t].n} can't take crystals.`:`A ${B[e.g.t].n} is fed with ${RN[crystalOf(+fk)]}, which only ${PLANETS[+fk].n} mines. Orbital relays come later.`)}
+  return why(fk===undefined?`A ${B[e.g.t].n} can't take crystals.`:`A ${B[e.g.t].n} is fed with ${RN[crystalOf(+fk)]}, which only ${PLANETS[+fk].n} mines. Bring it with Orbital Relays (${STAGES[4].n}).`)}
  if(tdist(a.i,e.i)>rangeOf(a.g)+.01)return why(`Out of range: ${rangeOf(a.g)} tiles from the ${B[a.g.t].n}.${a.g.t==='relay'?'':' A Relay Tower reaches further.'}`);
  if(S.beams.some(b=>b.f===a.g.id&&b.t===e.g.id))return why('These two are already linked.');
  if(S.beams.some(b=>b.f===e.g.id&&b.t===a.g.id))return why('That would send crystals straight back.');
@@ -182,7 +183,7 @@ tileClick=function(i){const p=P();if(!p.col||layoutMode){beamMode=null;showBeamH
  const g=p.grid[i],k=depOfTile(S.cur,i);
  if(!g&&moving!==null){const m=p.grid[moving];if(m&&!!B[m.t].dep!==!!k){sfx('err');toast(B[m.t].dep?'An extractor has to stay on a crystal deposit':'Only extractors can stand on a crystal deposit');moving=null;return}}
  if(!g&&!sel&&moving===null&&k){sfx('scan');const a=depAmt(S.cur,k),u=crystalOf(S.cur);
-  toast(`<b>${RN[u]} deposit</b><br><span style="font-size:12px">${fmt(a)} of ${DEP_MAX} · refills slowly. Build a Crystal Extractor here to mine it.</span>`);return}
+  toast(`<b>${RN[u]} deposit</b><br><span style="font-size:12px">${fmt(a)} of ${depMax(S.cur)} · refills slowly. Build a Crystal Extractor here to mine it.</span>`);return}
  if(!g&&sel){const d=B[sel];
   if(d.dep&&!k){sfx('err');toast(`Build the ${d.n} on a crystal deposit (the glowing crystals)`);return}
   if(!d.dep&&k){sfx('err');toast('Only an extractor can be built on a crystal deposit');return}}
@@ -194,7 +195,7 @@ openTile=function(i){_openTile35(i);const p=P(),g=p.grid[i];if(!g)return;reindex
  const mv=$('tMove');if(mv)mv.closest('.row2').insertAdjacentHTML('beforebegin',h);bind35(g,i)};
 function panel35(g,i){const pi=S.cur,u=crystalOf(pi),d=B[g.t],L=[];let h='';
  const line=(icon,t)=>L.push(`<div>${ic(icon)}<span>${t}</span></div>`);
- if(isMiner(g)){const k=depOfTile(pi,i);if(k)line(u,`Deposit ${fmt(depAmt(pi,k))} / ${DEP_MAX} · refills ${DEP_REGEN}/s`);
+ if(isMiner(g)){const k=depOfTile(pi,i);if(k)line(u,`Deposit ${fmt(depAmt(pi,k))} / ${depMax(pi)} · refills ${DEP_REGEN}/s`);
   line(u,`Mining ${(g._rate||0).toFixed(2)}/s · holds ${fmt(g.buf||0)} / ${bufCap(g)}`)}
  if(isStore(g)){line(u,`Holds ${fmt(g.st||0)} / ${STCAP[g.l]} ${RN[u]}`);
   line(pi===0?'lq':'rocket',pi===0?'Luna\'s Storages are your Lunar Quartz total':countOn(pi,'cargo')?'Cargo Ports ship it home':'Build a Cargo Port to ship it home');

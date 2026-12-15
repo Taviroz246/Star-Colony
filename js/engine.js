@@ -1,9 +1,9 @@
 // ================= STATE =================
 let S,sel=null,speed=1,paused=false,started=false,moving=null,openIdx=null,layoutMode=false;const lsel=new Set();
 const START=2*MW+2;
-function newPlanet(i){return{grid:new Array(MW*MW).fill(null),size:6,col:i===0,stock:0,scan:null,dep:{}}}
+function newPlanet(i){const p={grid:new Array(MW*MW).fill(null),size:i===7?12:6,col:i===0,stock:0,scan:null,dep:{}};if(i===7)p.plat={};return p}
 function newState(){
- const s={v:SAVE_V,cr:300,mi:20,fo:60,ox:60,rs:0,lq:0,rm:0,ice:0,mag:0,he:0,bio:0,pop:5,hap:60,pl:PLANETS.map((_,i)=>newPlanet(i)),cur:0,stage:0,mis:0,t:0,nextEv:110,flare:0,dust:0,won:false,music:true,sfx:true,rates:{},ship:{},rank:0,infl:0,mega:{},track:null,seen:'',ext:{},beams:[],nid:0,tut:{}};
+ const s={v:SAVE_V,cr:300,mi:20,fo:60,ox:60,rs:0,lq:0,rm:0,ice:0,mag:0,he:0,bio:0,grav:0,sulf:0,pop:5,hap:60,pl:PLANETS.map((_,i)=>newPlanet(i)),cur:0,stage:0,mis:0,t:0,nextEv:110,flare:0,dust:0,won:false,music:true,sfx:true,rates:{},ship:{},rank:0,infl:0,mega:{},track:null,seen:'',ext:{},beams:[],nid:0,tut:{}};
  s.pl[0].grid[START]={t:'hab',l:1,dis:0};s.pl[0].grid[START+1]={t:'solar',l:1,dis:0};
  return s;
 }
@@ -21,7 +21,8 @@ let lastBak=0;
 const saveJSON=o=>JSON.stringify(o,(k,v)=>k[0]==='_'?undefined:v);
 function save(){try{const j=saveJSON(saveData());localStorage.setItem(SAVE_KEY,j);if(Date.now()-lastBak>60000){lastBak=Date.now();localStorage.setItem(SAVE_BAK,j)}}catch(e){}}
 window.__saveNow=()=>{if(started)save()};
-function upgradeSave(s){if(!s||typeof s!=='object'||!Array.isArray(s.pl)||s.pl.length!==6)throw new Error('bad save');
+function upgradeSave(s){if(!s||typeof s!=='object'||!Array.isArray(s.pl)||(s.pl.length!==6&&s.pl.length!==PLANETS.length))throw new Error('bad save');
+ while(s.pl.length<PLANETS.length)s.pl.push(newPlanet(s.pl.length));                // Ceres and Venus (3.5) join older saves
  let v=s.v||1;while(v<SAVE_V){v++;if(MIGRATE[v])MIGRATE[v](s)}s.v=SAVE_V;
  const base=newState();for(const k in base)if(s[k]===undefined)s[k]=base[k];
  s.pl.forEach((p,i)=>{const b=newPlanet(i);for(const k in b)if(p[k]===undefined)p[k]=b[k];if(p.grid.length!==MW*MW)throw new Error('bad grid')});
@@ -37,9 +38,9 @@ const count=t=>{let n=0;each(g=>{if(g.t===t)n++});return n};
 const countOn=(pi,t)=>S.pl[pi].col?S.pl[pi].grid.filter(g=>g&&(!t||g.t===t)).length:0;
 const colonized=()=>S.pl.filter(p=>p.col).length;
 const trait=(pi,id)=>S.pl[pi].scan===id;
-const isVent=(pi,i)=>pi===3&&!trait(3,'calm')&&i!==START&&h01(3*7777+i)<.1;
-const pmod=(pi,t)=>{let m=PLANETS[pi].mod[t];if(m===undefined)m=1;if(pi===4&&t==='solar'&&trait(4,'clear'))m=.7;if(pi===1&&MINING.has(t)&&trait(1,'rich'))m*=1.25;if(pi===2&&t==='farm'&&trait(2,'warm'))m*=1.2;if(pi===5&&t==='farm'&&trait(5,'lush'))m*=1.3;return m};
-const kmod=(pi,k)=>(pi===2&&k==='ice'&&trait(2,'deep'))||(pi===3&&k==='mag'&&trait(3,'crys'))||(pi===4&&k==='he'&&trait(4,'seas'))||(pi===5&&k==='bio'&&trait(5,'spore'))?1.5:1;
+const isVent=(pi,i)=>(pi===3&&!trait(3,'calm')&&i!==START&&h01(3*7777+i)<.1)||(pi===7&&!(S.pl[7].plat&&S.pl[7].plat[i]));
+const pmod=(pi,t)=>{let m=PLANETS[pi].mod[t];if(m===undefined)m=1;if(pi===4&&t==='solar'&&trait(4,'clear'))m=.7;if(pi===7&&t==='solar'&&trait(7,'bright'))m*=1.25;if(pi===1&&MINING.has(t)&&trait(1,'rich'))m*=1.25;if(pi===2&&t==='farm'&&trait(2,'warm'))m*=1.2;if(pi===5&&t==='farm'&&trait(5,'lush'))m*=1.3;return m};
+const kmod=(pi,k)=>(pi===2&&k==='ice'&&trait(2,'deep'))||(pi===3&&k==='mag'&&trait(3,'crys'))||(pi===4&&k==='he'&&trait(4,'seas'))||(pi===5&&k==='bio'&&trait(5,'spore'))||(pi===6&&k==='grav'&&trait(6,'dense'))?1.5*(pi===6&&k==='grav'?1.5:1):(pi===6&&k==='grav'?1.5:1);
 const enMod=pi=>pi===3?1.5*(trait(3,'hot')?1.25:1):1;
 
 // ================= AUDIO =================
@@ -224,7 +225,7 @@ function drawWorld(){
  const x0=Math.max(0,X0),x1=Math.min(n,X1),y0=Math.max(0,Y0),y1=Math.min(n,Y1);
  // seamless world: the planet continues past the colony border to every screen edge (scenery only)
  for(let y=Y0;y<Y1;y++)for(let x=X0;x<X1;x++){const inside=x>=0&&x<n&&y>=0&&y<n,X=x*TS,Y=TOP+y*TS;
-  if(inside){const v=Math.floor(h01(pi*977+y*MW+x)*4);wx.drawImage(TILES[pi][v],X,Y);continue}
+  if(inside){const v=Math.floor(h01(pi*977+y*MW+x)*4);wx.drawImage(TILES[pi][v],X,Y);if(pi===7&&p.plat&&p.plat[y*MW+x]&&typeof PLAT!=='undefined')wx.drawImage(PLAT,X,Y);continue}
   const k=(y+60)*131+(x+60),v=Math.floor(h01(pi*977+k*7+3)*4);wx.drawImage(TILES[pi][v],X,Y);
   if(isDepo(pi,x,y))wx.drawImage(DEPO,X,Y);else{const dv=h01(pi*5003+k*13+1);if(dv<.34)decor(pi,X,Y,dv*.55)}
   const dd=Math.max(x<0?-x:x>=n?x-n+1:0,y<0?-y:y>=n?y-n+1:0);R_(X,Y,TS,TS,`rgba(4,6,20,${Math.min(.5,.16+dd*.045).toFixed(3)})`)}
@@ -276,7 +277,7 @@ const canPay=c=>Object.entries(c).every(([k,v])=>S[k]>=v);
 const pay=c=>Object.entries(c).forEach(([k,v])=>S[k]-=v);
 // rising cost: each extra building of a type costs 6% more (3% for homes, Solar Arrays, Market Stalls); wonders don't
 const RISE={hab:.03,solar:.03,stall:.03},RISE_DEF=.06;
-function costOf(t){const d=B[t],n=count(t);if(d.wonder||!n)return d.cost;const f=1+(RISE[t]??RISE_DEF)*n,o={};for(const k in d.cost)o[k]=Math.ceil(d.cost[k]*f);return o}
+function costOf(t,pi=S.cur){const d=B[t],n=count(t),f=d.wonder?1:1+(RISE[t]??RISE_DEF)*n,o={};for(const k in d.cost)o[k]=Math.ceil(d.cost[k]*f*(k==='mi'&&pi===6?.8:1));return o}   // Ceres: low gravity, -20% minerals
 // colonists need 10% more food and oxygen per stage
 const needMul=()=>1+.1*S.stage;
 const upCost=(d,l)=>{const o={};for(const k in d.cost)if(k==='cr'||k==='mi')o[k]=Math.round(d.cost[k]*1.6*l);if(d.upq){o.lq=d.upq*l;if(l>=2)o.glass=Math.round(d.upq/2)}return o};
@@ -303,7 +304,7 @@ function calc(){
 function tick(dt){
  const c=calc();S._c=c;
  const w=c.jobs?Math.min(1,S.pop/c.jobs):1,r=c.enC?Math.min(1,c.enP/c.enC):1;
- const R={cr:0,mi:0,fo:0,ox:0,rs:0,lq:0,rm:0,ice:0,mag:0,he:0,bio:0};
+ const R={cr:0,mi:0,fo:0,ox:0,rs:0,lq:0,rm:0,ice:0,mag:0,he:0,bio:0,grav:0,sulf:0};
  mineTick(dt,w,r);                                                            // js/v35.js: deposits, extractors, beams, feeding
  each((g,pi)=>{if(g.dis>0)return;const d=B[g.t];if(!d.p)return;
   for(const k in d.p)if(d.p[k]<0&&S[k]<1)return;
@@ -314,7 +315,7 @@ function tick(dt){
  R.ox-=S.pop*.04*needMul();R.fo-=S.pop*.04*needMul();R.cr+=S.pop*.03*(S.hap/60);
  for(const k in R)S[k]+=R[k]*dt;
  const store=200+S.pop*3;S.fo=Math.min(S.fo,store);S.ox=Math.min(S.ox,store);
- const short=S.fo<=0||S.ox<=0;for(const k of['fo','ox','mi','rm','ice','mag','he','bio'])S[k]=Math.max(0,S[k]);
+ const short=S.fo<=0||S.ox<=0;for(const k of['fo','ox','mi','rm','ice','mag','he','bio','grav','sulf'])S[k]=Math.max(0,S[k]);
  const unemp=c.jobs<S.pop?(S.pop-c.jobs)/Math.max(1,S.pop):0,crowd=c.cap>0&&S.pop>c.cap*.98?5:0;
  let tg=55+c.hapB*(30/(30+S.pop*.03))-unemp*25-(r<1?15:0)-(short?30:0)-crowd;tg=Math.max(0,Math.min(100,tg));
  S.hap+=(tg-S.hap)*Math.min(1,dt*.15);

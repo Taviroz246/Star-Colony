@@ -4,7 +4,7 @@
 const fs=require('fs'),path=require('path');
 const root=path.join(__dirname,'..'),out=path.join(root,'preview');
 const FILES=['index.html','style.css','manifest.json','logo.png','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','favicon.ico','favicon-32.png',
- 'js/data.js','js/art.js','js/engine.js','js/ui.js','js/v31.js','js/v35.js','js/auto.js','js/problems.js','js/feel.js','js/craft.js','js/disaster.js','js/difficulty.js','js/dev.js','js/intro.js','js/status.js'];
+ 'js/data.js','js/art.js','js/engine.js','js/ui.js','js/v31.js','js/v35.js','js/auto.js','js/problems.js','js/feel.js','js/craft.js','js/disaster.js','js/difficulty.js','js/worlds.js','js/dev.js','js/intro.js','js/status.js'];
 const VER=(fs.readFileSync(path.join(root,'index.html'),'utf8').match(/GAME_VERSION='([^']+)'/)||[])[1]||'3.5.0';
 fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(path.join(out,'js'),{recursive:true});
 for(const f of FILES){let t=fs.readFileSync(path.join(root,f));
