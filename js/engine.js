@@ -131,7 +131,8 @@ function zoomBy(dir,ax,ay){const L=zoomSteps();let i=L.findIndex(z=>Math.abs(z-v
  const wxp=(ax-view.ox)/view.z,wyp=(ay-view.oy)/view.z,nz=L[ni];view.z=nz;view.cx=wxp-(ax-G.x-G.w/2)/nz;view.cy=wyp-(ay-G.y-G.h/2)/nz;clampView()}
 // pointer input: drag to pan, pinch to zoom, tap to act
 const ptrs=new Map();let drag=null,pinch=null,pinched=false;
-wc.addEventListener('pointerdown',e=>{if(!started)return;try{wc.setPointerCapture(e.pointerId)}catch(_){}ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+// only the primary mouse button (or touch / pen) taps or drags the map; right / middle never do
+wc.addEventListener('pointerdown',e=>{if(!started||(e.pointerType==='mouse'&&e.button!==0))return;try{wc.setPointerCapture(e.pointerId)}catch(_){}ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(ptrs.size===1){drag={x:e.clientX,y:e.clientY,cx:view.cx,cy:view.cy,moved:false};pinched=false}
  else if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)};pinched=true;if(drag)drag.moved=true}});
 wc.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -142,7 +143,15 @@ const endPtr=e=>{if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(pt
  if(ptrs.size===0){if(drag&&!drag.moved&&!pinched)worldTap(e.clientX,e.clientY);drag=null}else if(ptrs.size===1){const[p]=[...ptrs.values()];drag={x:p.x,y:p.y,cx:view.cx,cy:view.cy,moved:true}}};
 wc.addEventListener('pointerup',endPtr);wc.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);if(ptrs.size===0){drag=null;pinch=null}});
 let wAcc=0,wT=0;wc.addEventListener('wheel',e=>{e.preventDefault();const now=performance.now();if(now-wT>250)wAcc=0;wT=now;wAcc+=e.deltaY*(e.deltaMode===1?40:1)*(e.ctrlKey?3:1);if(Math.abs(wAcc)<100)return;zoomBy(wAcc<0?1:-1,...toCv(e.clientX,e.clientY));wAcc=0},{passive:false});
-wc.addEventListener('contextmenu',e=>{e.preventDefault();if(sel||moving!==null){sel=null;moving=null;renderBuild();toast('Cancelled')}});
+// Right-click anywhere in the game cancels: building selection, moving, beam mode, a layout selection, an open window.
+// The browser's context menu stays off, except in text fields (save codes can be copied and pasted).
+function cancelAll(){let did=false;
+ if($('modal').style.display==='flex'){closeModal();did=true}
+ if(sel){sel=null;did=true}if(moving!==null){moving=null;did=true}
+ if(typeof beamMode!=='undefined'&&beamMode){beamCancel();did=true}
+ if(layoutMode&&lsel.size){lsel.clear();if(typeof renderLBar==='function')renderLBar();did=true}
+ if(did){renderBuild();renderRes();toast('Cancelled')}return did}
+document.addEventListener('contextmenu',e=>{if(e.target.closest('textarea,input'))return;e.preventDefault();if(started)cancelAll()});
 function toCv(px,py){const r=wc.getBoundingClientRect();return[(px-r.left)*wc.width/r.width,(py-r.top)*wc.height/r.height]}
 function worldTap(cxp,cyp){sfx('click');const n=P().size,[qx,qy]=toCv(cxp,cyp);const X=(qx-view.ox)/view.s,Y=(qy-view.oy)/view.s-TOP;
  const tx=Math.floor(X/TS);let ty=Math.floor(Y/TS);if(tx<0||tx>=n||ty>=n||Y<-TS){if(P().col)toast(isDepo(S.cur,tx,ty)?'A crystal deposit outside your colony border.<br><span style="font-size:12px">Expand the map to mine it.</span>':'Outside colony border.<br><span style="font-size:12px">Expand the map to build here.</span>');return}
