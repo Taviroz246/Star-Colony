@@ -38,7 +38,7 @@ Boss usually writes in Indonesian or casual English; reply in his language.
 2. **Phone and PC.** Every feature must work on phone and in the PC layout (≥1000 px wide, landscape). Test at 390×844, 1366×768, 1920×1080, 1280×600, and tap accuracy with a canvas taller than the window (iPhone toolbar case). Map taps must go through `toCv()`.
 3. **Releasing.** While working, set `"maintenance": true` in `status.json` (players see a notice). To release: bump `VERSION` in `sw.js` and list every new file in its `FILES`, set `window.GAME_VERSION` in `index.html`, then set `status.json` to `{"maintenance": false, "version": "<new>"}`. Open games show "Update now" within a minute.
 4. **Ask before pushing** anything that changes the live game.
-5. Test with Playwright (headless Chromium) before every release: no page errors, features work, screenshots look right. Test hooks: `window.__SC` and `window.__intro`.
+5. Tests are in `dev/tests/` (`bash dev/tests/run-all.sh`; see the Progress section of docs/3.5-plan.md). Test with Playwright (headless Chromium) before every release: no page errors, features work, screenshots look right. Test hooks: `window.__SC` and `window.__intro`.
 
 ## Run locally
 `python -m http.server 8765` (or `npx serve`) in this folder, then open http://localhost:8765/. Opening `index.html` directly from disk won't register the service worker.
