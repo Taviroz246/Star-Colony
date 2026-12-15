@@ -232,7 +232,7 @@ textarea.code{width:100%;height:90px;box-sizing:border-box;border-radius:10px;bo
  transition:transform .06s}
 .bb:active{transform:translateY(2px)}
 .bb .n{color:#e2e8f0}
-.bb .c{margin-top:1px;padding:1px 5px;background:var(--well);border:1px solid #1b2536;box-shadow:inset 0 1px 3px rgba(0,0,0,.8);color:#fcd34d}
+.bb .c{max-height:32px;margin-top:1px;padding:1px 5px;background:var(--well);border:1px solid #1b2536;box-shadow:inset 0 1px 3px rgba(0,0,0,.8);color:#fcd34d}
 .bb.sel{border-image:var(--f-key-cyan) 3 3 5 3 / 3px 3px 6px 3px stretch!important;box-shadow:0 0 12px rgba(56,189,248,.55),var(--shadow)}
 .bb.no,.bb.lock{opacity:1}
 .bb.no img,.bb.lock svg.ic{filter:grayscale(1) brightness(.6)}
@@ -297,3 +297,9 @@ textarea.code{border-radius:0;background:var(--well);border-color:#1b2536}
 #tutBox{position:fixed;z-index:36;padding:10px 12px;font-size:14px;line-height:1.4;color:#e2e8f0;border-image:var(--f-panel-cyan) 3 stretch!important;box-shadow:0 0 14px rgba(56,189,248,.4),var(--shadow)}
 #tutBox .tt{font:700 11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.5px;color:var(--cyan);text-transform:uppercase}
 #tutBox p{margin:5px 0 2px}#tutBox .row2{margin-top:6px}#tutBox .btn{padding:6px 8px;font-size:12.5px}
+
+/* 3.5 stage 2 polish: crystal selling rows, toasts above the guide's dim layer */
+.sellrow .sl{display:flex;flex-direction:column;line-height:1.25}.sellrow .sl b{font-weight:600}.sellrow .mut{color:#94A3B8;font-size:11.5px}
+.sellb{margin-left:auto;display:flex;gap:4px}.sellb .btn{padding:4px 10px;font-size:12px;min-width:40px}.sellb .btn[disabled]{opacity:.4}
+body.tutOn #toast{z-index:37}
+@media not all and (min-width:1000px) and (orientation:landscape){#res.r9{grid-template-columns:repeat(5,minmax(0,1fr))}#res.r9 .r{padding-left:5px;padding-right:4px;gap:4px}#res.r9 .r b{font-size:12.5px}#res.r9 .r i{font-size:10px}#res.r9 .r svg{width:15px;height:15px;flex:none}}

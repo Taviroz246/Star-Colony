@@ -97,7 +97,7 @@ function resInfo(k){const c=S._c||calc(),w=c.jobs?Math.min(1,S.pop/c.jobs):1,r=c
  let extraMake='',extraUse='';
  if(k==='fo'||k==='ox')extraUse+=`<div>${ic('pop')}Colonists (${fmt(S.pop)})<span class="v neg">−${(S.pop*.04).toFixed(1)}/s</span></div>`;
  if(k==='cr')extraMake+=`<div>${ic('pop')}Colonist taxes<span class="v pos">+${(S.pop*.03*(S.hap/60)).toFixed(1)}/s</span></div>`;
- if(k==='lq')extraMake+=`<div>${ic('ext')}Mined on Luna, beamed into Storage<span class="v">${fmt(S.lq)} stored</span></div>`;
+ if(k==='lq')extraMake+=`<div>${ic('ext')}Mined on Luna, beamed into Storage<span class="v">${fmt(S.lq)} stored</span></div>`+`<div>${img('market')}Sell at a Trade Hub<span class="v">3 credits each</span></div>`;
  else if(UNI.includes(k)){const pi=PLANETS.findIndex(p=>p.u===k);if(S.pl[pi].col)extraMake+=`<div>${ic('rocket')}Shipped home by Cargo Ports<span class="v pos">${S.ship[pi]?'up to '+rate(S.ship[pi]):'none built'}</span></div><div>${ic(k)}In Storage on ${PLANETS[pi].n}<span class="v">${fmt(S.pl[pi].stock)}</span></div>`}
  if(k==='hap'){if(S.pl[5].col)extraMake+=`<div>${ic('hap')}Gaia's garden world<span class="v pos">+${10+(trait(5,'kind')?5:0)}</span></div>`;if(hapBoost())extraMake+=`<div>${ic('star')}Galactic Beacon<span class="v pos">+${hapBoost()}</span></div>`;
   const un=c.jobs<S.pop;if(un)extraUse+=`<div>${ic('jobs')}Not enough jobs<span class="v neg">unhappy</span></div>`;if(S._r<1)extraUse+=`<div>${ic('en')}Energy shortage<span class="v neg">−15</span></div>`;if(S._short)extraUse+=`<div>${ic('fire')}Food or oxygen shortage<span class="v neg">−30</span></div>`}

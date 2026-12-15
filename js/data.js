@@ -62,7 +62,7 @@ const B={
  oxy:{n:'O2 Generator',cost:{cr:60},p:{ox:3},en:-1,jobs:2,st:0,d:'Produces breathable oxygen.'},
  farm:{n:'Hydro Farm',cost:{cr:60},p:{fo:3},en:-1,jobs:2,st:0,d:'Grows food.'},
  mine:{n:'Asteroid Mine',cost:{cr:80},p:{mi:1.2},en:-2,jobs:3,st:0,d:'Extracts minerals. Tier 1.'},
- market:{n:'Trade Hub',cost:{cr:150,mi:15},p:{cr:3},en:-1,jobs:3,hap:2,st:1,d:'Earns credits and lifts spirits.'},
+ market:{n:'Trade Hub',cost:{cr:150,mi:15},p:{cr:3},en:-1,jobs:3,hap:2,st:1,d:'Earns credits and lifts spirits. Sells crystals: tap it to sell, or beam crystals into it.'},
  lab:{n:'Research Lab',cost:{cr:150,mi:20},p:{rs:.4},en:-2,jobs:3,st:1,d:'Produces research.'},
  park:{n:'Bio Dome Park',cost:{cr:120,mi:10},hap:6,en:-1,st:1,d:'A green escape. Boosts happiness.'},
  drill:{n:'Core Drill',cost:{cr:450,mi:40},p:{mi:4},en:-4,jobs:4,hap:-1,st:1,d:'Deep-crust mining. Minerals tier 2.'},

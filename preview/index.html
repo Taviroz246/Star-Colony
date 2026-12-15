@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#05060f">
+<title>Star Colony 3.5 Preview</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SC 3.5 Preview">
+
+<meta name="claude:search" content="A pixel-art space colony builder in a three-quarter view for phones, across six planets: Luna, Mars, Europa, Io, Titan and Gaia. Drag and pinch to explore maps up to 20 by 20, scan planets, ship unique resources home with cargo rockets, build sky spires and orbital rings, and finish the Warp Gate. Colonists walk around, buildings animate, with day and night and a cheerful soundtrack.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<div id="app">
+  <div id="planets"></div>
+  <div id="left"><div id="res"></div>
+  <div id="uniq"></div></div>
+  <div id="stage" class="panel"><div class="row"><span id="stname"></span><span id="stnext"></span></div><div id="prog"><div></div></div></div>
+  <div id="goal" class="panel"></div>
+  <div id="gridwrap"><canvas id="world"></canvas><div id="clock" class="mono"></div><div id="modehint"></div><div id="lbar" class="panel"></div>
+    <div id="mapbtns"><button class="mb" id="zIn" aria-label="Zoom in">+</button><button class="mb" id="zOut" aria-label="Zoom out">−</button><button class="mb" id="zFit" aria-label="Recenter"></button></div>
+  </div>
+  <div id="track" class="panel"></div>
+  <div id="build"></div>
+  <div id="bottom">
+    <button class="btn" id="bMis"></button>
+    <button class="btn" id="bExp"></button>
+    <button class="btn" id="bLay"></button>
+    <button class="btn" id="bSpd"></button>
+    <button class="btn" id="bMenu"></button>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="modal"><div class="box" id="mbox"></div></div>
+
+<div id="start">
+  <canvas id="introCv"></canvas>
+  <div id="tapBegin">Tap to begin</div>
+  <div id="startUI">
+    <h1><img id="logoImg" src="logo.png" alt="Star Colony"></h1>
+    <p class="ver">Version 3.5 Preview</p>
+    <p class="sub">Six worlds. One civilization.</p>
+    <button class="btn g" id="bStart">Start game</button>
+    <button class="btn" id="bNew" style="display:none">New game</button>
+    <small>Works fully offline. Progress saves automatically on this device.</small>
+  </div>
+  <div id="credit">Developed by <b>DN Labs</b></div>
+  <canvas id="logo" width="32" height="32" style="display:none"></canvas>
+</div>
+
+<script>window.GAME_VERSION='3.5.0'</script>
+<script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/v31.js"></script>
+<script src="js/v35.js"></script>
+<script src="js/intro.js"></script>
+<script src="js/status.js"></script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}</script>
+</body>
+</html>

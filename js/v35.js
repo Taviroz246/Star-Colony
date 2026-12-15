@@ -27,7 +27,9 @@ const depAmt=(pi,k)=>{const d=S.pl[pi].dep||(S.pl[pi].dep={});return d[k]===unde
 // ---------- building roles ----------
 const isMiner=g=>!!B[g.t].mine,isStore=g=>g.t==='store',isHub=g=>g.t==='relay'||g.t==='split';
 const canSend=g=>isMiner(g)||isStore(g)||isHub(g);
-const canTake=(g,pi)=>isStore(g)||isHub(g)||g.t===FEED[pi];
+const canTake=(g,pi)=>isStore(g)||isHub(g)||g.t===FEED[pi]||g.t==='market';
+// crystal prices at a Trade Hub (credits each). Feeding a building is still worth more over time.
+const SELL={lq:3,rm:6,ice:6,mag:9,he:9,bio:12};
 const linkCap=g=>g.t==='split'?4:g.l;
 const rangeOf=g=>g.t==='relay'?6:4;
 const bufCap=g=>g.t==='split'?16:isHub(g)?10*g.l:6*g.l;
@@ -45,8 +47,8 @@ function beamProblem(b){const a=IX[b.f],t=IX[b.t];if(!a||!t)return'gone';if(a.pi
 
 // ---------- simulation (called from tick) ----------
 let pulseT=0,lqSum;
-function roomOf(g){if(isStore(g))return STCAP[g.l]-(g.st||0);if(isHub(g))return bufCap(g)-(g.buf||0);return feedCap(g)-(g.feed||0)}
-function put(g,a){if(isStore(g))g.st=(g.st||0)+a;else if(isHub(g))g.buf=(g.buf||0)+a;else g.feed=(g.feed||0)+a}
+function roomOf(g){if(g.t==='market')return 1e9;if(isStore(g))return STCAP[g.l]-(g.st||0);if(isHub(g))return bufCap(g)-(g.buf||0);return feedCap(g)-(g.feed||0)}
+function put(g,a,pi){if(g.t==='market'){const c=a*(SELL[crystalOf(pi)]||3);S.cr+=c;S._soldIn=(S._soldIn||0)+c;return}if(isStore(g)){if(pi===0)S._lqIn=(S._lqIn||0)+a;g.st=(g.st||0)+a}else if(isHub(g))g.buf=(g.buf||0)+a;else g.feed=(g.feed||0)+a}
 // Luna's Storages hold your Lunar Quartz: S.lq always equals what is in them. Spending or earning Lunar Quartz
 // elsewhere (costs, rewards) is taken from or put into the Storages here; what doesn't fit is lost.
 function lunaSync(){const st=[];S.pl[0].grid.forEach(g=>{if(g&&g.t==='store'){g.st=g.st||0;st.push(g)}});
@@ -76,17 +78,19 @@ function mineTick(dt,w,r){
 // order" fills its beams one after another instead.
 function pulse(){const src=[];each((g,pi,i)=>{if(g.dis<=0&&canSend(g))src.push({g,pi,i})});
  src.sort((a,b)=>(isHub(a.g)?1:0)-(isHub(b.g)?1:0));                       // mines and stores first, hubs pass on after
- const loss=[0,0,0,0,0,0];
+ const loss=[0,0,0,0,0,0];for(const b of S.beams)b._got=0;S._lqIn=0;S._soldIn=0;
  for(const{g,pi}of src){const outs=outsOf(g.id).filter(b=>!beamProblem(b));if(!outs.length)continue;
   const hold=isStore(g);let A=hold?(g.st||0):(g.buf||0);if(A<=1e-6)continue;
   const cap=perPulse(g),order=g.fill==='order';let sent=0;
   const give=(b,amt)=>{const t=IX[b.t].g,room=Math.max(0,roomOf(t));let s=Math.min(amt,cap);if(hold||order)s=Math.min(s,room);
    if(s<=1e-6){b._ok=(b._ok??1)*.8;return 0}
-   const acc=Math.min(s,room);put(t,acc);loss[pi]+=s-acc;b._ok=(b._ok??1)*.8+(acc/s)*.2;b._t=wt;b._amt=s;return s};
+   const acc=Math.min(s,room);put(t,acc,IX[b.t].pi);b._got+=acc;loss[pi]+=s-acc;b._ok=(b._ok??1)*.8+(acc/s)*.2;b._t=wt;b._amt=s;return s};
   if(order){for(const b of outs){if(A<=1e-6)break;const s=give(b,A);A-=s;sent+=s}}
   else{const share=A/outs.length;for(const b of outs)sent+=give(b,share)}
   if(hold)g.st-=sent;else g.buf-=sent}
- S.pl.forEach((p,pi)=>{p._loss=(p._loss||0)*.6+loss[pi]/PULSE*.4})}
+ S.pl.forEach((p,pi)=>{p._loss=(p._loss||0)*.6+loss[pi]/PULSE*.4});
+ for(const b of S.beams)b._fl=(b._fl||0)*.4+b._got/PULSE*.6;
+ S._lqr=(S._lqr||0)*.4+S._lqIn/PULSE*.6;S._sold=(S._sold||0)*.4+S._soldIn/PULSE*.6}
 // Cargo Ports ship what is in a planet's Storages home (not Luna: its Storages are home)
 function shipCrystals(R,dt){S.pl.forEach((p,pi)=>{const u=crystalOf(pi);if(!p.col||!u||pi===0)return;let cap=0,sum=0;const st=[];
  p.grid.forEach(g=>{if(!g)return;if(g.t==='cargo'&&g.dis<=0)cap+=2*LM[g.l];if(g.t==='store'){g.st=g.st||0;sum+=g.st;st.push(g)}});
@@ -100,7 +104,8 @@ function spriteTop(e){const[x,y]=tileXY(e.i),sp=SPR[e.g.t];return{x:x*TS+TS/2,y:
 function beamCurve(b){const a=IX[b.f],t=IX[b.t];const p0=spriteTop(a),p2=spriteTop(t),d=Math.hypot(p2.x-p0.x,p2.y-p0.y);
  return{p0,p2,c:{x:(p0.x+p2.x)/2,y:Math.min(p0.y,p2.y)-14-d*.22}}}
 const qpt=(C,k)=>({x:(1-k)*(1-k)*C.p0.x+2*(1-k)*k*C.c.x+k*k*C.p2.x,y:(1-k)*(1-k)*C.p0.y+2*(1-k)*k*C.c.y+k*k*C.p2.y});
-function drawV35(pi){reindex();const col=(CRYCOL[crystalOf(pi)]||CRYCOL.lq);
+const flowLbl=[];let t35=0,t35p=performance.now();
+function drawV35(pi){reindex();{const n=performance.now();t35+=Math.min(.1,(n-t35p)/1000)*(paused?0:1);t35p=n}const col=(CRYCOL[crystalOf(pi)]||CRYCOL.lq);
  // deposit gauges under miners, and idle marks
  for(const id in IX){const e=IX[id];if(e.pi!==pi)continue;const g=e.g,[x,y]=tileXY(e.i),sp=SPR[g.t],dx=x*TS,dy=TOP+y*TS+TS-sp.height,base=TOP+y*TS+TS;
   if(isMiner(g)){const k=depOfTile(pi,e.i);if(k){const f=depAmt(pi,k)/DEP_MAX;R_(dx+5,base-4,22,4,'#090D16');R_(dx+6,base-3,20,2,'#0B101B');R_(dx+6,base-3,Math.round(20*f),2,f<.2?'#F87171':col[1])}}
@@ -112,7 +117,15 @@ function drawV35(pi){reindex();const col=(CRYCOL[crystalOf(pi)]||CRYCOL.lq);
   if(bad){wx.setLineDash([4,4]);wx.strokeStyle='rgba(248,113,113,.85)';wx.lineWidth=1.5;wx.stroke()}
   else{wx.strokeStyle=`rgba(56,189,248,${(.18+.3*q).toFixed(2)})`;wx.lineWidth=5;wx.stroke();wx.strokeStyle=`rgba(186,240,255,${(.35+.6*q).toFixed(2)})`;wx.lineWidth=1.5;wx.stroke()}
   wx.restore();
-  const k=(wt-(b._t??-99))/.7;if(!bad&&k>=0&&k<=1){const P=qpt(C,k);R_(Math.round(P.x)-2,Math.round(P.y)-2,4,4,col[1]);R_(Math.round(P.x)-1,Math.round(P.y)-1,2,2,'#ffffff')}}
+  // crystals travelling along the beam: more of them when more flows, one trip takes 1.6 s
+  const fl=b._fl||0;if(!bad&&live&&fl>.005){const n=Math.min(6,Math.max(1,Math.round(fl*5))),tc=t35+b.f*.37;
+   for(let j=0;j<n;j++){const k=(tc/1.6+j/n)%1,P=qpt(C,k),Q=qpt(C,Math.max(0,k-.04)),x=Math.round(P.x),y=Math.round(P.y);
+    R_(Math.round(Q.x)-1,Math.round(Q.y)-1,2,2,col[2]);R_(x-2,y-2,4,4,col[1]);R_(x-1,y-2,2,1,col[0]);R_(x-1,y-1,1,1,'#ffffff')}
+   const A=qpt(C,.5),txt='+'+(fl<10?fl.toFixed(1):Math.round(fl))+'/s';flowLbl.push([A.x,A.y-5,txt])}}
+ const done=[];for(let[x,y,t]of flowLbl){wx.save();wx.font='bold 7px ui-monospace,Menlo,Consolas,monospace';wx.textAlign='center';wx.textBaseline='bottom';
+  const w=wx.measureText(t).width;   // labels never cover each other: move up until free
+  for(let k=0;k<6&&done.some(r=>Math.abs(r[0]-x)<(r[2]+w)/2+3&&Math.abs(r[1]-y)<10);k++)y-=10;done.push([x,y,w]);wx.fillStyle='rgba(5,8,16,.78)';wx.fillRect(Math.round(x-w/2-2),Math.round(y-8),Math.ceil(w)+4,9);wx.fillStyle='#bdf3ff';wx.fillText(t,Math.round(x),Math.round(y));wx.restore()}
+ flowLbl.length=0
  // beam mode: the source's range and every valid target
  if(beamMode){const a=IX[beamMode.id];if(a&&a.pi===pi){const p=spriteTop(a),[sx,sy]=tileXY(a.i),R=rangeOf(a.g)*TS,pu=.4+.3*Math.sin(wt*5);
   wx.save();wx.setLineDash([3,5]);wx.strokeStyle=`rgba(56,189,248,${pu.toFixed(2)})`;wx.lineWidth=1.5;wx.beginPath();wx.arc(sx*TS+TS/2,TOP+sy*TS+TS/2,R+TS/2,0,7);wx.stroke();wx.restore();
@@ -152,7 +165,7 @@ function beamHit(cx,cy){reindex();const[qx,qy]=toCv(cx,cy),X=(qx-view.ox)/view.s
  return best}
 function beamInfo(b){const a=IX[b.f],t=IX[b.t],bad=beamProblem(b),ok=Math.round((b._ok??1)*100);
  modal(`<h2>${img(a.g.t)}<span>Beam<br><span style="font-size:12px;color:#94A3B8;font-weight:600">${B[a.g.t].n} → ${B[t.g.t].n}</span></span></h2>
- <div class="stats"><div>${ic(crystalOf(a.pi))}${RN[crystalOf(a.pi)]}</div><div>${ic('en')}−${BEAM_EN} energy</div><div>${ic('map')}${tdist(a.i,t.i).toFixed(1)} of ${rangeOf(a.g)} tiles</div><div>${ic('target')}${bad?'<span class="neg">Not working</span>':ok+'% arrives'}</div></div>
+ <div class="stats"><div>${ic(crystalOf(a.pi))}${RN[crystalOf(a.pi)]}</div><div>${ic('en')}−${BEAM_EN} energy</div><div>${ic('map')}${tdist(a.i,t.i).toFixed(1)} of ${rangeOf(a.g)} tiles</div><div>${ic('target')}${bad?'<span class="neg">Not working</span>':ok+'% arrives'}</div><div>${ic(crystalOf(a.pi))}${bad?'—':'carrying '+(b._fl||0).toFixed(2)+'/s'}</div></div>
  ${bad==='range'?'<p class="neg">Out of range since a building moved. Move it back closer, or remove this beam.</p>':''}
  <div class="row2"><button class="btn red" id="bmDel">Remove beam</button><button class="btn" data-close>Close</button></div>`);
  $('bmDel').onclick=()=>{S.beams=S.beams.filter(x=>x!==b);sfx('del');closeModal();toast('Beam removed');renderRes();save()}}
@@ -189,15 +202,23 @@ function panel35(g,i){const pi=S.cur,u=crystalOf(pi),d=B[g.t],L=[];let h='';
  if(fp!==undefined){if(+fp===pi)line(crystalOf(pi),g._fed?`<span class="pos">Fed by beam: +25%</span> · uses ${(FEED_USE*LM[g.l]).toFixed(1)}/s`:`Beam ${RN[crystalOf(pi)]} here for +25%`);
   else line(crystalOf(+fp),`<span class="mut">Fed with ${RN[crystalOf(+fp)]} on ${PLANETS[+fp].n} only</span>`)}
  if(g._idle)line('fire',`<span style="color:#fbbf24">${g._idle}</span>`);
+ if(g.t==='market'){const have=UNI.filter(k=>S[k]>=1);
+  h+=`<div class="sec">Sell crystals</div>`;
+  h+=have.length?`<div class="brk">${have.map(k=>`<div class="sellrow">${ic(k)}<span class="sl"><b>${RN[k]}</b><span class="mut">${fmt(S[k])} held · ${SELL[k]} credits each</span></span><span class="sellb">${[10,50].map(n=>`<button class="btn" data-sell="${k}" data-n="${n}"${S[k]<n?' disabled':''}>${n}</button>`).join('')}<button class="btn g" data-sell="${k}" data-n="all">All</button></span></div>`).join('')}</div>`
+   :`<p style="font-size:12.5px;color:#94A3B8">No crystals to sell yet. Mine them with a Crystal Extractor and beam them into a Storage.</p>`;
+  line('scan',`Beam crystals into this Trade Hub to sell them automatically${S._sold>.01?` · <span class="pos">+${S._sold.toFixed(1)} credits/s</span>`:''}`)}
  if(L.length)h+=`<div class="brk">${L.join('')}</div>`;
  if(canSend(g)){const outs=outsOf(g.id);
   h+=`<div class="sec">Beams ${outs.length} / ${linkCap(g)}</div>`;
   if(outs.length)h+=`<div class="brk">${outs.map((b,k)=>{const t=IX[b.t],bad=beamProblem(b);return`<div>${t?img(t.g.t):''}<span>${t?B[t.g.t].n:'?'}${bad?' <span class="neg">· '+(bad==='range'?'out of range':bad)+'</span>':''}</span><button class="btn red" style="margin-left:auto;padding:3px 10px" data-unbeam="${k}">✕</button></div>`}).join('')}</div>`;
   h+=`<div class="row2"><button class="btn g${outs.length<linkCap(g)?'':' dim'}" id="tBeam">${ic('scan')}Beam${outs.length<linkCap(g)?'':' (full)'}</button>${g.t==='split'?`<button class="btn" id="tMode">${g.fill==='order'?'Fill in order':'Round-robin'}</button>`:''}</div>`}
- const inn=S.beams.filter(b=>b.t===g.id).length;if(inn&&!canSend(g))h+=`<p style="font-size:12.5px;color:#94A3B8">${inn} beam${inn>1?'s':''} bring crystals here.</p>`;
+ const inn=S.beams.filter(b=>b.t===g.id).length;if(inn&&!canSend(g))h+=`<p style="font-size:12.5px;color:#94A3B8">${inn} beam${inn>1?'s bring':' brings'} crystals here.</p>`;
  return h}
 const p35loss=pi=>S.pl[pi]._loss||0;
+function sellCrystal(k,n){const q=Math.floor(n==='all'?S[k]:Math.min(+n,S[k]));if(q<1){sfx('err');return 0}
+ S[k]-=q;const c=q*SELL[k];S.cr+=c;sfx('good');vibe(15);toast(`Sold <b>${fmt(q)} ${RN[k]}</b> for <b>${fmt(c)}</b> credits`);if(k==='lq')lunaSync();renderRes();save();return c}
 function bind35(g,i){const b=$('tBeam');if(b)b.onclick=()=>beamStart(i);
+ document.querySelectorAll('[data-sell]').forEach(x=>x.onclick=()=>{if(sellCrystal(x.dataset.sell,x.dataset.n))openTile(i)});
  const m=$('tMode');if(m)m.onclick=()=>{g.fill=g.fill==='order'?undefined:'order';sfx('click');save();openTile(i)};
  document.querySelectorAll('[data-unbeam]').forEach(x=>x.onclick=()=>{const o=outsOf(g.id)[+x.dataset.unbeam];S.beams=S.beams.filter(q=>q!==o);sfx('del');save();openTile(i)})}
 // Esc also leaves beam mode
@@ -222,15 +243,15 @@ const TUTS={
   {text:'Now tap your <b>Storage</b>. Crystals zap along the beam every few seconds.',at:()=>findT('store'),done:()=>S.beams.length>0,back:()=>!beamMode&&S.beams.length===0}]}
 };
 let tut=null;
-function tutStart(id){if(tut)tutClose();tut={id,k:-1};
+function tutStart(id){if(tut)tutClose();tut={id,k:-1};document.body.classList.add('tutOn');
  const sp=document.createElement('div');sp.id='tutSpot';const bx=document.createElement('div');bx.id='tutBox';bx.className='panel';document.body.append(sp,bx);tutGo(0)}
-function tutGo(k){const T=TUTS[tut.id];tut.k=k;const st=T.steps[k];
+function tutGo(k){const T=TUTS[tut.id];tut.k=k;const st=T.steps[k];$('toast').innerHTML='';
  $('tutBox').innerHTML=`<div class="tt">${T.n} · ${k+1}/${T.steps.length}</div><p>${st.text}</p><div class="row2"><button class="btn" id="tutSkip">Skip</button>${st.btn?`<button class="btn g" id="tutNext">${st.btn}</button>`:''}</div>`;
  $('tutSkip').onclick=()=>tutClose(true);if(st.btn)$('tutNext').onclick=()=>k+1<T.steps.length?tutGo(k+1):tutClose(true,true);
  const at=st.at();if(typeof at==='number'){const[x,y]=tileXY(at);view.cx=x*TS+TS/2;view.cy=TOP+y*TS+TS/2;clampView()}
  else if(at&&at.closest('#build'))at.scrollIntoView({inline:'center',block:'nearest'})}
 function tutClose(done,finished){if(!tut)return;if(done){S.tut[tut.id]=1;save();if(finished)toast(`<b>${TUTS[tut.id].n}</b>: done! Replay it any time from Menu → Guides.`)}
- $('tutSpot')?.remove();$('tutBox')?.remove();tut=null}
+ $('tutSpot')?.remove();$('tutBox')?.remove();tut=null;document.body.classList.remove('tutOn')}
 // a map tile's rectangle on screen (CSS px)
 function tileRect(i){const r=wc.getBoundingClientRect(),[x,y]=tileXY(i),sx=r.width/wc.width,sy=r.height/wc.height;return{left:r.left+(view.ox+x*TS*view.s)*sx,top:r.top+(view.oy+(TOP+y*TS)*view.s)*sy,width:TS*view.s*sx,height:TS*view.s*sy}}
 function tutFrame(){requestAnimationFrame(tutFrame);if(!tut)return;const T=TUTS[tut.id],st=T.steps[tut.k];
@@ -271,4 +292,10 @@ const _menu35=$('bMenu').onclick;
 $('bMenu').onclick=()=>{_menu35();const r=$('mExp')&&$('mExp').closest('.row2');if(!r)return;
  r.insertAdjacentHTML('afterend',`<div class="row2"><button class="btn" id="mGuide">${ic('scan')}Guides</button><button class="btn" id="mArch">3.1 archive</button></div>`);
  $('mGuide').onclick=guidesPage;$('mArch').onclick=archivePage};
-window.__SC.v35={get IX(){return IX},reindex,pulse,beamStart,beamPick,tutStart,get tut(){return tut},get beamMode(){return beamMode},DEPOS,FEED};
+// ---------- Lunar Quartz in the resource bar ----------
+const _renderRes35=renderRes;
+renderRes=function(){_renderRes35();let cap=0,n=0;S.pl[0].grid.forEach(g=>{if(g&&g.t==='store'){cap+=STCAP[g.l];n++}});
+ const r=S._lqr||0,full=n&&S.lq>=cap-.5,sub=!n?'No Storage':full?'Storage full':r>.01?'+'+r.toFixed(1)+'/s':`of ${fmt(cap)}`;
+ $('res').insertAdjacentHTML('beforeend',card('lq',fmt(S.lq),sub,full||!n?'neg':r>.01?'pos':'mut'));$('res').classList.add('r9');
+ const u=document.querySelector('#uniq [data-k="lq"]');if(u)u.remove()};
+window.__SC.v35={sellCrystal,SELL,get IX(){return IX},reindex,pulse,beamStart,beamPick,tutStart,get tut(){return tut},get beamMode(){return beamMode},DEPOS,FEED};
