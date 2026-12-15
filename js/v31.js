@@ -142,7 +142,7 @@ function upAllList(t,l){const L=[];each((g,pi,i)=>{if(g.t===t&&g.l===l)L.push({g
 function upAllHtml(t,l){const d=B[t];if(d.wonder||l>=3)return'';const L=upAllList(t,l);if(L.length<2)return'';const c=upCost(d,l),tot={};for(const k in c)tot[k]=c[k]*L.length;
  return`<div class="row2"><button class="btn${canPay(c)?'':' dim'}" id="tUpAll">Upgrade all ${L.length} · Lv ${l} → ${l+1} · ${Object.entries(tot).map(([k,v])=>ic(k)+fmt(v)).join(' ')}</button></div>`}
 function bindUpAll(i){const b=$('tUpAll');if(!b)return;b.onclick=()=>{const g=P().grid[i],d=B[g.t],l=g.l,L=upAllList(g.t,l),c=upCost(d,l);let n=0;
- for(const o of L){if(!canPay(c))break;pay(c);o.g.l++;n++;if(o.pi===S.cur){popAt[S.cur+':'+o.i]=wt;const[x,y]=tileXY(o.i);spawn(o.g.l===3?'gold':'spark',x*TS+8,TOP+y*TS+6,8)}}
+ for(const o of L){if(!canPay(c))break;pay(c);o.g.l++;n++;if(o.pi===S.cur){popAt[S.cur+':'+o.i]=wt;const[x,y]=tileXY(o.i);spawn(o.g.l===3?'gold':'spark',x*TS+TS/2,TOP+y*TS+6*U,8)}}
  if(!n){sfx('err');toast('Not enough resources');return}sfx('up');vibe(30);toast(n===L.length?`Upgraded all ${n} ${d.n}s to level ${l+1}!`:`Upgraded ${n} of ${L.length} ${d.n}s. Not enough resources for the rest.`);renderRes();checkProgress();save();openTile(P().grid[i]?i:L[0].i)}}
 
 // ---------- even map expansion: grow on all sides so layouts stay centred ----------

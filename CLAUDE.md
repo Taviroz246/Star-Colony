@@ -10,7 +10,8 @@ Boss usually writes in Indonesian or casual English; reply in his language.
 
 ## Files
 - `index.html`, `style.css`
-- `js/data.js` icons, planets, buildings, pixel sprites (drawn in code) and the `shadeSprite` pass
+- `js/data.js` icons, planets, buildings, tile size (`TS` = 32, `U` = TS/16)
+- `js/art.js` all map art drawn by hand in code at 32 px tiles: building sprites (each type has an accent colour in `ACC`), terrain, decorations, vents, crystal deposits, colonists, rovers, drones, rockets
 - `js/engine.js` save system, camera, map drawing, simulation, events, goals
 - `js/ui.js` panels, input, game loop, startup
 - `js/v31.js` 3.1 features (Layout mode, Track, Upgrade all, info cards, Star Ranks, Megaprojects, export/import, crystal deposits)

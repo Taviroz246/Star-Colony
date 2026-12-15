@@ -100,7 +100,7 @@ function tileClick(i){const p=P(),g=p.grid[i];
   if(d.wonder&&count(sel)){sfx('err');toast(`Only one ${d.n} allowed`);return}
   if(!canPay(d.cost)){sfx('err');vibe(30);toast('Not enough resources');return}
   pay(d.cost);p.grid[i]={t:sel,l:1,dis:0};popAt[S.cur+':'+i]=wt;sfx('build');vibe(20);
-  const[x,y]=tileXY(i);spawn('spark',x*TS+8,TOP+y*TS+10,6);
+  const[x,y]=tileXY(i);spawn('spark',x*TS+TS/2,TOP+y*TS+10*U,6);
   floatAt(i,d.n+' built!');renderRes();
   if(d.wonder){sel=null;renderBuild()}
   checkProgress();save();return;
@@ -114,11 +114,11 @@ function openTile(i){openIdx=i;const p=P(),g=p.grid[i],d=B[g.t],canUp=!d.wonder&
  <div class="row2">${canUp?`<button class="btn g${canPay(uc)?'':' dim'}" id="tUp">Upgrade · ${Object.entries(uc).map(([k,v])=>ic(k)+fmt(v)).join(' ')}</button>`:''}</div>${canUp?upAllHtml(g.t,g.l):''}<div class="row2">${g.dis>0?`<button class="btn" id="tFix">Repair · ${ic('cr')}${fmt(fix)}</button>`:''}</div>
  <div class="row2"><button class="btn" id="tMove">Move</button><button class="btn red" id="tDel">Demolish (+50%)</button></div>
  <div class="row2"><button class="btn" data-close>Close</button></div>`);
- if(canUp)$('tUp').onclick=()=>{if(!canPay(uc)){sfx('err');toast('Not enough resources');return}pay(uc);g.l++;popAt[S.cur+':'+i]=wt;const[x,y]=tileXY(i);spawn(g.l===3?'gold':'spark',x*TS+8,TOP+y*TS+6,12);sfx('up');vibe(30);renderRes();checkProgress();save();if($('modal').style.display==='flex'&&openIdx===i)openTile(i)};
+ if(canUp)$('tUp').onclick=()=>{if(!canPay(uc)){sfx('err');toast('Not enough resources');return}pay(uc);g.l++;popAt[S.cur+':'+i]=wt;const[x,y]=tileXY(i);spawn(g.l===3?'gold':'spark',x*TS+TS/2,TOP+y*TS+6*U,12);sfx('up');vibe(30);renderRes();checkProgress();save();if($('modal').style.display==='flex'&&openIdx===i)openTile(i)};
  bindUpAll(i);
  if(g.dis>0)$('tFix').onclick=()=>{if(S.cr<fix){sfx('err');return}S.cr-=fix;g.dis=0;sfx('good');openTile(i)};
  $('tMove').onclick=()=>{moving=i;sel=null;closeModal();renderBuild();toast('Tap an empty tile to move it there<br><span style="font-size:11px;opacity:.7">Tap any building to cancel</span>')};
- $('tDel').onclick=()=>{if(d.wonder){sfx('err');toast('Wonders are forever');return}const b=$('tDel');if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Tap again to demolish';return}for(const k in d.cost)if(k==='cr'||k==='mi')S[k]+=d.cost[k]*.5;p.grid[i]=null;const[x,y]=tileXY(i);spawn('stone',x*TS+8,TOP+y*TS+10,8);sfx('del');closeModal();wKey='';renderRes();save()};
+ $('tDel').onclick=()=>{if(d.wonder){sfx('err');toast('Wonders are forever');return}const b=$('tDel');if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Tap again to demolish';return}for(const k in d.cost)if(k==='cr'||k==='mi')S[k]+=d.cost[k]*.5;p.grid[i]=null;const[x,y]=tileXY(i);spawn('stone',x*TS+TS/2,TOP+y*TS+10*U,8);sfx('del');closeModal();wKey='';renderRes();save()};
 }
 $('bMis').onclick=()=>{
  modal(`<h2>${ic('goal')} Colony goals</h2>`+endGameHtml()+GOALS.map((m,i)=>`<div class="ml ${i<S.mis?'done':i===S.mis?'cur':''}"><span class="k">${i<S.mis?'✓':i+1}</span><span>${m[0]}<br><span class="rw">${costHtml(m[2])}</span></span></div>`).join('')+'<div class="row2"><button class="btn" data-close>Close</button></div>');
@@ -168,7 +168,7 @@ function loop(now){
 const saved=load();
 S=saved||newState();
 if(saved){$('bStart').textContent='Continue game';$('bNew').style.display='flex'}
-{const l=$('logo').getContext('2d');l.imageSmoothingEnabled=false;l.drawImage(SPR.cargo,8,4,16,24)}
+{const l=$('logo').getContext('2d');l.imageSmoothingEnabled=false;l.drawImage(SPR.cargo,8,4,16,Math.round(16*SPR.cargo.height/SPR.cargo.width))}
 function begin(){window.__introStop&&window.__introStop();initAudio();if(AC&&AC.state==='suspended')AC.resume();$('start').style.display='none';started=true;last=performance.now();resizeWorld();renderAll();sfx('stage');
 if(loadNote)setTimeout(()=>toast(loadNote),900);
  if((S.seen||'').split('.').slice(0,2).join('.')!==window.GAME_VERSION.split('.').slice(0,2).join('.')){setTimeout(()=>whatsNew(!saved||S.t<1),400);return}
