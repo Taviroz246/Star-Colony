@@ -176,3 +176,116 @@ textarea.code{width:100%;height:90px;box-sizing:border-box;border-radius:10px;bo
 #tapBegin.hide{display:none}
 @keyframes tb{50%{opacity:.35}}
 @media (min-width:1000px) and (orientation:landscape){#logoImg{width:min(32vw,430px)}}
+
+/* ===== 3.5 console theme (style only) =====
+   (--f-* and --hazard below are pixel images made by a small generator: 9x9 / 9x11 / 9x6 maps of the frame colours.)
+   Panels are framed with small pixel 9-slice images (border-image): stepped 45-degree corners, a dark outer border
+   (#090D16), a 2 px bevel lit from the top-left, and a drop shadow. Fills are slate blue with a faint micro-grid.
+   Frames: --f-panel-* (3 px), --f-key-* (3 px + a 3 px dark lip at the bottom), --f-tab-* (no bottom edge). */
+:root{--o:#090D16;--s1:#162032;--s2:#111827;--well:#0B101B;--cyan:#38BDF8;--mint:#4ADE80;--coral:#F87171;--gray:#94A3B8;--amber:#F59E0B;--gapv:5px;
+ --grid:repeating-linear-gradient(0deg,rgba(148,163,184,.04) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(148,163,184,.025) 0 1px,transparent 1px 4px);
+ --slate:linear-gradient(180deg,var(--s1),var(--s2));--shadow:0 4px 12px rgba(0,0,0,.6);
+ --rivet:radial-gradient(circle,#64748b 0 1px,#1e293b 1.2px 1.8px,transparent 2.2px)}
+.panel,.box,#scNote,.toast{border-radius:0!important;border:3px solid transparent!important;border-image:var(--f-panel-base) 3 stretch!important;
+ background:var(--grid),var(--slate)!important;background-clip:padding-box!important;box-shadow:var(--shadow);backdrop-filter:none;-webkit-backdrop-filter:none}
+/* corner rivets on big containers */
+.box,#scNote,#bottom,#res{background:var(--rivet) left 2px top 2px/6px 6px no-repeat,var(--rivet) right 2px top 2px/6px 6px no-repeat,var(--rivet) left 2px bottom 2px/6px 6px no-repeat,var(--rivet) right 2px bottom 2px/6px 6px no-repeat,var(--grid),var(--slate)!important;background-clip:padding-box!important}
+.pos{color:var(--mint)}.neg{color:var(--coral)}.mut{color:var(--gray)}
+
+/* --- planet tabs: folder tabs; the active one joins the panel below with a cyan glow --- */
+#planets{position:relative;z-index:2;align-items:flex-end;gap:3px;padding:8px 28px 0 2px;margin-bottom:calc(-1 * var(--gapv) - 3px);
+ -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}
+.pl{border-radius:0;border:3px solid transparent;border-bottom:0;border-image:var(--f-tab-dim) 3 3 0 3 stretch;padding:5px 10px 5px;margin-bottom:calc(var(--gapv) + 3px);
+ background:var(--well) padding-box;color:var(--gray);box-shadow:inset 0 -8px 10px rgba(0,0,0,.45)}
+.pl .dot{border-radius:0;clip-path:polygon(25% 0,75% 0,100% 25%,100% 75%,75% 100%,25% 100%,0 75%,0 25%)}
+.pl.on{border-image:var(--f-tab-cyan) 3 3 0 3 stretch;background:linear-gradient(180deg,#1c2b45,var(--s1)) padding-box;color:#e0f2fe;
+ margin-bottom:0;padding-bottom:calc(5px + var(--gapv) + 3px);box-shadow:0 -4px 14px rgba(56,189,248,.45),inset 0 2px 0 rgba(56,189,248,.35)}
+.pl.on .inf{background:rgba(56,189,248,.25);border-radius:0}
+.pl.lock{opacity:.6}
+.pl.can{border-image:var(--f-tab-dim) 3 3 0 3 stretch;color:var(--mint);animation:glow 1.6s infinite}
+
+/* --- resources: one console panel, each value in a recessed well --- */
+#res{border:3px solid transparent;border-image:var(--f-panel-base) 3 stretch;box-shadow:var(--shadow);padding:4px;gap:3px}
+#res .r{border:1px solid #1b2536!important;border-image:none!important;background:var(--well)!important;box-shadow:inset 0 2px 5px rgba(0,0,0,.7),inset 0 -1px 0 rgba(148,163,184,.07);
+ clip-path:polygon(3px 0,calc(100% - 3px) 0,100% 3px,100% calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,0 calc(100% - 3px),0 3px)}
+#res .r b{color:#e2e8f0}
+.u{border-width:2px!important;border-image-width:2px!important;padding:3px 9px 3px 6px}
+.u i{color:var(--mint)}
+
+/* --- stage progress: recessed metallic frame, segmented cyan/purple glow --- */
+#prog{height:12px;padding:2px;margin-top:6px;border-radius:0;border:1px solid var(--o);overflow:hidden;
+ background:linear-gradient(var(--well),var(--well)) content-box,linear-gradient(180deg,#8391ab,#3b4a63 45%,#1e293b) padding-box;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 1px 0 rgba(148,163,184,.08)}
+#prog div{background:repeating-linear-gradient(90deg,transparent 0 6px,rgba(9,13,22,.85) 6px 8px),linear-gradient(90deg,#22d3ee,var(--cyan) 35%,#a855f7);box-shadow:0 0 8px rgba(56,189,248,.75);filter:saturate(1.2)}
+#stname{color:#bae6fd}#stnext{color:var(--gray)}
+
+/* --- goal banner, and the warning banner --- */
+#goal{background:var(--grid),linear-gradient(180deg,#24193f,#1a1430)!important;background-clip:padding-box!important}
+#goal.warn{border-image:var(--f-panel-amber) 3 stretch!important;background:var(--grid),linear-gradient(180deg,#3d211c,#331B18)!important;background-clip:padding-box!important;
+ box-shadow:0 0 12px rgba(245,158,11,.45),var(--shadow);color:#fde68a}
+#goal.warn .neg{color:#fecaca}
+#goal.warn::after{content:"";flex:none;width:24px;height:22px;margin-left:auto;background:var(--hazard) center/contain no-repeat;animation:hz 1.8s ease-in-out infinite;filter:drop-shadow(0 0 4px rgba(245,158,11,.7))}
+@keyframes hz{50%{transform:scale(1.12);filter:drop-shadow(0 0 9px rgba(245,158,11,.95))}}
+
+/* --- building cards: console keys with a dark bottom lip, a blue backlight, a recessed price badge --- */
+.bb{border-width:3px 3px 6px!important;border-image:var(--f-key-base) 3 3 5 3 / 3px 3px 6px 3px stretch!important;
+ background:radial-gradient(circle at 50% 28%,rgba(59,130,246,.42),rgba(59,130,246,.12) 32%,transparent 58%),var(--grid),var(--slate)!important;background-clip:padding-box!important;
+ transition:transform .06s}
+.bb:active{transform:translateY(2px)}
+.bb .n{color:#e2e8f0}
+.bb .c{margin-top:1px;padding:1px 5px;background:var(--well);border:1px solid #1b2536;box-shadow:inset 0 1px 3px rgba(0,0,0,.8);color:#fcd34d}
+.bb.sel{border-image:var(--f-key-cyan) 3 3 5 3 / 3px 3px 6px 3px stretch!important;box-shadow:0 0 12px rgba(56,189,248,.55),var(--shadow)}
+.bb.no,.bb.lock{opacity:1}
+.bb.no img,.bb.lock svg.ic{filter:grayscale(1) brightness(.6)}
+.bb.no .n,.bb.lock .n{color:#64748b}
+.bb.no .c{color:var(--coral)}
+.bb.lock{background:var(--grid),linear-gradient(180deg,#121a29,#0d131f)!important;background-clip:padding-box!important}
+.bb.lock .c{color:#64748b!important}
+.bb.soon{border-style:solid;opacity:.85}
+
+/* --- map buttons: framed square keycaps; clock and hints as console labels --- */
+.mb{width:38px;height:40px;border-radius:0;border:3px solid transparent;border-width:3px 3px 6px;border-image:var(--f-key-base) 3 3 5 3 / 3px 3px 6px 3px stretch;
+ background:var(--grid),var(--slate) padding-box;box-shadow:var(--shadow);color:#e0f2fe}
+.mb:active{transform:translateY(2px)}
+#clock{border-radius:0;background:var(--well);border:1px solid #1b2536;color:var(--gray);font-family:ui-monospace,Menlo,Consolas,monospace}
+#modehint{border-radius:0}#modehint button,#lbar button{border-radius:0}
+
+/* --- buttons: console keys --- */
+.btn{border-radius:0;border:3px solid transparent;border-width:3px 3px 6px;border-image:var(--f-key-base) 3 3 5 3 / 3px 3px 6px 3px stretch;
+ background:var(--grid),linear-gradient(180deg,#22304a,#18233a) padding-box;box-shadow:0 3px 8px rgba(0,0,0,.5);color:#e2e8f0}
+.btn:active{transform:translateY(2px)}
+.btn.g{border-image:var(--f-key-cyan) 3 3 5 3 / 3px 3px 6px 3px stretch;background:linear-gradient(180deg,#0e7490,#1d4ed8 60%,#6d28d9) padding-box;border-style:solid;color:#fff;box-shadow:0 0 10px rgba(56,189,248,.35),0 3px 8px rgba(0,0,0,.5)}
+.btn.red{background:linear-gradient(180deg,#7f1d1d,#5b1420) padding-box}
+.btn.dim{opacity:.5;filter:grayscale(.6)}
+#bLay.on{border-image:var(--f-key-mint) 3 3 5 3 / 3px 3px 6px 3px stretch;background:linear-gradient(180deg,#14532d,#0f3d22) padding-box}
+
+/* --- bottom row: one dark console bar; the running speed lights up as a cyan pill --- */
+#bottom{border:3px solid transparent;border-image:var(--f-panel-base) 3 stretch;box-shadow:var(--shadow);padding:5px 7px;gap:4px;
+ background-color:var(--o)!important}
+#bottom{background:var(--rivet) left 2px top 2px/6px 6px no-repeat,var(--rivet) right 2px top 2px/6px 6px no-repeat,var(--rivet) left 2px bottom 2px/6px 6px no-repeat,var(--rivet) right 2px bottom 2px/6px 6px no-repeat,var(--grid),linear-gradient(180deg,#0d1422,#0a0f1a)!important;background-clip:padding-box!important}
+#bottom .btn{background:linear-gradient(180deg,#1a2438,#121a2a) padding-box;box-shadow:none}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;background:rgba(56,189,248,.2);color:#e0f2fe;box-shadow:0 0 8px rgba(56,189,248,.65),inset 0 0 0 1px var(--cyan);font-variant-numeric:tabular-nums}
+
+/* --- modals and their contents --- */
+.box{padding:14px 16px}
+.box h2{color:#f1f5f9}
+.box p{color:#cbd5e1}
+.stats div,.brk div,.ml,.mega{border-radius:0;background:var(--well);border:1px solid #1b2536;box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
+.ml.cur{background:rgba(124,58,237,.22);border-color:rgba(168,85,247,.55)}
+.brk .tap{border-color:rgba(74,222,128,.35)}
+.trait{border-radius:0;background:rgba(74,222,128,.08);border-color:rgba(74,222,128,.4)}
+.sec{color:var(--gray)}
+.dots i{border-radius:0}
+textarea.code{border-radius:0;background:var(--well);border-color:#1b2536}
+#modal{background:rgba(2,4,10,.76)}
+.toast{padding:7px 14px}
+/* track and layout bars */
+#track .ti .bar{border-radius:0;background:var(--well)}#track .ti .bar i{background:var(--cyan)}
+#track.ready{border-image:var(--f-panel-cyan) 3 stretch!important}
+@media (min-width:1000px) and (orientation:landscape){
+ :root{--gapv:8px}
+ #build{border-radius:0!important;border:3px solid transparent!important;border-image:var(--f-panel-base) 3 stretch!important;box-shadow:var(--shadow);padding:8px;background:var(--rivet) left 2px top 2px/6px 6px no-repeat,var(--rivet) right 2px top 2px/6px 6px no-repeat,var(--rivet) left 2px bottom 2px/6px 6px no-repeat,var(--rivet) right 2px bottom 2px/6px 6px no-repeat,var(--grid),var(--slate)!important;background-clip:padding-box!important}
+ #res{padding:5px;gap:4px}
+ #bottom{padding:4px 6px}
+}
+
+:root{--f-panel-base:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9' shape-rendering='crispEdges'%3E%3Cpath fill='%23090D16' d='M2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM8 2h1v1h-1zM0 3h1v1h-1zM8 3h1v1h-1zM0 4h1v1h-1zM8 4h1v1h-1zM0 5h1v1h-1zM8 5h1v1h-1zM0 6h1v1h-1zM8 6h1v1h-1zM1 7h1v1h-1zM7 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1z'/%3E%3Cpath fill='%233B4D6B' d='M2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM1 2h1v1h-1zM1 3h1v1h-1zM1 4h1v1h-1zM1 5h1v1h-1zM1 6h1v1h-1z'/%3E%3Cpath fill='%23334155' d='M2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1zM2 5h1v1h-1z'/%3E%3Cpath fill='%23121a29' d='M7 2h1v1h-1zM7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM7 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1z'/%3E%3Cpath fill='%231a2436' d='M6 3h1v1h-1zM6 4h1v1h-1zM6 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1z'/%3E%3C/svg%3E");--f-panel-cyan:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9' shape-rendering='crispEdges'%3E%3Cpath fill='%23090D16' d='M2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM8 2h1v1h-1zM0 3h1v1h-1zM8 3h1v1h-1zM0 4h1v1h-1zM8 4h1v1h-1zM0 5h1v1h-1zM8 5h1v1h-1zM0 6h1v1h-1zM8 6h1v1h-1zM1 7h1v1h-1zM7 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1z'/%3E%3Cpath fill='%237dd3fc' d='M2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM1 2h1v1h-1zM1 3h1v1h-1zM1 4h1v1h-1zM1 5h1v1h-1zM1 6h1v1h-1z'/%3E%3Cpath fill='%2338BDF8' d='M2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1zM2 5h1v1h-1z'/%3E%3Cpath fill='%230b3a5a' d='M7 2h1v1h-1zM7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM7 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1z'/%3E%3Cpath fill='%230e5a86' d='M6 3h1v1h-1zM6 4h1v1h-1zM6 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1z'/%3E%3C/svg%3E");--f-panel-amber:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9' shape-rendering='crispEdges'%3E%3Cpath fill='%23090D16' d='M2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM8 2h1v1h-1zM0 3h1v1h-1zM8 3h1v1h-1zM0 4h1v1h-1zM8 4h1v1h-1zM0 5h1v1h-1zM8 5h1v1h-1zM0 6h1v1h-1zM8 6h1v1h-1zM1 7h1v1h-1zM7 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1z'/%3E%3Cpath fill='%23fbbf24' d='M2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM1 2h1v1h-1zM1 3h1v1h-1zM1 4h1v1h-1zM1 5h1v1h-1zM1 6h1v1h-1z'/%3E%3Cpath fill='%23F59E0B' d='M2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1zM2 5h1v1h-1z'/%3E%3Cpath fill='%235c2a08' d='M7 2h1v1h-1zM7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM7 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1z'/%3E%3Cpath fill='%2392400e' d='M6 3h1v1h-1zM6 4h1v1h-1zM6 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1z'/%3E%3C/svg%3E");--f-key-base:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='11' shape-rendering='crispEdges'%3E%3Cpath fill='%23090D16' d='M2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM8 2h1v1h-1zM0 3h1v1h-1zM8 3h1v1h-1zM0 4h1v1h-1zM8 4h1v1h-1zM0 5h1v1h-1zM8 5h1v1h-1zM0 6h1v1h-1zM8 6h1v1h-1zM0 7h1v1h-1zM8 7h1v1h-1zM0 8h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM7 9h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1z'/%3E%3Cpath fill='%233B4D6B' d='M2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM1 2h1v1h-1zM1 3h1v1h-1zM1 4h1v1h-1zM1 5h1v1h-1zM1 6h1v1h-1z'/%3E%3Cpath fill='%23334155' d='M2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1zM2 5h1v1h-1z'/%3E%3Cpath fill='%23121a29' d='M7 2h1v1h-1zM7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM7 6h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1z'/%3E%3Cpath fill='%231a2436' d='M6 3h1v1h-1zM6 4h1v1h-1zM6 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1z'/%3E%3C/svg%3E");--f-key-cyan:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='11' shape-rendering='crispEdges'%3E%3Cpath fill='%23090D16' d='M2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM8 2h1v1h-1zM0 3h1v1h-1zM8 3h1v1h-1zM0 4h1v1h-1zM8 4h1v1h-1zM0 5h1v1h-1zM8 5h1v1h-1zM0 6h1v1h-1zM8 6h1v1h-1zM0 7h1v1h-1zM8 7h1v1h-1zM0 8h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM7 9h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1z'/%3E%3Cpath fill='%237dd3fc' d='M2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM1 2h1v1h-1zM1 3h1v1h-1zM1 4h1v1h-1zM1 5h1v1h-1zM1 6h1v1h-1z'/%3E%3Cpath fill='%2338BDF8' d='M2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1zM2 5h1v1h-1z'/%3E%3Cpath fill='%230b3a5a' d='M7 2h1v1h-1zM7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM7 6h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1z'/%3E%3Cpath fill='%230e5a86' d='M6 3h1v1h-1zM6 4h1v1h-1zM6 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1z'/%3E%3C/svg%3E");--f-key-mint:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='11' shape-rendering='crispEdges'%3E%3Cpath fill='%23090D16' d='M2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM8 2h1v1h-1zM0 3h1v1h-1zM8 3h1v1h-1zM0 4h1v1h-1zM8 4h1v1h-1zM0 5h1v1h-1zM8 5h1v1h-1zM0 6h1v1h-1zM8 6h1v1h-1zM0 7h1v1h-1zM8 7h1v1h-1zM0 8h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM7 9h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1z'/%3E%3Cpath fill='%2386efac' d='M2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM1 2h1v1h-1zM1 3h1v1h-1zM1 4h1v1h-1zM1 5h1v1h-1zM1 6h1v1h-1z'/%3E%3Cpath fill='%234ADE80' d='M2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1zM2 5h1v1h-1z'/%3E%3Cpath fill='%230f3d22' d='M7 2h1v1h-1zM7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1zM7 6h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1z'/%3E%3Cpath fill='%23166534' d='M6 3h1v1h-1zM6 4h1v1h-1zM6 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1z'/%3E%3C/svg%3E");--f-tab-dim:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='6' shape-rendering='crispEdges'%3E%3Cpath fill='%23090D16' d='M2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM8 2h1v1h-1zM0 3h1v1h-1zM8 3h1v1h-1zM0 4h1v1h-1zM8 4h1v1h-1zM0 5h1v1h-1zM8 5h1v1h-1z'/%3E%3Cpath fill='%23273449' d='M2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM1 2h1v1h-1zM1 3h1v1h-1zM1 4h1v1h-1zM1 5h1v1h-1z'/%3E%3Cpath fill='%231f2a3c' d='M2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1zM2 5h1v1h-1z'/%3E%3Cpath fill='%230f1622' d='M7 2h1v1h-1zM7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1z'/%3E%3Cpath fill='%23151d2b' d='M6 3h1v1h-1zM6 4h1v1h-1zM6 5h1v1h-1z'/%3E%3C/svg%3E");--f-tab-cyan:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='6' shape-rendering='crispEdges'%3E%3Cpath fill='%23090D16' d='M2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM8 2h1v1h-1zM0 3h1v1h-1zM8 3h1v1h-1zM0 4h1v1h-1zM8 4h1v1h-1zM0 5h1v1h-1zM8 5h1v1h-1z'/%3E%3Cpath fill='%237dd3fc' d='M2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM1 2h1v1h-1zM1 3h1v1h-1zM1 4h1v1h-1zM1 5h1v1h-1z'/%3E%3Cpath fill='%2338BDF8' d='M2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1zM2 5h1v1h-1z'/%3E%3Cpath fill='%230b3a5a' d='M7 2h1v1h-1zM7 3h1v1h-1zM7 4h1v1h-1zM7 5h1v1h-1z'/%3E%3Cpath fill='%230e5a86' d='M6 3h1v1h-1zM6 4h1v1h-1zM6 5h1v1h-1z'/%3E%3C/svg%3E");--hazard:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M12 1L23 21H1Z' fill='%23F59E0B' stroke='%23090D16' stroke-width='1.5' stroke-linejoin='round'/%3E%3Crect x='10.8' y='7' width='2.4' height='7.5' rx='1' fill='%231a0f05'/%3E%3Crect x='10.8' y='16.2' width='2.4' height='2.4' rx='1' fill='%231a0f05'/%3E%3C/svg%3E");}

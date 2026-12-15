@@ -19,6 +19,7 @@ Boss usually writes in Indonesian or casual English; reply in his language.
 - `js/status.js` maintenance / update notices read from `status.json`
 - `feedback.html` player feedback form (answers go out via WhatsApp)
 - `sw.js` offline cache, `manifest.json`, icons, `logo.png`
+- `style.css` ends with the 3.5 console theme; its pixel frames (`--f-*`) are made by `dev/ui-frames.cjs` (not loaded by the game)
 
 ## Rules
 1. **Saves.** localStorage key `starcolony_save` (+ `starcolony_save_backup`). Versioned with `SAVE_V` and a `MIGRATE` table in `js/engine.js`. Never wipe a save on a load error. 3.5 and 4.0 are planned fresh starts (Boss's decision): archive the old save, don't delete it.

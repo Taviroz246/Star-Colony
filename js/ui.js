@@ -7,7 +7,7 @@ function renderPlanets(){
 }
 function card(icon,val,sub,cls){return`<div class="r panel" data-k="${icon}" title="Tap for details">${ic(icon)}<div class="tx"><b>${val}</b><i class="${cls||'mut'}">${sub}</i></div></div>`}
 function renderRes(){
- const c=S._c||calc(),R=S.rates||{},en=c.enP-c.enC,rc=k=>(R[k]||0)>=0?'pos':'neg';
+ const c=S._c||calc(),R=S.rates||{},en=c.enP-c.enC,rc=k=>Math.abs(R[k]||0)<.05?'mut':(R[k]||0)>0?'pos':'neg';
  $('res').innerHTML=card('cr',fmt(S.cr),rate(R.cr||0),rc('cr'))+card('mi',fmt(S.mi),rate(R.mi||0),rc('mi'))+card('fo',fmt(S.fo),rate(R.fo||0),rc('fo'))+card('ox',fmt(S.ox),rate(R.ox||0),rc('ox'))
   +card('pop',fmt(S.pop),`max ${fmt(c.cap)}`)
   +card('en',(en>=0?'+':'')+fmt(en),en>=0?(S.flare>0?'Flare!':`of ${fmt(c.enP)}`):'Too low',en>=0?'pos':'neg')
@@ -24,7 +24,7 @@ function renderRes(){
  else if(S._r<1)g=`${ic('en')}<span class="neg">Not enough energy, buildings are slowing down.</span>`;
  else if(m)g=`${ic('goal')}<span>${m[0]} <span class="rw">${costHtml(m[2])}</span></span>`;
  else g=endGameGoal();
- $('goal').innerHTML=g;
+ $('goal').innerHTML=g;$('goal').classList.toggle('warn',!!(S._short||S._r<1));
  document.querySelectorAll('.bb[data-t]').forEach(b=>b.classList.toggle('no',!canPay(B[b.dataset.t].cost)));
  renderTrack();
  const e=EXP.find(x=>x.size>P().size);
@@ -43,7 +43,7 @@ function renderBuild(){
 function renderBottom(){
  $('bMis').innerHTML=`${ic('goal')}Goals`;
  $('bLay').innerHTML=`${ic('map')}Layout`;$('bLay').classList.toggle('on',layoutMode);
- $('bSpd').innerHTML=paused?`${ic('pause')}Paused`:`${ic(speed>1?'ff':'play')}${speed}x`;
+ $('bSpd').innerHTML=paused?`${ic('pause')}Paused`:`${ic(speed>1?'ff':'play')}<span class="pill">${speed}x</span>`;
  $('bMenu').innerHTML=`${ic('gear')}Menu`;
 }
 function renderAll(){renderPlanets();renderBuild();renderRes();renderBottom();wKey='';parts=[];resetView();if(!P().col)showColonize(S.cur)}
