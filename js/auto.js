@@ -23,7 +23,7 @@ pulse=function(){S._arr=0;_pulse35();let moved=0;for(const b of S.beams)moved+=b
  // a planet with 3+ working beams and no overflow keeps a "clean" clock (milestone)
  S.pl.forEach((p,pi)=>{if(!p.col){p._clean=0;return}const n=S.beams.filter(b=>{const a=IX[b.f];return a&&a.pi===pi&&!beamProblem(b)}).length;
   p._clean=n>=3&&(p._loss||0)<1e-3?(p._clean||0)+PULSE:0})};
-const _sell35=sellCrystal;sellCrystal=function(k,n){const c=_sell35(k,n);S.net.sold+=c||0;return c};
+const _sell35=sellCrystal;sellCrystal=function(k,n,l){const c=_sell35(k,n,l);S.net.sold+=c||0;return c};
 
 // ---------- 1. while you were away ----------
 // Runs the automated chains for `sec` seconds in pulse-sized steps, with today's workers and energy. Normal production
@@ -63,31 +63,34 @@ let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hid
 // ---------- 2. Trade Hub contracts ----------
 const BONUS=[[st=>st>=2,'relay'],[st=>st>=2,'split'],[()=>true,'store'],[()=>true,'mi'],[()=>true,'rs']];
 function crystalsAvailable(){return UNI.filter((k,j)=>{const pi=PLANETS.findIndex(p=>p.u===k);return pi>=0&&S.pl[pi].col&&(countOn(pi,'ext')+S.pl[pi].grid.filter(g=>g&&B[g.t].mine).length>0||S[k]>=1)})}
-function newOffer(){const ks=crystalsAvailable();if(!ks.length)return null;const k=ks[Math.floor(Math.random()*ks.length)],st=S.stage;
- const need=Math.max(30,Math.round((60+st*90)*(k==='lq'?1:.6)/10)*10),dur=Math.round((7+Math.random()*5)*60);
- const rew={cr:Math.round((need*(SELL[k]||3)*2.5+120*(st+1))/10)*10};
- const opts=BONUS.filter(([ok])=>ok(st)),[,b]=opts[Math.floor(Math.random()*opts.length)];
- if(b==='mi')rew.mi=40*(st+1);else if(b==='rs')rew.rs=15*(st+1);else rew.free=b;
+// the best Trade Hub decides the offers: level 2 bigger ones, level 3 also rare ones
+const hubLv=()=>{let l=0;each(g=>{if(g.t==='market'&&g.dis<=0)l=Math.max(l,g.l)});return l};
+const skinOwned=k=>k==='cyan'||NETM.some(m=>S.ms[m.id]&&m.rew.skin===k)||!!S.ms['skin_'+k];
+function newOffer(){const ks=crystalsAvailable();if(!ks.length)return null;const k=ks[Math.floor(Math.random()*ks.length)],st=S.stage,lv=Math.max(1,hubLv()),big=lv>=2?1.5:1;
+ const need=Math.max(30,Math.round((60+st*90)*(k==='lq'?1:.6)*big/10)*10),dur=Math.round((7+Math.random()*5)*60*(lv>=2?1.2:1));
+ const rew={cr:Math.round((need*(SELL[k]||3)*2.5*(lv>=2?1.25:1)+120*(st+1))/10)*10};
+ if(lv>=3&&Math.random()<.35){const R=[];if(st>=2)R.push({free:'relay'},{free:'split'});const sk=['violet','gold','green'].filter(s=>!skinOwned(s));if(sk.length)R.push({skin:sk[0]});R.push({big:1});
+  const r=R[Math.floor(Math.random()*R.length)];if(r.big)rew.cr*=2;else Object.assign(rew,r);rew.rare=1}
+ else{const opts=BONUS.filter(([ok])=>ok(st)),[,b]=opts[Math.floor(Math.random()*opts.length)];if(b==='mi')rew.mi=40*(st+1);else if(b==='rs')rew.rs=15*(st+1);else rew.free=b}
  return{id:++S.cid,k,need,dur,rew}}
-const rewText=rw=>[rw.cr?`${ic('cr')}${fmt(rw.cr)}`:'',rw.mi?`${ic('mi')}${fmt(rw.mi)}`:'',rw.rs?`${ic('rs')}${fmt(rw.rs)}`:'',rw.free?`${img(rw.free)}1 free ${B[rw.free].n}`:''].filter(Boolean).join(' ');
+const rewText=rw=>[rw.rare?'<span class="rare">★ Rare</span>':'',rw.cr?`${ic('cr')}${fmt(rw.cr)}`:'',rw.mi?`${ic('mi')}${fmt(rw.mi)}`:'',rw.rs?`${ic('rs')}${fmt(rw.rs)}`:'',rw.free?`${img(rw.free)}1 free ${B[rw.free].n}`:'',rw.skin?`${SKINS[rw.skin][2]} beams`:''].filter(Boolean).join(' ');
 const left=c=>Math.max(0,c.end-S.t);
 const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 // crystals arriving at a Trade Hub go to active contracts for that crystal first; returns what is left to sell
 function conDeliver(k,a){for(const c of S.con){if(a<=0)break;if(c.k!==k||c.done)continue;const take=Math.min(a,c.need-c.got);c.got+=take;a-=take;if(c.got>=c.need-1e-6)conDone(c)}return a}
 let conQueue=[];
-function conDone(c){c.done=true;c.got=c.need;const rw=c.rew;S.cr+=rw.cr||0;S.mi+=rw.mi||0;S.rs+=rw.rs||0;if(rw.free)S.free[rw.free]=(S.free[rw.free]||0)+1;S.net.cons++;conQueue.push(c)}
+function conDone(c){c.done=true;c.got=c.need;const rw=c.rew;S.cr+=rw.cr||0;S.mi+=rw.mi||0;S.rs+=rw.rs||0;if(rw.free)S.free[rw.free]=(S.free[rw.free]||0)+1;if(rw.skin){S.ms['skin_'+rw.skin]=1;S.skin=rw.skin}S.net.cons++;conQueue.push(c)}
 function conDeliverStock(id){const c=S.con.find(q=>q.id===id);if(!c||c.done)return;const amt=Math.floor(Math.min(S[c.k],c.need-c.got));
  if(amt<1){sfx('err');toast(`No ${RN[c.k]} in stock`);return}S[c.k]-=amt;if(c.k==='lq')lunaSync();conDeliver(c.k,amt);sfx('coin');toast(`Delivered <b>${fmt(amt)} ${RN[c.k]}</b>`);renderRes();save()}
 function conAccept(id){const o=S.offers.find(q=>q.id===id);if(!o)return;if(S.con.filter(c=>!c.done).length>=CON_MAX){sfx('err');toast(`At most ${CON_MAX} contracts at once`);return}
  S.offers=S.offers.filter(q=>q!==o);S.con.push({...o,got:0,end:S.t+o.dur});sfx('good');toast(`Contract accepted: deliver <b>${fmt(o.need)} ${RN[o.k]}</b> within ${mmss(o.dur)}`);renderBottom();save()}
 // once a second: offers appear (a Trade Hub is needed), contracts expire, rewards pop up, milestones are checked
 function conTick(){if(!started||!S)return;S.con=S.con.filter(c=>{if(c.done)return false;if(left(c)<=0){toast(`<b>Contract expired</b><br><span style="font-size:12px">${fmt(c.got)} of ${fmt(c.need)} ${RN[c.k]} delivered</span>`);return false}return true});
- if(count('market')&&S.offers.length<CON_MAX&&S.t>=S.nextOffer){const o=newOffer();if(o){S.offers.push(o);S.nextOffer=S.t+150}}
+ if(count('market')){if(!S.nextOffer)S.nextOffer=S.t+15;if(S.offers.length<CON_MAX&&S.t>=S.nextOffer){const o=newOffer();if(o){S.offers.push(o);S.nextOffer=S.t+150;if(typeof offerArrived==='function')offerArrived(o)}}}
  msCheck();
+ while(conQueue.length){const c=conQueue.shift();if(typeof conCelebrate==='function')conCelebrate(c);renderRes();renderBuild();renderBottom();save()}
  if(!modalOpen()&&!(typeof tut!=='undefined'&&tut)){
-  if(conQueue.length){const c=conQueue.shift();sfx('stage');vibe([30,40,30]);
-   modal(`<h2>${img('market')}<span>Contract complete!<br><span style="font-size:12px;color:#94A3B8;font-weight:600">${fmt(c.need)} ${RN[c.k]} delivered</span></span></h2><div class="trait" style="font-size:14px">${rewText(c.rew)}</div><div class="row2"><button class="btn g" data-close>Collect</button></div>`);renderRes();renderBuild();renderBottom();save()}
-  else if(awayPending&&performance.now()>2000){const R=awayPending;awayPending=null;awayReport(R)}}
+  if(awayPending&&performance.now()>2000){const R=awayPending;awayPending=null;awayReport(R)}}
  // live timers in an open window
  document.querySelectorAll('[data-ctime]').forEach(e=>{const c=S.con.find(q=>q.id===+e.dataset.ctime);if(c)e.textContent=mmss(left(c))});
  document.querySelectorAll('[data-cbar]').forEach(e=>{const c=S.con.find(q=>q.id===+e.dataset.cbar);if(c)e.style.width=(100*c.got/c.need).toFixed(1)+'%'})}
@@ -114,7 +117,7 @@ window.__SC.tileClick=tileClick;
 const _renderBuild36=renderBuild;
 renderBuild=function(){_renderBuild36();for(const k in S.free)if(S.free[k]>0){const c=document.querySelector(`.bb[data-t="${k}"] .c`);if(c)c.innerHTML=`<span class="pos">Free ×${S.free[k]}</span>`}};
 const _renderBottom36=renderBottom;
-renderBottom=function(){_renderBottom36();const n=S&&S.con?S.con.filter(c=>!c.done).length:0;if(n)$('bMis').insertAdjacentHTML('beforeend',`<span class="badge">${n}</span>`)};
+renderBottom=function(){_renderBottom36();const n=S&&S.con?S.con.filter(c=>!c.done).length:0;if(S&&S.offerNew)$('bMis').insertAdjacentHTML('beforeend','<span class="badge">!</span>');else if(n)$('bMis').insertAdjacentHTML('beforeend',`<span class="badge">${n}</span>`)};
 
 // ---------- 3. network milestones ----------
 const activeBeams=()=>{reindex();return S.beams.filter(b=>!beamProblem(b)).length};
@@ -132,9 +135,9 @@ function msCheck(){for(const m of NETM){if(S.ms[m.id]||!m.ok())continue;S.ms[m.i
  sfx('stage');toast(`<b>Network milestone!</b><br>${m.n}<br><span class="rw">${msRew(r)}</span>`);save()}}
 function netHtml(){const done=NETM.filter(m=>S.ms[m.id]).length;
  return`<div class="sec">Network · ${done} / ${NETM.length}</div><div class="brk">${NETM.map(m=>`<div class="${S.ms[m.id]?'msd':''}"><span>${S.ms[m.id]?'✓':'○'}</span><span>${m.n}<br><span class="mut" style="font-size:11.5px">${msRew(m.rew)}${!S.ms[m.id]&&m.prog?' · '+m.prog():''}</span></span></div>`).join('')}</div>
- <div class="row2">${Object.entries(SKINS).filter(([k])=>k==='cyan'||NETM.some(m=>S.ms[m.id]&&m.rew.skin===k)).map(([k,v])=>`<button class="btn${S.skin===k?' g':''}" data-skin="${k}">${v[2]} beams</button>`).join('')}</div>`}
+ <div class="row2">${Object.entries(SKINS).filter(([k])=>skinOwned(k)).map(([k,v])=>`<button class="btn${S.skin===k?' g':''}" data-skin="${k}">${v[2]} beams</button>`).join('')}</div>`}
 // Goals window: contracts and the network on top
 const _mis36=$('bMis').onclick;
-$('bMis').onclick=()=>{_mis36();const h2=document.querySelector('#mbox h2');if(!h2)return;h2.insertAdjacentHTML('afterend',conHtml(false)+netHtml());
+$('bMis').onclick=()=>{_mis36();const h2=document.querySelector('#mbox h2');if(!h2)return;h2.insertAdjacentHTML('afterend',conHtml(count('market')>0)+netHtml());S.offerNew=false;renderBottom();
  const rebind=()=>{conBind(()=>$('bMis').onclick());document.querySelectorAll('[data-skin]').forEach(b=>b.onclick=()=>{S.skin=b.dataset.skin;sfx('click');save();$('bMis').onclick()})};rebind()};
 window.__SC.auto={offlineRun,newOffer,conAccept,conDeliver,conDeliverStock,conTick,msCheck,NETM,SKINS,get awayPending(){return awayPending},set awayPending(v){awayPending=v}};

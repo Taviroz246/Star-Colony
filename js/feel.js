@@ -78,3 +78,41 @@ const _renderBuild38=renderBuild;renderBuild=function(){_renderBuild38();bcardSh
 // PC: hovering a build button shows its card
 $('build').addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest('.bb');const t=b&&(b.dataset.t||Object.keys(B).find(k=>B[k].n===(b.querySelector('.n')||{}).textContent));bcHover=t||null;bcardShow()});
 $('build').addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse')return;bcHover=null;bcardShow()});
+
+// ---------- Trade Hub: one per planet; Market Stall: as many as you like ----------
+function bcardNotes(t){if(t==='market')return[`${ic('cr')}One per planet. Level 2: +25% prices and bigger offers; level 3: +50% and rare offers`];
+ if(t==='stall')return[`${ic('cr')}Build as many as you like`];return[]}
+const _tileClick38=tileClick;
+tileClick=function(i){if(sel==='market'&&!P().grid[i]&&moving===null&&!layoutMode&&!beamMode&&countOn(S.cur,'market')>=1){sfx('err');vibe(30);
+  toast('<b>One Trade Hub per planet</b><br><span style="font-size:12px">Upgrade it instead: level 2 pays 25% more and brings bigger offers, level 3 pays 50% more and brings rare offers.</span>');return}
+ _tileClick38(i)};
+window.__SC.tileClick=tileClick;
+const _renderBuild39=renderBuild;
+renderBuild=function(){_renderBuild39();if(P().col&&countOn(S.cur,'market')>=1){const c=document.querySelector('.bb[data-t="market"]');if(c){c.classList.add('built');const q=c.querySelector('.c');if(q)q.innerHTML='<span class="mut">Built · upgrade it</span>'}}};
+
+// ---------- offer notifications ----------
+const hubOn=pi=>{const p=S.pl[pi];for(let i=0;i<p.grid.length;i++){const g=p.grid[i];if(g&&g.t==='market')return i}return null};
+// a new offer: a trader ship lands at the Trade Hub, a "!" bobs over it, a toast, and "!" on Goals
+function offerArrived(o){S.offerNew=true;sfx('coin');toast(`<b>New offer at the Trade Hub!</b><br><span style="font-size:12px">Deliver ${fmt(o.need)} ${RN[o.k]} · ${rewText(o.rew)}</span>`);renderBottom();
+ const i=hubOn(S.cur);if(i!==null){const[x,y]=tileXY(i);rockets.push({pi:S.cur,x:x*TS+TS/2,y:TOP+y*TS+TS-6*U,t:0,dur:2.2,land:true,cb:()=>spawn('steam',x*TS+TS/2,TOP+y*TS+TS-6*U,5)})}}
+// seen: opening a Trade Hub
+const _openTile39=openTile;
+openTile=function(i){_openTile39(i);const g=P().grid[i];if(g&&g.t==='market'&&S.offerNew){S.offerNew=false;renderBottom()}};
+// the "!" over the Trade Hub, and coins over Market Stalls
+const _drawV39=drawV35;
+drawV35=function(pi){_drawV39(pi);if(!S.offerNew)return;const i=hubOn(pi);if(i===null)return;const[x,y]=tileXY(i),sp=SPR.market,X=x*TS+TS/2,Y=TOP+y*TS+TS-sp.height-4+Math.round(Math.sin(wt*4)*2);
+ wx.globalAlpha=.35+.25*Math.sin(wt*6);R_(X-7,Y-15,14,16,'#FACC15');wx.globalAlpha=1;
+ R_(X-5,Y-13,10,12,C32.o);R_(X-4,Y-12,8,10,'#FACC15');R_(X-1,Y-11,2,5,C32.o);R_(X-1,Y-5,2,2,C32.o);R_(X-1,Y-1,2,1,C32.o)};
+// accepted contracts in the Track panel: progress and timer; a green ✓ for a moment when done
+let conDoneShow=[];
+const _renderTrack39=renderTrack;
+renderTrack=function(){_renderTrack39();const el=$('track'),act=S.con?S.con.filter(c=>!c.done):[];conDoneShow=conDoneShow.filter(d=>d.until>performance.now());
+ if(!act.length&&!conDoneShow.length)return;if(!el.classList.contains('on'))el.className='panel on';
+ el.insertAdjacentHTML('beforeend',`<div class="tcon">${act.map(c=>`<div class="tci">${ic(c.k)}<span class="tcn">${fmt(c.got)} / ${fmt(c.need)} ${RN[c.k]}</span><span class="cbar"><i style="width:${(100*c.got/c.need).toFixed(1)}%"></i></span><span class="tct">${mmss(left(c))}</span></div>`).join('')}${conDoneShow.map(d=>`<div class="tci done">${ic(d.c.k)}<span class="tcn">${fmt(d.c.need)} ${RN[d.c.k]}</span><span class="tok">✓ Done</span></div>`).join('')}</div>`)};
+// a finished contract: a crystal burst and the reward floating over the Trade Hub, a short fanfare
+function fanfare(){if(!AC||!S.sfx)return;[[523,0],[659,.09],[784,.18],[1047,.3]].forEach(([f,w])=>tone(f,.22,'square',.12,w));tone(1047,.5,'triangle',.18,.3)}
+function conCelebrate(c){fanfare();vibe([30,40,30]);conDoneShow.push({c,until:performance.now()+2600});
+ toast(`<b>Contract complete!</b><br>${rewText(c.rew)}`);
+ const i=hubOn(S.cur);if(i===null)return;const[x,y]=tileXY(i),X=x*TS+TS/2,Y=TOP+y*TS+TS-SPR.market.height/2,col=(CRYCOL[c.k]||CRYCOL.lq);
+ for(let k=0;k<26;k++){const a=Math.random()*Math.PI*2,v=(18+Math.random()*30)*U;parts.push({x:X,y:Y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-12*U,g:40*U,life:1.1,max:1.1,c:col[k%2],kind:'gold',big:k%3===0})}
+ floatAt(i,'+'+fmt(c.rew.cr||0),'#fcd34d')}

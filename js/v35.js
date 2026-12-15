@@ -30,6 +30,8 @@ const canSend=g=>isMiner(g)||isStore(g)||isHub(g);
 const canTake=(g,pi)=>isStore(g)||isHub(g)||g.t===FEED[pi]||g.t==='market';
 // crystal prices at a Trade Hub (credits each). Feeding a building is still worth more over time.
 const SELL={lq:3,rm:6,ice:6,mag:9,he:9,bio:12};
+// a Trade Hub pays more per level: level 2 +25%, level 3 +50%
+const HUBMUL=[1,1,1.25,1.5];
 const linkCap=g=>g.t==='split'?4:g.l;
 const rangeOf=g=>g.t==='relay'?6:4;
 const bufCap=g=>g.t==='split'?16:isHub(g)?10*g.l:6*g.l;
@@ -48,7 +50,7 @@ function beamProblem(b){const a=IX[b.f],t=IX[b.t];if(!a||!t)return'gone';if(a.pi
 // ---------- simulation (called from tick) ----------
 let pulseT=0,lqSum;
 function roomOf(g){if(g.t==='market')return 1e9;if(isStore(g))return STCAP[g.l]-(g.st||0);if(isHub(g))return bufCap(g)-(g.buf||0);return feedCap(g)-(g.feed||0)}
-function put(g,a,pi){if(g.t==='market'){const k=crystalOf(pi),rest=typeof conDeliver==='function'?conDeliver(k,a):a,c=rest*(SELL[k]||3);S.cr+=c;S._soldIn=(S._soldIn||0)+c;return}if(isStore(g)){if(pi===0)S._lqIn=(S._lqIn||0)+a;g.st=(g.st||0)+a}else if(isHub(g))g.buf=(g.buf||0)+a;else g.feed=(g.feed||0)+a}
+function put(g,a,pi){if(g.t==='market'){const k=crystalOf(pi),rest=typeof conDeliver==='function'?conDeliver(k,a):a,c=rest*(SELL[k]||3)*HUBMUL[g.l||1];S.cr+=c;S._soldIn=(S._soldIn||0)+c;return}if(isStore(g)){if(pi===0)S._lqIn=(S._lqIn||0)+a;g.st=(g.st||0)+a}else if(isHub(g))g.buf=(g.buf||0)+a;else g.feed=(g.feed||0)+a}
 // Luna's Storages hold your Lunar Quartz: S.lq always equals what is in them. Spending or earning Lunar Quartz
 // elsewhere (costs, rewards) is taken from or put into the Storages here; what doesn't fit is lost.
 function lunaSync(){const st=[];S.pl[0].grid.forEach(g=>{if(g&&g.t==='store'){g.st=g.st||0;st.push(g)}});
@@ -204,7 +206,7 @@ function panel35(g,i){const pi=S.cur,u=crystalOf(pi),d=B[g.t],L=[];let h='';
  if(g._idle)line('fire',`<span style="color:#fbbf24">${g._idle}</span>`);
  if(g.t==='market'){const have=UNI.filter(k=>S[k]>=1);
   h+=`<div class="sec">Sell crystals</div>`;
-  h+=have.length?`<div class="brk">${have.map(k=>`<div class="sellrow">${ic(k)}<span class="sl"><b>${RN[k]}</b><span class="mut">${fmt(S[k])} held · ${SELL[k]} credits each</span></span><span class="sellb">${[10,50].map(n=>`<button class="btn" data-sell="${k}" data-n="${n}"${S[k]<n?' disabled':''}>${n}</button>`).join('')}<button class="btn g" data-sell="${k}" data-n="all">All</button></span></div>`).join('')}</div>`
+  h+=have.length?`<div class="brk">${have.map(k=>`<div class="sellrow">${ic(k)}<span class="sl"><b>${RN[k]}</b><span class="mut">${fmt(S[k])} held · ${+(SELL[k]*HUBMUL[g.l]).toFixed(2)} credits each</span></span><span class="sellb">${[10,50].map(n=>`<button class="btn" data-sell="${k}" data-n="${n}"${S[k]<n?' disabled':''}>${n}</button>`).join('')}<button class="btn g" data-sell="${k}" data-n="all">All</button></span></div>`).join('')}</div>`
    :`<p style="font-size:12.5px;color:#94A3B8">No crystals to sell yet. Mine them with a Crystal Extractor and beam them into a Storage.</p>`;
   line('scan',`Beam crystals into this Trade Hub to sell them automatically${S._sold>.01?` · <span class="pos">+${S._sold.toFixed(1)} credits/s</span>`:''}`)}
  if(L.length)h+=`<div class="brk">${L.join('')}</div>`;
@@ -215,10 +217,10 @@ function panel35(g,i){const pi=S.cur,u=crystalOf(pi),d=B[g.t],L=[];let h='';
  const inn=S.beams.filter(b=>b.t===g.id).length;if(inn&&!canSend(g))h+=`<p style="font-size:12.5px;color:#94A3B8">${inn} beam${inn>1?'s bring':' brings'} crystals here.</p>`;
  return h}
 const p35loss=pi=>S.pl[pi]._loss||0;
-function sellCrystal(k,n){const q=Math.floor(n==='all'?S[k]:Math.min(+n,S[k]));if(q<1){sfx('err');return 0}
- S[k]-=q;const c=q*SELL[k];S.cr+=c;sfx('good');vibe(15);toast(`Sold <b>${fmt(q)} ${RN[k]}</b> for <b>${fmt(c)}</b> credits`);if(k==='lq')lunaSync();renderRes();save();return c}
+function sellCrystal(k,n,l){const q=Math.floor(n==='all'?S[k]:Math.min(+n,S[k]));if(q<1){sfx('err');return 0}
+ S[k]-=q;const c=Math.round(q*SELL[k]*HUBMUL[l||1]);S.cr+=c;sfx('good');vibe(15);toast(`Sold <b>${fmt(q)} ${RN[k]}</b> for <b>${fmt(c)}</b> credits`);if(k==='lq')lunaSync();renderRes();save();return c}
 function bind35(g,i){const b=$('tBeam');if(b)b.onclick=()=>beamStart(i);
- document.querySelectorAll('[data-sell]').forEach(x=>x.onclick=()=>{if(sellCrystal(x.dataset.sell,x.dataset.n))openTile(i)});
+ document.querySelectorAll('[data-sell]').forEach(x=>x.onclick=()=>{if(sellCrystal(x.dataset.sell,x.dataset.n,g.l))openTile(i)});
  const m=$('tMode');if(m)m.onclick=()=>{g.fill=g.fill==='order'?undefined:'order';sfx('click');save();openTile(i)};
  document.querySelectorAll('[data-unbeam]').forEach(x=>x.onclick=()=>{const o=outsOf(g.id)[+x.dataset.unbeam];S.beams=S.beams.filter(q=>q!==o);sfx('del');save();openTile(i)})}
 // Esc also leaves beam mode
