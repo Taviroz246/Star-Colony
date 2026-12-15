@@ -341,3 +341,16 @@ body.tutOn #toast{z-index:37}
 .reqbox .rh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}.reqbox .rh span{font:600 13px ui-monospace,Menlo,Consolas,monospace;color:#fcd34d}
 .reqbox.ok .rh b,.reqbox.ok .rh span{color:var(--mint)}.reqbox p{margin:6px 0 2px!important;font-size:13px!important}
 .reqbox .row2{flex-wrap:wrap}.reqbox .btn{flex:1 1 120px;font-size:12.5px}.reqbox img{width:20px;height:20px;object-fit:contain;image-rendering:pixelated}
+/* ===== 3.5 feedback: the docked building card ===== */
+#bcard{position:absolute;left:6px;bottom:6px;right:56px;max-width:380px;display:none;pointer-events:none;padding:7px 9px;z-index:4;font-size:12px;line-height:1.35;color:#e2e8f0}
+#bcard .bh{display:flex;align-items:center;gap:7px}#bcard .bh img{width:30px;height:30px;object-fit:contain;image-rendering:pixelated;flex:none}
+#bcard .bn{display:flex;flex-direction:column;min-width:0;flex:1}#bcard .bn b{font-size:13.5px}#bcard .bd{color:#cbd5e1;font-size:11.5px}
+#bcard .bx{pointer-events:auto;flex:none;align-self:flex-start;width:26px;height:26px;padding:0;border:1px solid #1b2536;background:#22304a;color:#e2e8f0;font:700 13px system-ui;cursor:pointer}
+#bcard .bl{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;margin-top:4px}
+#bcard .bk{font:700 10px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.5px;color:#94A3B8;text-transform:uppercase;min-width:38px}
+#bcard .bc,#bcard .bcost span,#bcard .bnote span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+#bcard svg{width:13px;height:13px;flex:none}#bcard .bcost{display:inline-flex;gap:8px;flex-wrap:wrap;font-variant-numeric:tabular-nums;color:#fcd34d}
+#bcard .bnote{color:#bae6fd}#bcard .bwarn{color:#fecaca}#bcard .bok{color:#cbd5e1}#bcard .bhint{margin-top:4px;font-size:10.5px;color:#64748b}
+#bcard.locked{opacity:.92}
+@media (min-width:1000px) and (orientation:landscape){#bcard{left:auto;right:6px;bottom:6px;width:340px;max-width:none;margin-right:44px}}
+@media not all and (min-width:1000px) and (orientation:landscape){#bcard .bhint{display:none}#bcard{padding:5px 8px}#bcard .bl{margin-top:2px}}

@@ -85,7 +85,7 @@ $('build').addEventListener('click',e=>{const b=e.target.closest('.bb');if(!b)re
  if(layoutMode)exitLayout(true);
  if(b.dataset.lock){sfx('err');toast(`Unlocks at the ${STAGES[b.dataset.lock].n} stage`);return}
  const t=b.dataset.t;moving=null;
- if(sel===t)sel=null;else{sel=t;const d=B[t];if(!(typeof tut!=='undefined'&&tut))toast(`<b>${d.n}</b><br><span style="font-size:12px">${d.d}</span><br><span class="rw">${costHtml(d.cost)}</span>`)}
+ if(sel===t)sel=null;else sel=t;                                      // what it does: the docked card (js/feel.js)
  renderBuild();renderRes()});
 // PC support: mouse wheel and click-drag scroll the horizontal bars
 function hscroll(el){

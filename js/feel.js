@@ -35,3 +35,46 @@ $('goal').addEventListener('click',()=>{if(started)goalHelp()});
 // the Goals list: the current stage goal shows its requirements too
 const _mis38=$('bMis').onclick;
 $('bMis').onclick=()=>{_mis38();const c=document.querySelector('.ml.cur'),k=goalStage(GOALS[S.mis]);if(c&&k>0)c.querySelector('span:last-child').insertAdjacentHTML('beforeend',`<br><span class="reqs">${reqLine(k)}</span>`)};
+
+// ---------- the docked building card: what the selected building does, until it is placed or cancelled ----------
+// Above the build bar on phone, next to the build list on PC; on PC hovering a build button shows that building.
+// One-line purpose, what it makes and uses, cost (red where you can't pay), notes, and what it will do here
+// (the placement warning: energy, workers).
+function bcardHtml(t,locked){const d=B[t],pi=S.cur,m=1,mk=[],us=[],nt=[];const chip=(i,s,c)=>`<span class="bc${c?' '+c:''}">${ic(i)}${s}</span>`;
+ if(d.p)for(const r in d.p){const v=d.p[r];if(v>0)mk.push(chip(r,'+'+(v*m*pmod(pi,t)*kmod(pi,r)).toFixed(1)+'/s'));else us.push(chip(r,(v*m).toFixed(1)+'/s','neg'))}
+ if(d.cap)mk.push(chip('pop','+'+fmt(d.cap*(pi===5?1.2:1))+' housing'));
+ if(d.en>0)mk.push(chip('en','+'+fmt(d.en*enMod(pi)*(t==='solar'?pmod(pi,'solar'):1))+' energy'));
+ if(d.mine)mk.push(chip(PLANETS[pi].u,'mines '+(d.mine*kmod(pi,PLANETS[pi].u)).toFixed(1)+'/s'));
+ if(d.store)mk.push(chip(PLANETS[pi].u,'holds '+STCAP[1]));
+ if(d.hap>0)mk.push(chip('hap','+'+d.hap+' happy'));else if(d.hap<0)us.push(chip('hap',d.hap+' happy','neg'));
+ if(t==='relay'||t==='split')mk.push(chip('scan',t==='split'?'4 beams':'1 beam, 6 tiles'));
+ if(t==='market')mk.push(chip('lq','sells crystals'));
+ if(d.en<0)us.push(chip('en',d.en+' energy'));
+ if(d.jobs)us.push(chip('jobs',d.jobs+' workers'));
+ const fk=Object.keys(FEED).find(q=>FEED[q]===t);
+ if(fk!==undefined)nt.push(+fk===pi?`${ic(PLANETS[pi].u)}Feed with ${RN[PLANETS[pi].u]} by beam: +25%`:`${ic(PLANETS[+fk].u)}Fed with ${RN[PLANETS[+fk].u]} on ${PLANETS[+fk].n} only`);
+ if(d.dep)nt.push(`${ic('ext')}Must stand on a crystal deposit`);
+ if(d.pl)nt.push(`${ic('map')}${PLANETS.find(p=>p.id===d.pl).n} only`);
+ if(d.noLuna)nt.push(`${ic('map')}Not on Luna`);
+ if(d.wonder)nt.push(`${ic('star')}Wonder: only one`);
+ if(typeof bcardNotes==='function')nt.push(...bcardNotes(t));
+ const free=S.free&&S.free[t]>0,cost=free?`<span class="pos">Free ×${S.free[t]}</span>`:Object.entries(d.cost).map(([k,v])=>`<span class="${S[k]>=v?'':'neg'}">${ic(k)}${fmt(v)}</span>`).join('');
+ const ef=locked?null:effectOf(t,pi);
+ return`<div class="bh">${img(t)}<span class="bn"><b>${d.n}</b><span class="bd">${d.d.match(/^[^.]*\.?/)[0]}</span></span>${locked?'':'<button class="bx" id="bcX" aria-label="Cancel">✕</button>'}</div>
+ ${mk.length?`<div class="bl"><span class="bk">Makes</span>${mk.join('')}</div>`:''}${us.length?`<div class="bl"><span class="bk">Uses</span>${us.join('')}</div>`:''}
+ ${nt.length?`<div class="bl bnote">${nt.map(x=>`<span>${x}</span>`).join('')}</div>`:''}
+ <div class="bl"><span class="bk">Cost</span><span class="bcost">${cost}</span></div>
+ ${locked?`<div class="bl bwarn">${ic('lock')}Unlocks at the ${STAGES[d.st].n} stage</div>`:ef&&ef.html?`<div class="bl ${ef.bad?'bwarn':'bok'}"><span class="bk">Here</span>${ef.html}</div>`:''}
+ ${locked?'':`<div class="bhint">Tap an empty tile to build${d.dep?' (on a deposit)':''} · right-click or ✕ to cancel</div>`}`}
+let bcHover=null,bcKey='';
+function bcardShow(){let h=$('bcard');if(!h){h=document.createElement('div');h.id='bcard';h.className='panel';$('gridwrap').appendChild(h)}
+ const t=bcHover||sel,show=started&&t&&B[t]&&!beamMode&&!layoutMode&&moving===null&&!modalOpen()&&!tut;   // a guide explains it itself
+ if(!show){if(h.style.display!=='none'){h.style.display='none';bcKey=''}return}
+ const locked=bcHover&&B[bcHover].st>S.stage,html=bcardHtml(t,locked),key=t+'|'+html;if(key===bcKey&&h.style.display==='block')return;bcKey=key;
+ h.innerHTML=html;h.className='panel'+(locked?' locked':'');h.style.display='block';const x=$('bcX');if(x)x.onclick=()=>{sel=null;renderBuild();bcardShow()}}
+setInterval(bcardShow,250);
+// and at once when the selection changes (the build bar re-renders then)
+const _renderBuild38=renderBuild;renderBuild=function(){_renderBuild38();bcardShow()};
+// PC: hovering a build button shows its card
+$('build').addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest('.bb');const t=b&&(b.dataset.t||Object.keys(B).find(k=>B[k].n===(b.querySelector('.n')||{}).textContent));bcHover=t||null;bcardShow()});
+$('build').addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse')return;bcHover=null;bcardShow()});

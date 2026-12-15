@@ -114,5 +114,5 @@ function placeLabel(){if(!sel||hoverTile===null||P().grid[hoverTile])return;cons
 function placeHint(){let h=$('placehint');if(!h){h=document.createElement('div');h.id='placehint';h.className='panel';$('gridwrap').appendChild(h)}
  if(!started||!sel||beamMode||layoutMode||moving!==null||modalOpen()){h.style.display='none';return}
  const ef=effectOf(sel,S.cur);h.className='panel'+(ef.bad?' bad':'');h.innerHTML=`${img(sel)}<span><b>${B[sel].n}</b> ${ef.html||''}</span>`;h.style.display='flex'}
-setInterval(placeHint,300);
+// (the hint bar became part of the docked building card, js/feel.js)
 window.__SC.prob={probScan,effectOf,probWindow,get probN(){return probN},get probNewest(){return probNewest},get probHits(){return probHits},fixers};
