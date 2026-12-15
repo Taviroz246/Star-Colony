@@ -48,7 +48,7 @@ function beamProblem(b){const a=IX[b.f],t=IX[b.t];if(!a||!t)return'gone';if(a.pi
 // ---------- simulation (called from tick) ----------
 let pulseT=0,lqSum;
 function roomOf(g){if(g.t==='market')return 1e9;if(isStore(g))return STCAP[g.l]-(g.st||0);if(isHub(g))return bufCap(g)-(g.buf||0);return feedCap(g)-(g.feed||0)}
-function put(g,a,pi){if(g.t==='market'){const c=a*(SELL[crystalOf(pi)]||3);S.cr+=c;S._soldIn=(S._soldIn||0)+c;return}if(isStore(g)){if(pi===0)S._lqIn=(S._lqIn||0)+a;g.st=(g.st||0)+a}else if(isHub(g))g.buf=(g.buf||0)+a;else g.feed=(g.feed||0)+a}
+function put(g,a,pi){if(g.t==='market'){const k=crystalOf(pi),rest=typeof conDeliver==='function'?conDeliver(k,a):a,c=rest*(SELL[k]||3);S.cr+=c;S._soldIn=(S._soldIn||0)+c;return}if(isStore(g)){if(pi===0)S._lqIn=(S._lqIn||0)+a;g.st=(g.st||0)+a}else if(isHub(g))g.buf=(g.buf||0)+a;else g.feed=(g.feed||0)+a}
 // Luna's Storages hold your Lunar Quartz: S.lq always equals what is in them. Spending or earning Lunar Quartz
 // elsewhere (costs, rewards) is taken from or put into the Storages here; what doesn't fit is lost.
 function lunaSync(){const st=[];S.pl[0].grid.forEach(g=>{if(g&&g.t==='store'){g.st=g.st||0;st.push(g)}});
@@ -66,7 +66,7 @@ function mineTick(dt,w,r){
   if(isMiner(g)){if(g.dis>0)return;const k=depOfTile(pi,i);if(!k){g._idle='Not on a crystal deposit';return}
    g.buf=g.buf||0;const cap=bufCap(g);
    if(g.buf>=cap-1e-6){g._idle=outsOf(g.id).length?'Its beams can\'t take more':'Full: link a beam to move its crystals';g._rate=0;return}
-   const d=B[g.t],want=d.mine*LM[g.l]*w*(d.en<0?r:1)*kmod(pi,crystalOf(pi))*dt,amt=depAmt(pi,k),got=Math.max(0,Math.min(want,amt,cap-g.buf));
+   const d=B[g.t],want=d.mine*LM[g.l]*w*(d.en<0?r:1)*kmod(pi,crystalOf(pi))*(1+(S.netb||0))*dt,amt=depAmt(pi,k),got=Math.max(0,Math.min(want,amt,cap-g.buf));
    S.pl[pi].dep[k]=amt-got;g.buf+=got;g._rate=got/dt;if(amt<.05)g._idle='Deposit empty: it refills slowly'}
   if(g.t===FEED[pi]){g.feed=g.feed||0;g._fed=g.feed>0&&g.dis<=0;if(g._fed)g.feed=Math.max(0,g.feed-FEED_USE*LM[g.l]*dt)}else g._fed=false;
   if(isHub(g)&&(g.buf||0)>=bufCap(g)-1e-6)g._idle='Its beams can\'t take more';
@@ -115,7 +115,7 @@ function drawV35(pi){reindex();{const n=performance.now();t35+=Math.min(.1,(n-t3
   const q=bad?0:!live?.3:(b._ok??1)>.9?1:(b._ok??1)>.6?.7:.45;
   wx.save();wx.lineCap='round';wx.beginPath();wx.moveTo(C.p0.x,C.p0.y);wx.quadraticCurveTo(C.c.x,C.c.y,C.p2.x,C.p2.y);
   if(bad){wx.setLineDash([4,4]);wx.strokeStyle='rgba(248,113,113,.85)';wx.lineWidth=1.5;wx.stroke()}
-  else{wx.strokeStyle=`rgba(56,189,248,${(.18+.3*q).toFixed(2)})`;wx.lineWidth=5;wx.stroke();wx.strokeStyle=`rgba(186,240,255,${(.35+.6*q).toFixed(2)})`;wx.lineWidth=1.5;wx.stroke()}
+  else{const sk=(typeof SKINS!=='undefined'&&SKINS[S.skin])||['56,189,248','186,240,255'];wx.strokeStyle=`rgba(${sk[0]},${(.18+.3*q).toFixed(2)})`;wx.lineWidth=5;wx.stroke();wx.strokeStyle=`rgba(${sk[1]},${(.35+.6*q).toFixed(2)})`;wx.lineWidth=1.5;wx.stroke()}
   wx.restore();
   // crystals travelling along the beam: more of them when more flows, one trip takes 1.6 s
   const fl=b._fl||0;if(!bad&&live&&fl>.005){const n=Math.min(6,Math.max(1,Math.round(fl*5))),tc=t35+b.f*.37;
