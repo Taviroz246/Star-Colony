@@ -395,3 +395,4 @@ body.celebOn #modal{visibility:hidden}
 #bcard *{pointer-events:none}#bcard .bx{pointer-events:auto}
 .dcost svg{width:15px;height:15px;vertical-align:-3px;margin:0 2px 0 6px}
 .dcost svg{display:inline-block!important}.dcost span{white-space:nowrap}
+.treq .tci.late .tct{color:#F87171;font-weight:700}.tci.fail .tok{color:#F87171}.vrew svg{width:16px;height:16px;vertical-align:-3px;display:inline-block}
