@@ -76,16 +76,16 @@ function showColonize(i){const p=PLANETS[i],st=S.pl[i];
  modal(`<h2>${dot}${p.n}</h2><p>${p.d}</p>
  ${tr?`<div class="trait"><b>Scan result: ${tr[1]}</b><br>${tr[2]}</div>`:`<p style="font-size:13px;color:#9aa6d6">Scan first to reveal a random trait for this world. You can also colonize unscanned, without a trait.</p>`}
  <p>Colony ship cost:</p><div class="stats">${Object.entries(p.cost).map(([k,v])=>`<div>${ic(k)}${fmt(v)} ${RN[k]}</div>`).join('')}</div>
- <div class="row2">${tr?'':`<button class="btn" id="cS">${ic('scan')}Scan · ${fmt(scanCost)} rs</button>`}<button class="btn g" id="cY">Launch ship</button></div>
+ <div class="row2">${tr?'':`<button class="btn" id="cS">${ic('scan')}Scan · ${fmt(scanCost)} research</button>`}<button class="btn g" id="cY">Launch ship</button></div>
  <div class="row2"><button class="btn" data-close>Later</button></div>`);
  if(!tr)$('cS').onclick=()=>{if(S.rs<scanCost){sfx('err');toast('Not enough research');return}S.rs-=scanCost;const t=p.traits[Math.floor(Math.random()*3)];st.scan=t[0];if(t[0]==='ruins'){const b={1:200,2:300,4:500}[i]||0;S.rs+=b}sfx('scan');renderPlanets();checkProgress();showColonize(i);save()};
- $('cY').onclick=()=>{if(!canPay(p.cost)){sfx('err');toast('Not enough resources');return}pay(p.cost);st.col=true;st.grid[START]={t:'hab',l:1,dis:0};popAt[i+':'+START]=wt;sfx('launch');vibe([40,40,40,40,120]);closeModal();renderAll();toast(`<b>Welcome to ${p.n}!</b><br>Your first colonists landed with a free Habitat Pod.`);checkProgress();save()};
+ $('cY').onclick=()=>{if(!canPay(p.cost)){sfx('err');toast('Not enough resources');return}pay(p.cost);st.col=true;st.grid[START]={t:'hab',l:1,dis:0};popAt[i+':'+START]=wt;sfx('launch');vibe([40,40,40,40,120]);closeModal();renderAll();if(typeof celebratePlanet==='function')celebratePlanet(i);else toast(`<b>Welcome to ${p.n}!</b><br>Your first colonists landed with a free Habitat Pod.`);checkProgress();save()};
 }
 $('build').addEventListener('click',e=>{const b=e.target.closest('.bb');if(!b)return;
  if(layoutMode)exitLayout(true);
  if(b.dataset.lock){sfx('err');toast(`Unlocks at the ${STAGES[b.dataset.lock].n} stage`);return}
  const t=b.dataset.t;moving=null;
- if(sel===t)sel=null;else{sel=t;const d=B[t];if(!(typeof tut!=='undefined'&&tut))toast(`<b>${d.n}</b><br><span style="font-size:12px">${d.d}</span><br><span class="rw">${costHtml(d.cost)}</span>`)}
+ if(sel===t)sel=null;else sel=t;                                      // what it does: the docked card (js/feel.js)
  renderBuild();renderRes()});
 // PC support: mouse wheel and click-drag scroll the horizontal bars
 function hscroll(el){
