@@ -110,7 +110,13 @@ function resizeWorld(){const r=document.getElementById('gridwrap').getBoundingCl
 const mapW=()=>P().size*TS, mapH=()=>TOP+P().size*TS;
 function fitScale(){const s=Math.min(G.w/(mapW()+TS*1.5),G.h/(mapH()+TS*1.5));return s>=1?Math.floor(s):s}
 function zoomSteps(){const f=fitScale(),mx=Math.max(Math.ceil(f),Math.floor(Math.min(G.w,G.h)/(4.5*TS)));const L=[f];for(let z=Math.floor(f)+1;z<=mx;z++)L.push(z);return L}
-function resetView(){view.z=fitScale();view.cx=mapW()/2;view.cy=mapH()/2;view.ready=true}
+// The default view. Zoom stays in whole steps (crisp pixels). In the PC layout, when the whole map only fits at 1x
+// but about 75% of it or more (72%+) is in view at 2x, start at 2x: the player drags to pan and presses - to see everything.
+// Phones keep the fit-to-screen view.
+const PC_LAYOUT=window.matchMedia('(min-width:1000px) and (orientation:landscape)');
+function startScale(){const f=fitScale();if(!PC_LAYOUT.matches||f>=2||!zoomSteps().includes(2))return f;
+ const seen=Math.min(1,G.w/(2*mapW()))*Math.min(1,G.h/(2*mapH()));return seen>=.72?2:f}
+function resetView(){view.z=startScale();view.cx=mapW()/2;view.cy=mapH()/2;view.ready=true}
 function clampView(){const L=zoomSteps();if(view.z<L[0])view.z=L[0];if(view.z>L[L.length-1])view.z=L[L.length-1];const z=view.z,W=mapW(),H=mapH(),hw=G.w/2/z,hh=G.h/2/z,M=TS*2;
  view.cx=W+2*M<=hw*2?W/2:Math.max(hw-M,Math.min(W+M-hw,view.cx));view.cy=H+2*M<=hh*2?H/2:Math.max(hh-M,Math.min(H+M-hh,view.cy));
  view.s=z;view.ox=Math.round(G.x+G.w/2-view.cx*z);view.oy=Math.round(G.y+G.h/2-view.cy*z)}
