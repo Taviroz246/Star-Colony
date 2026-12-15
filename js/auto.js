@@ -42,7 +42,7 @@ const dur=s=>s>=3600?`${Math.floor(s/3600)} h ${Math.round(s%3600/60)} min`:`${M
 function awayReport(R){const L=[];const row=(i,t,v)=>L.push(`<div>${i}<span>${t}</span><span class="v">${v}</span></div>`);
  if(R.mined>=1)row(ic('ext'),'Crystals mined',fmt(R.mined));
  if(R.arrived>=1)row(ic('scan'),'Delivered by beam to Storage, fed buildings and Trade Hubs',fmt(R.arrived));
- for(const[k,v]of R.got)row(ic(k),RN[k]+(k==='lq'?' in Storage':' shipped home'),'+'+fmt(v));
+ for(const[k,v]of R.got)row(ic(k),RN[k]+(k==='lq'?' in Storage':typeof CRAFT!=='undefined'&&CRAFT.includes(k)?' made':' shipped home'),'+'+fmt(v));
  if(R.sold>=1)row(img('market'),'Sold at Trade Hubs',`<span class="pos">+${fmt(R.sold)} credits</span>`);
  if(R.con>=1)row(ic('goal'),'Delivered to contracts',fmt(R.con));
  if(R.fed)row(ic('star'),'Buildings kept fed',R.fed);
@@ -55,7 +55,8 @@ function awayReport(R){const L=[];const row=(i,t,v)=>L.push(`<div>${i}<span>${t}
  renderRes();save()}
 let awayPending=null;
 // the game was closed: catch up once from the last save, and show the report once the game is running
-if(S&&S.when&&S.t>0){const el=(Date.now()-S.when)/1000;if(el>=OFF_MIN)awayPending=offlineRun(el)}
+// (after every script has loaded, so later systems such as crafting take part in the catch-up)
+document.addEventListener('DOMContentLoaded',()=>{if(S&&S.when&&S.t>0){const el=(Date.now()-S.when)/1000;if(el>=OFF_MIN)awayPending=offlineRun(el)}});
 // the tab was hidden (phone locked, another tab): the game loop stopped, so catch up when it comes back
 let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();return}
  if(!hiddenAt||!started)return;const el=(Date.now()-hiddenAt)/1000;hiddenAt=0;if(el>=OFF_MIN){const R=offlineRun(el);if(R)awayPending=R}});

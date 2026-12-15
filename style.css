@@ -380,3 +380,4 @@ body.tutOn #toast{z-index:37}
 @keyframes npl{50%{box-shadow:0 0 16px rgba(250,204,21,.9),inset 0 0 8px rgba(250,204,21,.5)}}
 #celeb .cbox.planet{margin-top:24vh}
 body.celebOn #modal{visibility:hidden}
+.recs{flex-wrap:wrap}.recs .btn{flex:1 1 90px;font-size:12px;padding:6px 4px}.recs svg{width:16px;height:16px}

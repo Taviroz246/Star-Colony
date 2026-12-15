@@ -27,7 +27,7 @@ const depAmt=(pi,k)=>{const d=S.pl[pi].dep||(S.pl[pi].dep={});return d[k]===unde
 // ---------- building roles ----------
 const isMiner=g=>!!B[g.t].mine,isStore=g=>g.t==='store',isHub=g=>g.t==='relay'||g.t==='split';
 const canSend=g=>isMiner(g)||isStore(g)||isHub(g);
-const canTake=(g,pi)=>isStore(g)||isHub(g)||g.t===FEED[pi]||g.t==='market';
+const canTake=(g,pi)=>isStore(g)||isHub(g)||g.t===FEED[pi]||g.t==='market'||(typeof craftTakes==='function'&&craftTakes(g,pi));
 // crystal prices at a Trade Hub (credits each). Feeding a building is still worth more over time.
 const SELL={lq:3,rm:6,ice:6,mag:9,he:9,bio:12};
 // a Trade Hub pays more per level: level 2 +25%, level 3 +50%

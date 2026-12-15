@@ -17,6 +17,8 @@ Boss usually writes in Indonesian or casual English; reply in his language.
 - `js/ui.js` panels, input, game loop, startup
 - `js/v31.js` 3.1 features (Layout mode, Track, Upgrade all, info cards, Star Ranks, Megaprojects, export/import)
 - `js/v35.js` 3.5 mining and automation: deposits, Extractors, Storage, beams (Relay, Splitter, feeding), idle warnings, just-in-time tutorials + Guides, the 3.1 archive
+- `js/auto.js` automation rewards, offers/contracts, the away report; `js/problems.js` problem badges and fixes; `js/feel.js` stage requirements, the docked building card, Trade Hub notifications, celebrations and Share
+- `js/craft.js` Stage 3 crafting: Refinery (crystal → material), Fabricator (parts), part costs
 - `js/intro.js` opening scene, tap-to-begin, intro music
 - `js/status.js` maintenance / update notices read from `status.json`
 - `feedback.html` player feedback form (answers go out via WhatsApp)

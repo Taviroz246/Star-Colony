@@ -20,7 +20,7 @@ function probScan(){const c=S._c||calc(),short=c.enC-c.enP>1e-6,noWork=c.jobs>S.
    if(short&&d.en<0)p='en';
    else if(noWork&&d.jobs)p='jobs';
    else if(d.cap&&(food||ox))p=food?'food':'ox';
-   else if(g._idle&&(isMiner(g)||isStore(g)||isHub(g)))p='cry';
+   else if(g._idle&&(isMiner(g)||isStore(g)||isHub(g)||g.t==='refin'||g.t==='fab'))p='cry';
    else if(d.cap&&houseFull)p='house'}
   g._prob=p;g._dim=p==='en';g._badge=false;
   if(p){probN[p]=(probN[p]||0)+1;(by[pi+':'+p]=by[pi+':'+p]||[]).push(g)}});

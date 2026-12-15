@@ -274,7 +274,7 @@ const rate=n=>{const a=Math.abs(n),s=n>=0?'+':'-';return s+(a<10?a.toFixed(1):fm
 const costHtml=c=>Object.entries(c).map(([k,v])=>`<span>${ic(k)}${fmt(v)}</span>`).join('');
 const canPay=c=>Object.entries(c).every(([k,v])=>S[k]>=v);
 const pay=c=>Object.entries(c).forEach(([k,v])=>S[k]-=v);
-const upCost=(d,l)=>{const o={};for(const k in d.cost)if(k==='cr'||k==='mi')o[k]=Math.round(d.cost[k]*1.6*l);if(d.upq)o.lq=d.upq*l;return o};
+const upCost=(d,l)=>{const o={};for(const k in d.cost)if(k==='cr'||k==='mi')o[k]=Math.round(d.cost[k]*1.6*l);if(d.upq){o.lq=d.upq*l;if(l>=2)o.glass=Math.round(d.upq/2)}return o};
 function toast(h){const d=document.createElement('div');d.className='toast';d.innerHTML=h;$('toast').appendChild(d);while($('toast').children.length>2)$('toast').firstChild.remove();setTimeout(()=>d.remove(),2900)}
 // Click guard: a tap on the map opens a window on pointerup, and the browser then delivers that same tap's click into
 // the window (it pressed Upgrade). Clicks inside #modal in the first 450 ms after it opens are ignored.
