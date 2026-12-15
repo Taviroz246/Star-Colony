@@ -1,7 +1,7 @@
 // Star Colony offline cache. Bump VERSION on every release.
 // Game files load from the network first (so updates show up right away) and fall back to the cache offline.
 const VERSION='star-colony-v3.1.2';
-const FILES=['./','index.html','style.css','js/data.js','js/art.js','js/engine.js','js/ui.js','js/v31.js','js/v35.js','js/auto.js','js/problems.js','js/intro.js','js/status.js','manifest.json','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','favicon.ico','favicon-32.png','logo.png'];
+const FILES=['./','index.html','style.css','js/data.js','js/art.js','js/engine.js','js/ui.js','js/v31.js','js/v35.js','js/auto.js','js/problems.js','js/feel.js','js/intro.js','js/status.js','manifest.json','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','favicon.ico','favicon-32.png','logo.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

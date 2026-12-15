@@ -333,3 +333,11 @@ body.tutOn #toast{z-index:37}
 #res .r i.warn{color:#FACC15}
 /* phone: 10 narrow columns, singles take 2 and Population / Energy take 3, so all 9 cards fit in 2 rows */
 @media not all and (min-width:1000px) and (orientation:landscape){#res.r9{grid-template-columns:repeat(10,minmax(0,1fr));grid-auto-flow:row dense}#res.r9 .r{grid-column:span 2}#res.r9 .r.wide{grid-column:span 3}#res.r9 .r.wide b{font-size:11px;letter-spacing:-.2px}}
+/* ===== 3.5 feedback: stage requirements on the goal banner and in its help ===== */
+#goal{cursor:pointer}
+.reqs{display:inline-flex;flex-wrap:wrap;gap:0 2px;font:600 11.5px ui-monospace,Menlo,Consolas,monospace;color:#cbd5e1;margin-top:2px}
+.req.ok{color:var(--mint)}.reqdot{color:#64748b}
+.reqbox{margin:8px 0;padding:8px 10px;background:var(--well);border:1px solid #1b2536}
+.reqbox .rh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}.reqbox .rh span{font:600 13px ui-monospace,Menlo,Consolas,monospace;color:#fcd34d}
+.reqbox.ok .rh b,.reqbox.ok .rh span{color:var(--mint)}.reqbox p{margin:6px 0 2px!important;font-size:13px!important}
+.reqbox .row2{flex-wrap:wrap}.reqbox .btn{flex:1 1 120px;font-size:12.5px}.reqbox img{width:20px;height:20px;object-fit:contain;image-rendering:pixelated}
