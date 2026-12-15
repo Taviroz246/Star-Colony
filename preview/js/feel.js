@@ -125,29 +125,34 @@ function conCelebrate(c){fanfare();vibe([30,40,30]);conDoneShow.push({c,until:pe
 const PXF={A:'.###. #...# #...# ##### #...# #...# #...#',B:'####. #...# #...# ####. #...# #...# ####.',C:'.#### #.... #.... #.... #.... #.... .####',D:'####. #...# #...# #...# #...# #...# ####.',
  E:'##### #.... #.... ####. #.... #.... #####',F:'##### #.... #.... ####. #.... #.... #....',G:'.#### #.... #.... #.### #...# #...# .####',H:'#...# #...# #...# ##### #...# #...# #...#',
  I:'##### ..#.. ..#.. ..#.. ..#.. ..#.. #####',J:'..### ...#. ...#. ...#. ...#. #..#. .##..',K:'#...# #..#. #.#.. ##... #.#.. #..#. #...#',L:'#.... #.... #.... #.... #.... #.... #####',
- M:'#...# ##.## #.#.# #.#.# #...# #...# #...#',N:'#...# ##..# #.#.# #..## #...# #...# #...#',O:'.###. #...# #...# #...# #...# #...# .###.',P:'####. #...# #...# ####. #.... #.... #....',
+ M:'#.....# ##...## #.#.#.# #..#..# #.....# #.....# #.....#',N:'#...# ##..# #.#.# #..## #...# #...# #...#',O:'.###. #...# #...# #...# #...# #...# .###.',P:'####. #...# #...# ####. #.... #.... #....',
  Q:'.###. #...# #...# #...# #.#.# #..#. .##.#',R:'####. #...# #...# ####. #.#.. #..#. #...#',S:'.#### #.... #.... .###. ....# ....# ####.',T:'##### ..#.. ..#.. ..#.. ..#.. ..#.. ..#..',
- U:'#...# #...# #...# #...# #...# #...# .###.',V:'#...# #...# #...# #...# #...# .#.#. ..#..',W:'#...# #...# #...# #.#.# #.#.# ##.## #...#',X:'#...# #...# .#.#. ..#.. .#.#. #...# #...#',
+ U:'#...# #...# #...# #...# #...# #...# .###.',V:'#...# #...# #...# #...# #...# .#.#. ..#..',W:'#.....# #.....# #.....# #..#..# #.#.#.# ##...## #.....#',X:'#...# #...# .#.#. ..#.. .#.#. #...# #...#',
  Y:'#...# #...# .#.#. ..#.. ..#.. ..#.. ..#..',Z:'##### ....# ...#. ..#.. .#... #.... #####',0:'.###. #..## #.#.# #.#.# ##..# #...# .###.',1:'..#.. .##.. ..#.. ..#.. ..#.. ..#.. .###.',
  2:'.###. #...# ....# ...#. ..#.. .#... #####',3:'####. ....# ....# .###. ....# ....# ####.',4:'#...# #...# #...# ##### ....# ....# ....#',5:'##### #.... ####. ....# ....# #...# .###.',
  6:'.###. #.... #.... ####. #...# #...# .###.',7:'##### ....# ...#. ..#.. .#... .#... .#...',8:'.###. #...# #...# .###. #...# #...# .###.',9:'.###. #...# #...# .#### ....# ....# .###.',
  '-':'..... ..... ..... .###. ..... ..... .....',' ':'..... ..... ..... ..... ..... ..... .....'};
-function pixelText(t,col,glow){t=String(t).toUpperCase();const ch=[...t].map(c=>(PXF[c]||PXF[' ']).split(' ')),w=ch.length*6+3,h=11,c=document.createElement('canvas');c.width=w;c.height=h;
- const x=c.getContext('2d'),on=new Uint8Array(w*h);ch.forEach((g,k)=>g.forEach((row,y)=>[...row].forEach((v,X)=>{if(v==='#')on[(y+2)*w+k*6+X+2]=1})));
+function pixelText(t,col,glow){t=String(t).toUpperCase();const ch=[...t].map(c=>(PXF[c]||PXF[' ']).split(' ')),w=ch.reduce((a,g)=>a+g[0].length+1,0)+3,h=11,c=document.createElement('canvas');c.width=w;c.height=h;
+ const x=c.getContext('2d'),on=new Uint8Array(w*h);let ox=2;ch.forEach(g=>{g.forEach((row,y)=>[...row].forEach((v,X)=>{if(v==='#')on[(y+2)*w+ox+X]=1}));ox+=g[0].length+1});
  const hx=s=>[parseInt(s.slice(1,3),16),parseInt(s.slice(3,5),16),parseInt(s.slice(5,7),16)],C=hx(col),L=hx(glow),O=[9,13,22],o=x.createImageData(w,h),q=o.data,put=(i,c)=>{q[i*4]=c[0];q[i*4+1]=c[1];q[i*4+2]=c[2];q[i*4+3]=255};
  const mid=C.map((v,i)=>Math.round((v+L[i])/2)),dk=C.map(v=>Math.round(v*.7));
  for(let y=0;y<h;y++)for(let X=0;X<w;X++){const i=y*w+X;if(on[i])put(i,y<=3?L:y<=5?mid:y>=8?dk:C);else if((X>0&&on[i-1])||(X<w-1&&on[i+1])||(y>0&&on[i-w])||(y<h-1&&on[i+w])||(X>0&&y>0&&on[i-w-1]))put(i,O)}
  x.putImageData(o,0,0);return c}
-let celeb=null;
+let celeb=null;const toastQ=[];
+const _toast40=toast;
+toast=function(h){if(celeb){toastQ.push(h);return}_toast40(h)};
 function celebOpen(o){celebClose();sfx('stage');vibe([60,40,120]);celebFanfare();
  const el=document.createElement('div');el.id='celeb';el.innerHTML=`<canvas class="fx"></canvas><div class="cbox${o.kind==='planet'?' planet':''}"><div class="ctitle"></div><div class="csub">${o.sub}</div>${o.cards?`<div class="ccards">${o.cards}</div>`:''}
   <div class="row2"><button class="btn g" id="cShare">${ic('rocket')}Share</button></div><div class="ctap">Tap anywhere to continue</div></div>`;
- document.body.appendChild(el);const tc=pixelText(o.title,o.col||'#7dd3fc',o.glow||'#ffffff');tc.className='ptitle';tc.style.width='min(86vw,'+Math.max(4,o.title.length)*56+'px)';el.querySelector('.ctitle').appendChild(tc);
+ document.body.appendChild(el);document.body.classList.add('celebOn');
+ for(const t of [...document.querySelectorAll('#toast .toast')]){toastQ.push(t.innerHTML);t.remove()}   
+const tc=pixelText(o.title,o.col||'#7dd3fc',o.glow||'#ffffff');tc.className='ptitle';tc.style.width='min(86vw,'+Math.max(4,o.title.length)*56+'px)';el.querySelector('.ctitle').appendChild(tc);
  const t0=performance.now();celeb={el,o,t0,parts:[],k:0};
  el.addEventListener('click',e=>{if(e.target.closest('#cShare'))return;if(performance.now()-t0<700)return;celebClose()});
  $('cShare').onclick=()=>shareCard(o.title,o.share);
  const cv=el.querySelector('.fx');requestAnimationFrame(function fr(){if(!celeb||celeb.el!==el)return;celebDraw(cv,o);requestAnimationFrame(fr)})}
-function celebClose(){if(!celeb)return;celeb.el.remove();celeb=null}
+function celebClose(){if(!celeb)return;celeb.el.remove();celeb=null;document.body.classList.remove('celebOn');
+ const q=toastQ.splice(0);q.forEach((h,k)=>setTimeout(()=>toast(h),400+k*900))}
 function celebFanfare(){if(!AC||!S.sfx)return;const n=[[392,0],[523,.15],[659,.3],[784,.45],[659,.65],[784,.8],[1047,1.0]];n.forEach(([f,w])=>tone(f,.28,'square',.11,w));
  [523,659,784,1047].forEach(f=>tone(f,1.3,'triangle',.08,1.25));tone(131,1.6,'sawtooth',.05,1.0)}
 // the canvas behind the title: fireworks (stage) or a rocket flying to the planet, then the planet spinning
@@ -182,10 +187,17 @@ function shareImage(title,line){const W=1080,H=1350,c=document.createElement('ca
  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b1024');g.addColorStop(1,'#05060f');x.fillStyle=g;x.fillRect(0,0,W,H);
  const R=rng(7);for(let k=0;k<160;k++){x.fillStyle=`rgba(205,218,255,${(.3+R()*.6).toFixed(2)})`;const s=R()<.15?3:2;x.fillRect(Math.floor(R()*W),Math.floor(R()*H),s,s)}
  // the colony as it looks now: the map area of the view, cropped around it
- const ms=view.s,mx=view.ox,my=view.oy+0,mw=mapW()*ms,mh=mapH()*ms,pad=TS*ms,cx0=Math.max(0,mx-pad),cy0=Math.max(0,my-pad),cw=Math.min(wc.width-cx0,mw+2*pad),ch=Math.min(wc.height-cy0,mh+2*pad);
- const bw=880,bh=620,k=Math.min(bw/cw,bh/ch),dw=cw*k,dh=ch*k,bx=(W-bw)/2,by=270;
+ const bw=880,bh=620,bx=(W-bw)/2,by=270,ms=view.s;let X0=1e9,Y0=1e9,X1=-1e9,Y1=-1e9;
+ P().grid.forEach((g,i)=>{if(!g)return;const[tx,ty]=tileXY(i),b=TOP+ty*TS+TS;X0=Math.min(X0,tx*TS);X1=Math.max(X1,tx*TS+TS);Y0=Math.min(Y0,b-SPR[g.t].height);Y1=Math.max(Y1,b)});
+ if(X0>X1){X0=0;Y0=TOP;X1=mapW();Y1=mapH()}
+ X0-=TS*.6;X1+=TS*.6;Y0-=TS*.6;Y1+=TS*.6;                                          // a little ground around the buildings
+ let cw=(X1-X0)*ms,ch=(Y1-Y0)*ms,cx0=view.ox+X0*ms,cy0=view.oy+Y0*ms;              // in canvas px
+ if(cw/ch<bw/bh){const n=ch*bw/bh;cx0-=(n-cw)/2;cw=n}else{const n=cw*bh/bw;cy0-=(n-ch)/2;ch=n}   // the frame's shape
+ if(cw>wc.width){ch*=wc.width/cw;cw=wc.width}if(ch>wc.height){cw*=wc.height/ch;ch=wc.height}
+ cx0=Math.max(0,Math.min(wc.width-cw,cx0));cy0=Math.max(0,Math.min(wc.height-ch,cy0));
+ const dw=bw,dh=bh;
  x.fillStyle='#090D16';x.fillRect(bx-8,by-8,bw+16,bh+16);x.fillStyle='#1b2536';x.fillRect(bx-4,by-4,bw+8,bh+8);x.fillStyle='#05080f';x.fillRect(bx,by,bw,bh);
- x.drawImage(wc,cx0,cy0,cw,ch,bx+(bw-dw)/2,by+(bh-dh)/2,dw,dh);
+ x.drawImage(wc,cx0,cy0,cw,ch,bx,by,dw,dh);
  const tt=pixelText(title,'#7dd3fc','#ffffff'),s2=Math.min(12,Math.floor((W-120)/tt.width));x.drawImage(tt,Math.round((W-tt.width*s2)/2),60,tt.width*s2,tt.height*s2);
  x.fillStyle='#cbd5e1';x.font='600 40px system-ui,sans-serif';x.textAlign='center';x.fillText(line,W/2,232);
  if(logoImg&&logoImg.complete&&logoImg.naturalWidth){const lw=440,lh=lw*logoImg.naturalHeight/logoImg.naturalWidth;x.imageSmoothingEnabled=true;x.drawImage(logoImg,(W-lw)/2,by+bh+40,lw,Math.min(lh,H-(by+bh+40)-90))}
