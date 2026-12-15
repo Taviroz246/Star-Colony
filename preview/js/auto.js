@@ -4,12 +4,13 @@
 // 2. Trade Hub contracts: up to 3 offers; accept one, then deliver crystals (by beam into a Trade Hub, or from stock)
 //    before the timer runs out for credits and a bonus.
 // 3. Network milestones: rewards for a growing, healthy beam network (credits, beam colours, an extractor boost).
-// Save fields (safe defaults, see auto35): net {moved, sold, mined, cons}, ms {milestone: 1}, skin, netb, con, offers,
+// Save fields (safe defaults, see auto35): net {moved (beam hops, for milestones), arrived (crystals that reached
+// Storage, a fed building or a Trade Hub, each counted once), sold, mined, cons}, ms {milestone: 1}, skin, netb, con, offers,
 // free {building: count}, cid, nextOffer.
 
 const OFF_CAP=2*3600,OFF_MIN=60;                         // offline: at most 2 h, nothing under a minute
 const CON_MAX=3;                                          // offers shown at once (and active at once)
-function auto35(s){const d={net:{moved:0,sold:0,mined:0,cons:0},ms:{},skin:'cyan',netb:0,con:[],offers:[],free:{},cid:0,nextOffer:0};
+function auto35(s){const d={net:{moved:0,arrived:0,sold:0,mined:0,cons:0},ms:{},skin:'cyan',netb:0,con:[],offers:[],free:{},cid:0,nextOffer:0};
  for(const k in d)if(s[k]===undefined)s[k]=d[k];for(const k in d.net)if(s.net[k]===undefined)s.net[k]=0;return s}
 // new games and loaded saves get the fields (the 3.1 code made S before this file loaded)
 const _newState35=newState;newState=function(){return auto35(_newState35())};
@@ -18,7 +19,7 @@ auto35(S);
 
 // ---------- counting what the network does ----------
 const _pulse35=pulse;
-pulse=function(){_pulse35();let moved=0;for(const b of S.beams)moved+=b._got||0;S.net.moved+=moved;S.net.sold+=S._soldIn||0;
+pulse=function(){S._arr=0;_pulse35();let moved=0;for(const b of S.beams)moved+=b._got||0;S.net.moved+=moved;S.net.arrived+=S._arr;S.net.sold+=S._soldIn||0;
  // a planet with 3+ working beams and no overflow keeps a "clean" clock (milestone)
  S.pl.forEach((p,pi)=>{if(!p.col){p._clean=0;return}const n=S.beams.filter(b=>{const a=IX[b.f];return a&&a.pi===pi&&!beamProblem(b)}).length;
   p._clean=n>=3&&(p._loss||0)<1e-3?(p._clean||0)+PULSE:0})};
@@ -35,12 +36,12 @@ function offlineRun(sec){sec=Math.min(OFF_CAP,sec);const steps=Math.floor(sec/PU
   S.pl.forEach(p=>{lost+=(p._loss||0)*PULSE});
   const R={};for(const u of UNI)R[u]=0;shipCrystals(R,PULSE);for(const u of UNI)S[u]+=R[u]*PULSE}
  lunaSync();
- return{sec:steps*PULSE,capped:sec>=OFF_CAP,mined,moved:S.net.moved-n0.moved,sold:S.cr-cr0,fed:fed.size,lost,
+ return{sec:steps*PULSE,capped:sec>=OFF_CAP,mined,moved:S.net.moved-n0.moved,arrived:S.net.arrived-n0.arrived,sold:S.cr-cr0,fed:fed.size,lost,
   got:UNI.map((k,j)=>[k,S[k]-st0[j]]).filter(([,v])=>v>=1),con:S.con.reduce((a,q,j)=>a+Math.max(0,q.got-(con0[j]||0)),0)}}
 const dur=s=>s>=3600?`${Math.floor(s/3600)} h ${Math.round(s%3600/60)} min`:`${Math.max(1,Math.round(s/60))} min`;
 function awayReport(R){const L=[];const row=(i,t,v)=>L.push(`<div>${i}<span>${t}</span><span class="v">${v}</span></div>`);
  if(R.mined>=1)row(ic('ext'),'Crystals mined',fmt(R.mined));
- if(R.moved>=1)row(ic('scan'),'Carried by beams (each hop counts)',fmt(R.moved));
+ if(R.arrived>=1)row(ic('scan'),'Delivered by beam to Storage, fed buildings and Trade Hubs',fmt(R.arrived));
  for(const[k,v]of R.got)row(ic(k),RN[k]+(k==='lq'?' in Storage':' shipped home'),'+'+fmt(v));
  if(R.sold>=1)row(img('market'),'Sold at Trade Hubs',`<span class="pos">+${fmt(R.sold)} credits</span>`);
  if(R.con>=1)row(ic('goal'),'Delivered to contracts',fmt(R.con));

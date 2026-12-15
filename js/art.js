@@ -439,7 +439,8 @@ function drawWalker(w){const x=Math.round(w.x),y=Math.round(w.y),d=w.fx?-1:1,r=w
   r(-3,-11,7,9,O);r(-2,-12,5,1,O);r(-3,-2,3,2,O);r(1,-2,3,2,O);                                      // outline
   r(-2,-11,5,4,C32.w1);r(-2,-11,2,1,C32.w0);r(2,-10,1,3,C32.w3);r(0,-9,2,2,C32.c2);r(1,-9,1,1,C32.c0); // helmet, visor
   r(-2,-7,5,4,w.c);r(2,-7,1,4,dk);r(-3,-7,1,3,C32.w3);r(-2,-5,5,1,dk);                              // suit, backpack
-  r(-2,-3,2,2+(mv&&st?-1:0),'#3d3f5c');r(1,-3,2,2+(mv&&!st?-1:0),'#2a2c44')}                          // legs
+  r(-2,-3,2,2+(mv&&st?-1:0),'#3d3f5c');r(1,-3,2,2+(mv&&!st?-1:0),'#2a2c44');                           // legs
+  if(S._short&&Math.floor(wt*2+w.ph)%2)r(3,-13,1,2,'#7dd3fc')}                                         // tired: a sweat drop
  else if(w.k==='r'){R_(x-7,y,14,1,'rgba(0,0,0,.28)');
   r(-7,-9,14,8,O);r(-6,-8,12,2,C32.w1);r(-6,-8,5,1,C32.w0);r(-6,-6,12,3,C32.w2);r(3,-6,3,3,C32.w3);   // body
   r(-6,-5,12,1,ACC.cargo[1]);r(2,-8,3,2,C32.c2);r(3,-8,1,1,C32.c0);r(-5,-11,1,3,ST[1]);r(-5,-11,1,1,Math.floor(wt*3)%2?C32.y2:'#8a6200'); // stripe, cockpit, antenna

@@ -313,3 +313,13 @@ body.tutOn #toast{z-index:37}
 .brk .msd{opacity:.6}.brk .msd span:first-child{color:var(--mint)}
 .badge{display:inline-block;min-width:16px;padding:0 4px;margin-left:2px;border-radius:999px;background:#F59E0B;color:#1a0f05;font:700 11px/16px system-ui;text-align:center}
 .trait svg,.trait img{display:inline-block;width:18px;height:18px;vertical-align:-4px;margin:0 2px;object-fit:contain;image-rendering:pixelated}
+/* ===== 3.5 problems on buildings: explanation box, placement hint ===== */
+.prob{display:flex;flex-direction:column;gap:3px;margin:8px 0;padding:8px 10px;background:#2a1618;border:1px solid #7f1d1d;box-shadow:inset 0 0 0 1px rgba(248,113,113,.15);font-size:13px}
+.prob b{color:#fecaca}.prob span{color:#e2e8f0;line-height:1.4}.prob .row2{margin-top:4px;flex-wrap:wrap}.prob .btn{flex:1 1 140px}
+.prob.prob-cry{background:#2b2112;border-color:#92400e}.prob.prob-cry b{color:#fde68a}
+.prob.prob-house,.prob.prob-ox{background:#14223a;border-color:#1e40af}.prob.prob-house b,.prob.prob-ox b{color:#bfdbfe}
+.prob.prob-jobs{background:#2b1c10;border-color:#9a3412}.prob.prob-jobs b{color:#fed7aa}
+.prob img{width:20px;height:20px;object-fit:contain;image-rendering:pixelated}
+#placehint{position:absolute;left:6px;bottom:6px;display:none;align-items:center;gap:6px;padding:4px 10px 4px 6px;max-width:calc(100% - 64px);font-size:12px;line-height:1.3;z-index:3;color:#e2e8f0;pointer-events:none}
+#placehint img{width:22px;height:22px;object-fit:contain;image-rendering:pixelated;flex:none}
+#placehint.bad{border-image:var(--f-panel-amber) 3 stretch!important}

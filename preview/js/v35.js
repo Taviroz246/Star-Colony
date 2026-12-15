@@ -84,7 +84,7 @@ function pulse(){const src=[];each((g,pi,i)=>{if(g.dis<=0&&canSend(g))src.push({
   const cap=perPulse(g),order=g.fill==='order';let sent=0;
   const give=(b,amt)=>{const t=IX[b.t].g,room=Math.max(0,roomOf(t));let s=Math.min(amt,cap);if(hold||order)s=Math.min(s,room);
    if(s<=1e-6){b._ok=(b._ok??1)*.8;return 0}
-   const acc=Math.min(s,room);put(t,acc,IX[b.t].pi);b._got+=acc;loss[pi]+=s-acc;b._ok=(b._ok??1)*.8+(acc/s)*.2;b._t=wt;b._amt=s;return s};
+   const acc=Math.min(s,room);put(t,acc,IX[b.t].pi);b._got+=acc;if(!hold&&!isHub(t))S._arr=(S._arr||0)+acc;loss[pi]+=s-acc;b._ok=(b._ok??1)*.8+(acc/s)*.2;b._t=wt;b._amt=s;return s};
   if(order){for(const b of outs){if(A<=1e-6)break;const s=give(b,A);A-=s;sent+=s}}
   else{const share=A/outs.length;for(const b of outs)sent+=give(b,share)}
   if(hold)g.st-=sent;else g.buf-=sent}
@@ -109,7 +109,7 @@ function drawV35(pi){reindex();{const n=performance.now();t35+=Math.min(.1,(n-t3
  // deposit gauges under miners, and idle marks
  for(const id in IX){const e=IX[id];if(e.pi!==pi)continue;const g=e.g,[x,y]=tileXY(e.i),sp=SPR[g.t],dx=x*TS,dy=TOP+y*TS+TS-sp.height,base=TOP+y*TS+TS;
   if(isMiner(g)){const k=depOfTile(pi,e.i);if(k){const f=depAmt(pi,k)/DEP_MAX;R_(dx+5,base-4,22,4,'#090D16');R_(dx+6,base-3,20,2,'#0B101B');R_(dx+6,base-3,Math.round(20*f),2,f<.2?'#F87171':col[1])}}
-  if(g._idle)drawIdleMark(dx+26,dy+4)}
+  }                                                                            // problems: badges in js/problems.js
  // beams: a soft glow and a bright core; brighter when what they carry arrives; a spark after each pulse
  for(const b of S.beams){const a=IX[b.f];if(!a||a.pi!==pi||!IX[b.t])continue;const C=beamCurve(b),bad=beamProblem(b),live=wt-(b._t??-99)<PULSE*2.5/Math.max(1,speed)+1;
   const q=bad?0:!live?.3:(b._ok??1)>.9?1:(b._ok??1)>.6?.7:.45;

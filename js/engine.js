@@ -162,7 +162,7 @@ function syncWalkers(){const p=P(),L=bldList(),key=S.cur+':'+L.length+':'+p.size
  const nW=Math.min(40,Math.ceil(L.length*.9),Math.ceil(S.pop/4)),nR=S.stage>=2?Math.min(6,Math.floor(L.length/7)):0,nD=S.stage>=3?Math.min(7,Math.floor(L.length/9)):0;
  const mk=k=>{const a=rndPt(),b=rndPt();return{k,x:a.x,y:a.y,tx:b.x,ty:b.y,wait:Math.random()*2,ph:Math.random()*6,c:SUITS[Math.floor(Math.random()*SUITS.length)],sp:(k==='w'?5+Math.random()*3:k==='r'?9:14)*U}};
  for(let i=0;i<nW;i++)walkers.push(mk('w'));for(let i=0;i<nR;i++)walkers.push(mk('r'));for(let i=0;i<nD;i++)walkers.push(mk('d'))}
-function stepWalkers(dt){for(const w of walkers){if(w.wait>0){w.wait-=dt;continue}const dx=w.tx-w.x,dy=w.ty-w.y,d=Math.hypot(dx,dy);if(d<.6){w.wait=w.k==='w'?.5+Math.random()*2.5:Math.random();const t=rndPt();w.tx=t.x;w.ty=t.y;continue}const m=Math.min(d,w.sp*dt);w.x+=dx/d*m;w.y+=dy/d*m;w.ph+=dt*10;w.fx=dx<0}}
+function stepWalkers(dt){for(const w of walkers){if(w.wait>0){w.wait-=dt;continue}const dx=w.tx-w.x,dy=w.ty-w.y,d=Math.hypot(dx,dy);if(d<.6){w.wait=w.k==='w'?.5+Math.random()*2.5:Math.random();const t=rndPt();w.tx=t.x;w.ty=t.y;continue}const m=Math.min(d,w.sp*dt*(S._short&&w.k==='w'?.5:1));w.x+=dx/d*m;w.y+=dy/d*m;w.ph+=dt*10;w.fx=dx<0}}
 const R_=(x,y,w,h,c)=>{wx.fillStyle=c;wx.fillRect(x,y,w,h)};
 const FXK={mine:'stone',drill:'stone',harv:'stone',quant:'stone',rmx:'metal',oxy:'bubble',ice:'bubble',market:'coin',port:'coin',gex:'coin',factory:'smoke',lab:'green',uni:'green',qins:'green',biox:'green',farm:'leaf',park:'leaf',terra:'leaf',solar:'spark',reactor:'steam',anti:'spark',dyson:'spark',gate:'spark',he3:'bubbleO',magx:'ember'};
 function spawn(kind,x,y,n){for(let k=0;k<(n||1);k++){const p={x,y,vx:0,vy:0,g:0,life:1,max:1,kind};
@@ -195,7 +195,7 @@ function drawBuilding(g,i,ghost){const[tx,ty]=tileXY(i),sp=SPR[g.t],h=sp.height;
  const pa=popAt[S.cur+':'+i];
  wx.globalAlpha=(g.dis>0?.55:1)*(ghost&&h>18*U?.45:1);
  if(pa!==undefined&&wt-pa<.4){const k=(wt-pa)/.4,sc=k<.6?.4+k*1.2:1.12-(k-.6)*.3;const w=Math.round(TS*sc),hh=Math.round(h*sc);wx.drawImage(sp,dx+TS/2-(w>>1),base-hh,w,hh)}
- else wx.drawImage(sp,dx,dy);
+ else{wx.drawImage(sp,dx,dy);if(g._dim&&typeof dimOf==='function')wx.drawImage(dimOf(g.t),dx,dy)}
  // level look: base plate + beacon
  if(g.l>=2){const gd=g.l===3,c=gd?'#ffd36b':'#cfd6e4',cd=gd?'#a07a10':'#7b88a6';            // level 2: silver plate + beacon, level 3: gold + two
   R_(dx+3,base-2,26,1,c);R_(dx+3,base-1,26,1,cd);R_(dx+2,base-3,2,3,c);R_(dx+28,base-3,2,3,cd);
@@ -203,7 +203,7 @@ function drawBuilding(g,i,ghost){const[tx,ty]=tileXY(i),sp=SPR[g.t],h=sp.height;
   R_(dx+28,dy+1,1,5,pole);R_(dx+27,dy-1,3,2,on?lit:off);if(gd){R_(dx+3,dy+1,1,5,pole);R_(dx+2,dy-1,3,2,on?off:lit)}}
  wx.globalAlpha=1;
  if(!live){if(Math.floor(wt*6)%2)R_(dx+TS/2-2,dy+Math.floor(h/2),4,4,'#ff5a3d')}
- else if(sp.fx)sp.fx((a,b,w,hh,c)=>R_(dx+a,dy+b,w,hh,c),i,wt,g);
+ else if(sp.fx)sp.fx((a,b,w,hh,c)=>R_(dx+a,dy+b,w,hh,c),i,g._dim?wt*.35:wt,g);
 }
 // drawRocket, drawWalker, decor, drawVent: js/art.js
 function drawWorld(){
@@ -238,7 +238,7 @@ function drawWorld(){
  for(const m of meteors){const k=Math.min(1,m.t/m.dur),x=m.x0+(m.x1-m.x0)*k,y=m.y0+(m.y1-m.y0)*k;R_(Math.round(x),Math.round(y),2*U,2*U,'#ffd447');for(let s=1;s<6;s++)R_(Math.round(x-(m.x1-m.x0)*.02*s),Math.round(y-(m.y1-m.y0)*.02*s),U,U,'rgba(255,122,61,.8)')}
  const nt=nightAmt();
  if(nt>0){R_(-view.ox/view.s-2,-view.oy/view.s-2,wc.width/view.s+4,wc.height/view.s+4,`rgba(8,12,42,${(nt*.5).toFixed(3)})`);
-  for(const i of bldList()){const g=p.grid[i];if(g.dis>0)continue;const sp=SPR[g.t],[tx,ty]=tileXY(i),dx=tx*TS,dy=TOP+ty*TS+TS-sp.height;
+  for(const i of bldList()){const g=p.grid[i];if(g.dis>0||g._dim)continue;const sp=SPR[g.t],[tx,ty]=tileXY(i),dx=tx*TS,dy=TOP+ty*TS+TS-sp.height;
    for(const L of sp.lights){R_(dx+L[0]-1,dy+L[1]-1,L[2]+2,L[3]+2,`rgba(255,220,120,${(nt*.22).toFixed(3)})`);R_(dx+L[0],dy+L[1],L[2],L[3],`rgba(255,236,160,${Math.min(1,nt*1.2).toFixed(3)})`)}}
   if(pi===3)for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=y*MW+x;if(isVent(3,i)&&!p.grid[i])R_(x*TS+5*U,TOP+y*TS+7*U,6*U,3*U,`rgba(255,120,60,${(nt*.8).toFixed(2)})`)}
   for(const w of walkers)if(w.k!=='w')R_(Math.round(w.x)+(w.k==='d'?0:w.fx?-7:6),Math.round(w.y)-(w.k==='d'?20:6),1,1,`rgba(255,240,180,${(nt*.9).toFixed(2)})`)}
