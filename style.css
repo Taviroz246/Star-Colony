@@ -379,3 +379,4 @@ body.tutOn #toast{z-index:37}
 .pl.newpl{animation:npl 1s ease-in-out infinite;color:#fff}
 @keyframes npl{50%{box-shadow:0 0 16px rgba(250,204,21,.9),inset 0 0 8px rgba(250,204,21,.5)}}
 #celeb .cbox.planet{margin-top:24vh}
+body.celebOn #modal{visibility:hidden}
