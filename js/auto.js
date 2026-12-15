@@ -112,7 +112,7 @@ openTile=function(i){_openTile36(i);const g=P().grid[i];if(!g||g.t!=='market')re
 // a free building from a contract: building it costs nothing (shown on its card)
 const _tileClick36=tileClick;
 tileClick=function(i){const p=P(),t=sel;if(!t||!S.free[t]||p.grid[i]||moving!==null||layoutMode||beamMode){_tileClick36(i);return}
- const c=B[t].cost;for(const k in c)S[k]+=c[k];_tileClick36(i);
+ const c=costOf(t);for(const k in c)S[k]+=c[k];_tileClick36(i);
  if(p.grid[i]&&p.grid[i].t===t){S.free[t]--;toast(`Free ${B[t].n} used`);renderBuild()}else for(const k in c)S[k]-=c[k]};
 window.__SC.tileClick=tileClick;
 const _renderBuild36=renderBuild;

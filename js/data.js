@@ -73,6 +73,7 @@ const B={
  refin:{n:'Refinery',cost:{cr:2000,mi:250},en:-4,jobs:4,st:3,d:'Refines its planet\'s crystal, beamed in, into a material for the whole colony: 2 crystals make 1.'},
  fab:{n:'Fabricator',cost:{cr:2500,mi:300},en:-5,jobs:5,st:3,d:'Makes parts from materials in colony stock: Circuits, Hull Plates or Cryo Cores.'},
  shield:{n:'Shield Generator',cost:{cr:5000,mi:800,hull:10},en:-6,jobs:3,st:4,d:'Protects every building within 3 tiles from meteor showers and eruptions while it has power.'},
+ wh:{n:'Warehouse',cost:{cr:250,mi:40},en:-1,jobs:1,st:1,d:'Room for more minerals and refined materials. More room at each level.'},
  relay:{n:'Relay Tower',cost:{cr:120,mi:20,lq:10},en:-1,st:2,upq:10,d:'Passes crystals on to the next building. Its beams reach 6 tiles instead of 4.'},
  split:{n:'Splitter',cost:{cr:150,mi:20,lq:15},en:-1,st:2,upq:10,d:'Sends what it receives along up to 4 beams: shared round-robin, or filled in order.'},
  cargo:{n:'Cargo Port',cost:{cr:500,mi:80},en:-2,jobs:3,st:2,noLuna:1,d:'Launches cargo rockets that ship this planet\'s unique resource home. Upgrades ship faster.'},
@@ -98,7 +99,7 @@ const B={
 const LM=[0,1,1.8,2.8];
 const STAGES=[
  {n:'Outpost',pop:0,rs:0},{n:'Colony',pop:40,rs:0},{n:'Settlement',pop:150,rs:40},{n:'Star City',pop:500,rs:200},
- {n:'Metropolis',pop:1500,rs:800},{n:'Interplanetary',pop:4000,rs:2500,pl:3},{n:'Galactic Hub',pop:10000,rs:8000,pl:6}
+ {n:'Metropolis',pop:1800,rs:1000,parts:{circ:50}},{n:'Interplanetary',pop:5000,rs:3000,pl:3,parts:{circ:150,hull:50}},{n:'Galactic Hub',pop:12000,rs:9500,pl:6,parts:{circ:300,hull:200,cryo:200}}
 ];
 const EXP=[{size:8,cr:400,st:0},{size:10,cr:2500,st:2},{size:12,cr:8000,st:3},{size:14,cr:20000,st:4},{size:16,cr:50000,st:5},{size:20,cr:120000,st:6}];
 const MINING=new Set(['mine','drill','harv','quant','rmx']);

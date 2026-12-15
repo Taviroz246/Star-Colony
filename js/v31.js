@@ -44,7 +44,7 @@ function bindEndGame(){document.querySelectorAll('[data-mfund]').forEach(b=>b.on
 // ---------- Track: pin a cost on screen ----------
 let trackReady=false;
 function trackTarget(){const t=S.track;if(!t)return null;
- if(t.b){const d=B[t.b];if(!d||(d.wonder&&count(t.b))){S.track=null;return null}return{name:d.n,img:img(t.b),cost:d.cost}}
+ if(t.b){const d=B[t.b];if(!d||(d.wonder&&count(t.b))){S.track=null;return null}return{name:d.n,img:img(t.b),cost:costOf(t.b)}}
  if(t.m){const m=MEGA.find(x=>x.id===t.m),c=m&&megaCost(m);if(!c){S.track=null;return null}return{name:`${m.n} · stage ${megaDone(m.id)+1}`,img:ic('star'),cost:c}}
  return null}
 function renderTrack(){const el=$('track'),T=trackTarget();if(!T){el.className='panel';el.innerHTML='';trackReady=false;return}
@@ -90,12 +90,13 @@ function resInfo(k){const c=S._c||calc(),w=c.jobs?Math.min(1,S.pop/c.jobs):1,r=c
   if(k==='hap'){if(d.hap)add(d.hap>0?make:use,g.t,Math.abs(d.hap*(d.hap>0?m:1)),d.n,g.t);return}
   if(!d.p||d.p[k]===undefined)return;for(const q in d.p)if(d.p[q]<0&&S[q]<1)return;
   const v=d.p[k];if(v<0){add(use,g.t,-v*m,tag,g.t);return}
-  add(make,g.t+pi,v*m*w*(d.en<0?r:1)*pmod(pi,g.t)*prodBoost()*kmod(pi,k),tag,g.t)});
+  add(make,g.t+pi,v*m*w*(d.en<0?r:1)*pmod(pi,g.t)*prodBoost()*kmod(pi,k)*(g._slow?.5:1),tag,g.t)});
  const unit=k==='pop'?' housing':k==='hap'?'':k==='en'?'':'/s';
  const val=v=>(v<10&&k!=='pop'&&k!=='hap'?v.toFixed(1):fmt(v))+unit;
  const row=(e,neg)=>`<div>${e.ico.length<8&&SPR[e.ico]?img(e.ico):ic(e.ico)}${e.label}${e.n>1?` ×${e.n}`:''}<span class="v ${neg?'neg':'pos'}">${neg?'−':'+'}${val(e.v)}</span></div>`;
  let extraMake='',extraUse='';
- if(k==='fo'||k==='ox')extraUse+=`<div>${ic('pop')}Colonists (${fmt(S.pop)})<span class="v neg">−${(S.pop*.04).toFixed(1)}/s</span></div>`;
+ if(k==='fo'||k==='ox')extraUse+=`<div>${ic('pop')}Colonists (${fmt(S.pop)})<span class="v neg">−${(S.pop*.04*needMul()).toFixed(1)}/s</span></div>`;
+ if(k==='cr'&&S._upk)extraUse+=`<div>${ic('cr')}Upkeep (big buildings)${S._broke?' · running at half speed':''}<span class="v neg">−${S._upk.toFixed(1)}/s</span></div>`;
  if(k==='cr')extraMake+=`<div>${ic('pop')}Colonist taxes<span class="v pos">+${(S.pop*.03*(S.hap/60)).toFixed(1)}/s</span></div>`;
  if(k==='lq')extraMake+=`<div>${ic('ext')}Mined on Luna, beamed into Storage<span class="v">${fmt(S.lq)} stored</span></div>`+`<div>${img('market')}Sell at a Trade Hub<span class="v">3 credits each</span></div>`;
  else if(UNI.includes(k)){const pi=PLANETS.findIndex(p=>p.u===k);if(S.pl[pi].col)extraMake+=`<div>${ic('rocket')}Shipped home by Cargo Ports<span class="v pos">${S.ship[pi]?'up to '+rate(S.ship[pi]):'none built'}</span></div><div>${ic(k)}In Storage on ${PLANETS[pi].n}<span class="v">${fmt(S.pl[pi].stock)}</span></div>`}
@@ -110,7 +111,7 @@ function resInfo(k){const c=S._c||calc(),w=c.jobs?Math.min(1,S.pop/c.jobs):1,r=c
  <p><b class="${bad?'neg':'pos'}">${net}</b>${bad?' · <span class="neg">needs attention!</span>':''}</p>
  <div class="sec">${k==='pop'?'Housing':k==='hap'?'Raises it':'Made by'}</div><div class="brk">${M.map(e=>row(e,false)).join('')}${extraMake}${!M.length&&!extraMake?'<div style="color:#9aa6d6">Nothing yet</div>':''}</div>
  ${U.length||extraUse?`<div class="sec">${k==='hap'?'Lowers it':'Used by'}</div><div class="brk">${U.map(e=>row(e,true)).join('')}${extraUse}</div>`:''}
- ${can.length?`<div class="sec">Build more${UNI.includes(k)&&!can.length?'':''}</div><div class="brk">${can.map(([t,d])=>`<div class="tap" data-pick="${t}">${img(t)}${d.n}<span class="v">${costHtml(d.cost).replace(/<svg/g,'<svg style="width:12px;height:12px"')}</span></div>`).join('')}</div>`:UNI.includes(k)?`<p style="font-size:12.5px;color:#9aa6d6">Switch to ${PLANETS.find(p=>p.u===k).n} to build what makes it.</p>`:''}
+ ${can.length?`<div class="sec">Build more${UNI.includes(k)&&!can.length?'':''}</div><div class="brk">${can.map(([t,d])=>`<div class="tap" data-pick="${t}">${img(t)}${d.n}<span class="v">${costHtml(costOf(t)).replace(/<svg/g,'<svg style="width:12px;height:12px"')}</span></div>`).join('')}</div>`:UNI.includes(k)?`<p style="font-size:12.5px;color:#9aa6d6">Switch to ${PLANETS.find(p=>p.u===k).n} to build what makes it.</p>`:''}
  <div class="row2"><button class="btn" data-close>Close</button></div>`);
  document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{sel=b.dataset.pick;moving=null;exitLayout(true);closeModal();renderBuild();toast(`<b>${B[sel].n}</b> selected. Tap an empty tile to build.`)})}
 ['res','uniq'].forEach(id=>$(id).addEventListener('click',e=>{const r=e.target.closest('[data-k]');if(r)resInfo(r.dataset.k)}));

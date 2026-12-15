@@ -20,6 +20,7 @@ Boss usually writes in Indonesian or casual English; reply in his language.
 - `js/auto.js` automation rewards, offers/contracts, the away report; `js/problems.js` problem badges and fixes; `js/feel.js` stage requirements, the docked building card, Trade Hub notifications, celebrations and Share
 - `js/craft.js` Stage 3 crafting: Refinery (crystal → material), Fabricator (parts), part costs
 - `js/disaster.js` Stage 3 disasters: warnings and red zones, damage and ruins, repair/rebuild, Shield Generator
+- `js/difficulty.js` Stage 3 difficulty: upkeep, Warehouse caps and their badges (rising cost `costOf` and `needMul` are in engine.js)
 - `js/intro.js` opening scene, tap-to-begin, intro music
 - `js/status.js` maintenance / update notices read from `status.json`
 - `feedback.html` player feedback form (answers go out via WhatsApp)

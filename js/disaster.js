@@ -59,6 +59,7 @@ function disasterStrike(){const z=S._dz;S._dz=null;if(!z)return;const p=S.pl[z.p
   if(z.k==='erupt'&&Math.random()<ERUPT_RUIN){g.ruin=1;g.dmg=0;g.hit='erupt';g.dis=Math.max(g.dis,1);ruins++}else{hurt(g,z.k);dmg++}});
  const where=PLANETS[z.pi].n,parts=[];if(dmg)parts.push(`${dmg} building${dmg>1?'s':''} damaged`);if(ruins)parts.push(`${ruins} destroyed (ruins)`);if(safe)parts.push(`${safe} saved by shields`);
  toast(`<b>${DZ[z.k].n} on ${where}!</b><br>${parts.join(' · ')||'No buildings were hit'}${dmg||ruins?'<br><span style="font-size:12px">Tap the badges to repair</span>':''}`);
+ if(dmg)S._after={pi:z.pi,c:z.c,k:z.k};
  if(typeof probScan==='function')probScan();renderRes();save();dzBanner()}
 
 // damaged buildings and ruins stay offline; the countdown waits while a celebration is open
@@ -71,10 +72,17 @@ tick=function(dt){each(g=>{if(g.dmg||g.ruin)g.dis=Math.max(g.dis,1)});
 function repairCost(g){const o={cr:Math.max(15,Math.round((B[g.t].cost.cr||0)*.25*g.l))};if(g.l>=2&&S.stage>=3)o.circ=g.l-1;return o}
 function rebuildCost(g){const o={};for(const k in B[g.t].cost)o[k]=Math.ceil(B[g.t].cost[k]*.5);return o}
 const costTxt=c=>Object.entries(c).map(([k,v])=>`<span class="${S[k]>=v?'':'neg'}">${ic(k)}${fmt(v)}</span>`).join(' ');
-function fixBuilding(i,pi=S.cur){const g=S.pl[pi].grid[i];if(!g||!(g.dmg||g.ruin))return false;const c=g.ruin?rebuildCost(g):repairCost(g);
- if(!canPay(c)){sfx('err');toast('Not enough resources');return false}pay(c);const rb=!!g.ruin;g.dmg=0;g.ruin=0;g.hit=0;g.dis=0;
+function fixBuilding(i,pi=S.cur,quiet){const g=S.pl[pi].grid[i];if(!g||!(g.dmg||g.ruin))return false;const c=g.ruin?rebuildCost(g):repairCost(g);
+ if(!canPay(c)){if(!quiet){sfx('err');toast('Not enough resources')}return false}pay(c);const rb=!!g.ruin;g.dmg=0;g.ruin=0;g.hit=0;g.dis=0;
  if(pi===S.cur){const[x,y]=tileXY(i);spawn('spark',x*TS+TS/2,TOP+y*TS+8*U,12);popAt[pi+':'+i]=wt}
- sfx('up');vibe(30);toast(rb?`<b>${B[g.t].n} rebuilt</b> (level ${g.l})`:`<b>${B[g.t].n} repaired</b>`);if(typeof probScan==='function')probScan();renderRes();save();return true}
+ if(quiet)return true;sfx('up');vibe(30);toast(rb?`<b>${B[g.t].n} rebuilt</b> (level ${g.l})`:`<b>${B[g.t].n} repaired</b>`);if(typeof probScan==='function')probScan();renderRes();save();return true}
+// Repair all: every damaged building on a planet that can be paid for, cheapest first
+const damagedOn=pi=>{const L=[];S.pl[pi].grid.forEach((g,i)=>{if(g&&g.dmg)L.push({i,c:repairCost(g)})});return L.sort((a,b)=>(a.c.cr||0)-(b.c.cr||0))};
+const sumCost=L=>{const o={};for(const e of L)for(const k in e.c)o[k]=(o[k]||0)+e.c[k];return o};
+function repairAll(pi=S.cur){const L=damagedOn(pi);let n=0;for(const e of L)if(fixBuilding(e.i,pi,true))n++;
+ if(!n){sfx('err');toast('Not enough resources to repair any');return 0}
+ sfx('up');vibe(30);toast(n===L.length?`<b>Repaired all ${n} buildings</b>`:`<b>Repaired ${n} of ${L.length}</b><br><span style="font-size:12px">Not enough resources for the rest</span>`);
+ if(typeof probScan==='function')probScan();renderRes();save();dzBanner();return n}
 // the problem badges and their fixes (js/problems.js)
 Object.assign(GLY,{dmg:['.....#.','....#+#','...#+#.','..#+#..','.#+#...','#+#....','.#.....'],
  ruin:['.......','...#...','..#+#..','.#.##..','.###+#.','#+#####','#######']});
@@ -86,9 +94,9 @@ probText=function(g,i){if(g._prob==='dmg')return[`Damaged by ${HIT[g.hit]||'a di
  return _probText41(g,i)};
 const _probFixHtml41=probFixHtml;
 probFixHtml=function(g,i){if(g._prob!=='dmg'&&g._prob!=='ruin')return _probFixHtml41(g,i);const t=probText(g,i),r=g._prob==='ruin',c=r?rebuildCost(g):repairCost(g);
- return`<div class="prob prob-${g._prob}"><b>${t[0]}</b><span>${t[1]}</span><div class="row2"><button class="btn g${canPay(c)?'':' dim'}" data-pfixb="${i}">${ic('gear')}${r?'Rebuild':'Repair'} · ${costTxt(c)}</button></div></div>`};
+ return`<div class="prob prob-${g._prob}"><b>${t[0]}</b><span>${t[1]}</span><div class="row2"><button class="btn g${canPay(c)?'':' dim'}" data-pfixb="${i}">${ic('gear')}${r?'Rebuild':'Repair'} · ${costTxt(c)}</button></div>${!r&&damagedOn(S.cur).length>1?`<div class="row2"><button class="btn" data-rall="1">${ic('gear')}Repair all ${damagedOn(S.cur).length} · ${costTxt(sumCost(damagedOn(S.cur)))}</button></div>`:''}</div>`};
 const _probBind41=probBind;
-probBind=function(){_probBind41();document.querySelectorAll('[data-pfixb]').forEach(b=>b.onclick=()=>{if(fixBuilding(+b.dataset.pfixb))closeModal()})};
+probBind=function(){_probBind41();document.querySelectorAll('[data-rall]').forEach(b=>b.onclick=()=>{if(repairAll(S.cur))closeModal()});document.querySelectorAll('[data-pfixb]').forEach(b=>b.onclick=()=>{if(fixBuilding(+b.dataset.pfixb))closeModal()})};
 // a ruin opens its explanation instead of the building window; its second button clears the tile
 const _probWindow41=probWindow;
 probWindow=function(id){_probWindow41(id);const e=IX[id];if(!e||!e.g.ruin)return;const b=$('pOpen');if(!b)return;b.textContent='Clear ruin';b.className='btn red';
@@ -125,9 +133,14 @@ drawV35=function(pi){const z=S._dz,p=S.pl[pi];
 
 // ---------- the countdown banner (tap: go and look) ----------
 function dzBanner(){let b=$('dwarn');if(!b){b=document.createElement('div');b.id='dwarn';b.className='panel';$('gridwrap').appendChild(b);
-  b.onclick=()=>{const z=S._dz;if(!z)return;if(z.pi!==S.cur){S.cur=z.pi;sel=null;moving=null;if(typeof exitLayout==='function')exitLayout(true);renderAll()}
+  b.onclick=e=>{if(e.target.closest('[data-rall]')){repairAll(S._after.pi);return}if(e.target.closest('[data-dx]')){S._after=null;dzBanner();return}
+   const z=S._dz||S._after;if(!z)return;if(z.pi!==S.cur){S.cur=z.pi;sel=null;moving=null;if(typeof exitLayout==='function')exitLayout(true);renderAll()}
    if(z.c!==null){const[x,y]=tileXY(z.c);view.cx=x*TS+TS/2;view.cy=TOP+y*TS+TS/2;clampView()}sfx('click')}}
- const z=S._dz;if(!z||!started){b.style.display='none';return}const s=Math.max(0,Math.ceil(z.at-S.t)),sh=(z.k==='meteor'||z.k==='erupt')&&countOn(z.pi,'shield')?' Shield Generators protect 3 tiles around them.':'';
+ let z=S._dz;if(!z&&S._after&&!damagedOn(S._after.pi).length)S._after=null;
+ if(!z&&S._after&&started){const a=S._after,L=damagedOn(a.pi),h=`${ic('gear')}<span><b>${L.length} building${L.length>1?'s':''} damaged on ${PLANETS[a.pi].n}</b><i>Offline until repaired. Tap a badge, or:</i></span><button class="btn g" data-rall="1">Repair all · ${costTxt(sumCost(L))}</button><button class="dx" data-dx="1">✕</button>`;
+  b.classList.add('after');if(b.dataset.h!==h){b.innerHTML=h;b.dataset.h=h}b.style.display='flex';return}
+ b.classList.remove('after');b.dataset.h='';
+ if(!z||!started){b.style.display='none';return}const s=Math.max(0,Math.ceil(z.at-S.t)),sh=(z.k==='meteor'||z.k==='erupt')&&countOn(z.pi,'shield')?' Shield Generators protect 3 tiles around them.':'';
  b.innerHTML=`${ic('fire')}<span><b>${DZ[z.k].n} on ${PLANETS[z.pi].n} in ${s}s</b><i>${DZ[z.k].tip}${sh}</i></span>${z.pi!==S.cur||z.c!==null?'<em>Show</em>':''}`;b.style.display='flex'}
 setInterval(dzBanner,250);
 
@@ -141,4 +154,4 @@ TUTS.disaster={n:'Disaster warnings',when:()=>!!S._dz,steps:[
 TUTS.shield={n:'Shield Generator',when:()=>S.stage>=B.shield.st&&count('shield')===0&&(S.dzN||0)>0,steps:[
  {text:'Protect your colony: tap <b>Shield Generator</b>.',at:()=>$q('.bb[data-t="shield"]'),done:()=>sel==='shield'||count('shield')>0},
  {text:'While it has power, it protects every building within 3 tiles from meteor showers and eruptions.',at:()=>null,btn:'Got it'}]};
-window.__SC.dz={disasterStart,disasterStrike,dzPlan,shieldAt,repairCost,rebuildCost,fixBuilding,ruinOf,get cur(){return S._dz}};
+window.__SC.dz={repairAll,damagedOn,disasterStart,disasterStrike,dzPlan,shieldAt,repairCost,rebuildCost,fixBuilding,ruinOf,get cur(){return S._dz}};

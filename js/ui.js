@@ -33,7 +33,7 @@ function renderRes(){
  else if(m)g=`${ic('goal')}<span>${m[0]} <span class="rw">${costHtml(m[2])}</span></span>`;
  else g=endGameGoal();
  $('goal').innerHTML=g;$('goal').classList.toggle('warn',!!(S._short||S._r<1));
- document.querySelectorAll('.bb[data-t]').forEach(b=>b.classList.toggle('no',!canPay(B[b.dataset.t].cost)));
+ document.querySelectorAll('.bb[data-t]').forEach(b=>b.classList.toggle('no',!canPay(costOf(b.dataset.t))));
  renderTrack();
  const e=EXP.find(x=>x.size>P().size);
  $('bExp').innerHTML=`${ic('map')}${P().col?(e?fmt(e.cr*PD().fac):'Max'):'—'}`;
@@ -42,7 +42,7 @@ function renderBuild(){
  let h='';
  for(const[k,d]of Object.entries(B)){
   if(d.pl&&d.pl!==PD().id)continue;if(d.noLuna&&S.cur===0)continue;
-  if(d.st<=S.stage)h+=`<div class="bb panel${sel===k?' sel':''}" data-t="${k}">${img(k)}<div class="n">${d.n}</div><div class="c">${costHtml(d.cost)}</div></div>`;
+  if(d.st<=S.stage)h+=`<div class="bb panel${sel===k?' sel':''}" data-t="${k}">${img(k)}<div class="n">${d.n}</div><div class="c">${costHtml(costOf(k))}</div></div>`;
   else if(d.st===S.stage+1)h+=`<div class="bb panel lock" data-lock="${d.st}">${ic('lock','ic')}<div class="n">${d.n}</div><div class="c" style="color:#9aa6d6">${STAGES[d.st].n}</div></div>`;
  }
  const bd=$('build'),sl=bd.scrollLeft,st=bd.scrollTop;bd.innerHTML=h;bd.scrollLeft=sl;bd.scrollTop=st;
@@ -107,8 +107,8 @@ function tileClick(i){const p=P(),g=p.grid[i];
   if(!sel){toast('Pick a building from the bar below');return}
   const d=B[sel];
   if(d.wonder&&count(sel)){sfx('err');toast(`Only one ${d.n} allowed`);return}
-  if(!canPay(d.cost)){sfx('err');vibe(30);toast('Not enough resources');return}
-  pay(d.cost);p.grid[i]={t:sel,l:1,dis:0};popAt[S.cur+':'+i]=wt;sfx('build');vibe(20);
+  const cc=costOf(sel);if(!canPay(cc)){sfx('err');vibe(30);toast('Not enough resources');return}
+  pay(cc);p.grid[i]={t:sel,l:1,dis:0};popAt[S.cur+':'+i]=wt;sfx('build');vibe(20);
   const[x,y]=tileXY(i);spawn('spark',x*TS+TS/2,TOP+y*TS+10*U,6);
   floatAt(i,d.n+' built!');renderRes();
   if(d.wonder){sel=null;renderBuild()}

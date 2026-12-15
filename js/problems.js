@@ -10,7 +10,7 @@
 // While a building is being placed, a hint shows what it will do (energy, jobs, housing) before it is built.
 
 // ---------- what is wrong, per building (every tick) ----------
-const PROB_ORDER=['ruin','dmg','en','jobs','food','ox','cry','house'];
+const PROB_ORDER=['ruin','dmg','en','upk','full','jobs','food','ox','cry','house'];
 const BADGES=3;                                  // badges per problem type and planet (the newest ones)
 let probN={},probNewest={};                     // how many buildings have each problem; 'planet:problem' -> newest id
 function probScan(){const c=S._c||calc(),short=c.enC-c.enP>1e-6,noWork=c.jobs>S.pop+.5,houseFull=c.cap>0&&S.pop>=c.cap*.98;
@@ -19,9 +19,11 @@ function probScan(){const c=S._c||calc(),short=c.enC-c.enP>1e-6,noWork=c.jobs>S.
   if(g.ruin)p='ruin';else if(g.dmg)p='dmg';
   else if(g.dis<=0){
    if(short&&d.en<0)p='en';
+   else if(S._broke&&typeof upkeepOf==='function'&&upkeepOf(g)>0)p='upk';
    else if(noWork&&d.jobs)p='jobs';
    else if(d.cap&&(food||ox))p=food?'food':'ox';
    else if(g._idle&&(isMiner(g)||isStore(g)||isHub(g)||g.t==='refin'||g.t==='fab'))p='cry';
+   else if(typeof fullOf==='function'&&fullOf(g,pi))p='full';
    else if(d.cap&&houseFull)p='house'}
   g._prob=p;g._dim=p==='en';g._badge=false;
   if(p){probN[p]=(probN[p]||0)+1;(by[pi+':'+p]=by[pi+':'+p]||[]).push(g)}});

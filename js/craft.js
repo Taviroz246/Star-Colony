@@ -30,9 +30,9 @@ for(const t in PARTCOST)Object.assign(B[t].cost,PARTCOST[t]);
 // ---------- what each building may take by beam, and its rate ----------
 const refinedHere=pi=>REFINE[PLANETS[pi].u];
 function craftTakes(g,pi){return g.t==='refin'&&!!refinedHere(pi)}          // used by canTake (js/v35.js)
-const REF_IN=.6,FAB_RATE=.12;                                               // crystals in /s (2 -> 1), parts /s, at level 1
+const REF_IN=.6,FAB_RATE=.15;                                               // crystals in /s (2 -> 1), parts /s, at level 1
 // every tick (with the automated chains): refineries turn their crystal into material, fabricators make parts
-function craftTick(dt,w,r){each((g,pi)=>{if(g.dis>0)return;const d=B[g.t],k=LM[g.l]*w*(d.en<0?r:1);
+function craftTick(dt,w,r){each((g,pi)=>{if(g.dis>0)return;const d=B[g.t],k=LM[g.l]*w*(d.en<0?r:1)*(g._slow?.5:1);
  if(g.t==='refin'){const mat=refinedHere(pi);if(!mat){g._idle='Nothing to refine on '+PLANETS[pi].n;return}
   g.feed=g.feed||0;const use=Math.min(g.feed,REF_IN*k*dt);if(use<=1e-9){g._idle=`Needs ${RN[PLANETS[pi].u]} by beam`;g._craft=0;return}
   g.feed-=use;S[mat]+=use/2;g._craft=use/2/dt;S.net.refined=(S.net.refined||0)+use/2}
