@@ -34,7 +34,7 @@ function devBalance(popGoal){const home=S.pl.map((p,i)=>i).filter(i=>S.pl[i].col
  S.pop=Math.min(popGoal,calc().cap*.95)}
 const devGoal=n=>{const i=GOALS.findIndex(m=>m[0]===n);return i<0?0:i+1};
 function devStarCity(){const s=newState();S=s;
- Object.assign(s,{seen:window.GAME_VERSION,stage:3,t:3600,cr:8000,mi:2500,fo:500,ox:500,rs:260,lq:80,rm:120,ice:60,glass:24,alloy:18,music:false,nextEv:s.t+400,gv:1,mis:devGoal('Reach the Star City stage')});
+ Object.assign(s,{seen:window.GAME_VERSION,stage:3,t:3600,cr:8000,mi:2500,fo:500,ox:500,rs:260,lq:80,rm:120,ice:60,glass:24,alloy:18,music:false,nextEv:s.t+400,gv:2,mis:devGoal('Reach the Star City stage')});
  s.tut=Object.fromEntries(Object.keys(TUTS).map(k=>[k,1]));delete s.tut.refinery;delete s.tut.fabricator;
  s.pl[0].size=10;s.pl[1].col=true;s.pl[1].size=8;s.pl[1].scan='rich';s.pl[2].col=true;s.pl[2].size=8;s.pl[2].scan='deep';
  s.pl[1].grid[START]={t:'hab',l:1,dis:0};s.pl[2].grid[START]={t:'hab',l:1,dis:0};

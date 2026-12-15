@@ -85,12 +85,12 @@ function resInfo(k){const c=S._c||calc(),w=c.jobs?Math.min(1,S.pop/c.jobs):1,r=c
  const make={},use={},add=(o,key,v,label,ico)=>{const e=o[key]||(o[key]={v:0,n:0,label,ico});e.v+=v;e.n++};
  const many=PLANETS.filter((_,i)=>S.pl[i].col).length>1;
  each((g,pi,i)=>{if(g.dis>0)return;const d=B[g.t],m=LM[g.l],tag=d.n+(many&&(UNI.includes(k)||d.pl)?` (${PLANETS[pi].n})`:'');
-  if(k==='en'){if(d.en>0){let v=d.en*m*enMod(pi);if(g.t==='solar')v*=pmod(pi,'solar')*(S.flare>0?.5:1)*(S.dust>0&&pi===1?0:1);if(megaDone('swarm')>=3)v*=1.25;add(make,g.t,v,d.n,g.t)}else if(d.en<0)add(use,g.t,-d.en*m,d.n,g.t);return}
-  if(k==='pop'){if(d.cap)add(make,g.t,d.cap*m*(pi===5?1.2:1)*capBoost(),d.n,g.t);return}
+  if(k==='en'){if(d.en>0){let v=d.en*m*enMod(pi)*(g._xm||1);if(g.t==='solar')v*=pmod(pi,'solar')*(S.flare>0?.5:1)*(S.dust>0&&pi===1?0:1);if(megaDone('swarm')>=3)v*=1.25;add(make,g.t,v,d.n,g.t)}else if(d.en<0)add(use,g.t,-d.en*m,d.n,g.t);return}
+  if(k==='pop'){if(d.cap)add(make,g.t,d.cap*m*(pi===5?1.2:1)*capBoost()*(g._adj||1),d.n,g.t);return}
   if(k==='hap'){if(d.hap)add(d.hap>0?make:use,g.t,Math.abs(d.hap*(d.hap>0?m:1)),d.n,g.t);return}
   if(!d.p||d.p[k]===undefined)return;for(const q in d.p)if(d.p[q]<0&&S[q]<1)return;
   const v=d.p[k];if(v<0){add(use,g.t,-v*m,tag,g.t);return}
-  add(make,g.t+pi,v*m*w*(d.en<0?r:1)*pmod(pi,g.t)*prodBoost()*kmod(pi,k)*(g._slow?.5:1),tag,g.t)});
+  add(make,g.t+pi,v*m*w*(d.en<0?r:1)*pmod(pi,g.t)*prodBoost()*kmod(pi,k)*(g._slow?.5:1)*(g._xm||1)*(g._adj||1),tag,g.t)});
  const unit=k==='pop'?' housing':k==='hap'?'':k==='en'?'':'/s';
  const val=v=>(v<10&&k!=='pop'&&k!=='hap'?v.toFixed(1):fmt(v))+unit;
  const row=(e,neg)=>`<div>${e.ico.length<8&&SPR[e.ico]?img(e.ico):ic(e.ico)}${e.label}${e.n>1?` ×${e.n}`:''}<span class="v ${neg?'neg':'pos'}">${neg?'−':'+'}${val(e.v)}</span></div>`;

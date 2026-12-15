@@ -52,9 +52,16 @@ const PLANETS=[
   traits:[['seas','Deep seas','Helium-3 output +50%'],['clear','Clear skies','Solar on Titan works at 70%'],['ruins','Sunken ruins','One-time +500 research']]},
  {id:'gaia',n:'Gaia',col:'#4fbf7a',glow:'#6fe39a',mod:{farm:1.5},cost:{cr:120000,mi:15000,ice:200,mag:150},st:5,fac:3.5,u:'bio',d:'A garden world: farms +50%, +10 happiness, housing +20%. Source of Bio-Spores.',
   t:{a:'#3f7d3a',b:'#3a7536',sp:['#5aa54f','#2f6129','#ffd447'],cliff:['#5a4026','#3d2a18']},
-  traits:[['lush','Lush meadows','Farms on Gaia +30% more'],['kind','Gentle climate','+5 more happiness'],['spore','Spore blooms','Bio-Spore output +50%']]}
+  traits:[['lush','Lush meadows','Farms on Gaia +30% more'],['kind','Gentle climate','+5 more happiness'],['spore','Spore blooms','Bio-Spore output +50%']]},
+ {id:'ceres',n:'Ceres',col:'#9a8f86',glow:'#c9b8e6',mod:{},cost:{cr:6000,mi:800},st:2,fac:1.6,u:'grav',d:'Low gravity: buildings cost 20% fewer minerals. The richest crystals (mining +50%, deposits hold twice as much), but meteor showers twice as often. Source of Graviton Ore.',
+  t:{a:'#57524e',b:'#514c48',sp:['#6c6661','#433f3b','#605a55'],cliff:['#3a3532','#282422']},
+  traits:[['dense','Dense veins','Graviton Ore output +50% more'],['quiet','Quiet orbit','Meteor showers no more often than elsewhere'],['ruins','Old mining base','One-time +250 research']]},
+ {id:'venus',n:'Venus',col:'#e8c070',glow:'#ffd27a',mod:{solar:1.5},cost:{cr:40000,mi:5000,rm:100},st:4,fac:2.8,u:'sulf',d:'Floating platforms above acid clouds: lay Platforms before building. Corrosion: double upkeep. Solar +50%. Source of Cloud Sulfur.',
+  t:{a:'#ead6a4',b:'#e4cf9c',sp:['#f8ecd0','#d6bd84','#f0dfb2'],cliff:['#c4a46a','#9a7c44']},
+  traits:[['still','Still winds','Corrosion: upkeep only +50%'],['bright','Bright skies','Solar on Venus +25% more'],['ruins','Sky ruins','One-time +400 research']]}
 ];
 const B={
+ plat:{n:'Platform',cost:{cr:50},st:4,pl:'venus',d:'A floating deck over the clouds of Venus. Every building there stands on one.'},
  hab:{n:'Habitat Pod',cost:{cr:60},cap:10,en:-1,st:0,d:'Houses 10 colonists.'},
  solar:{n:'Solar Array',cost:{cr:40},en:5,st:0,d:'Basic energy from sunlight.'},
  ext:{n:'Crystal Extractor',cost:{cr:80},en:-1,jobs:1,st:0,dep:1,mine:.4,d:'Mines the crystal deposit it stands on. Beam its crystals to a Storage, or it fills up and stops.'},
@@ -74,6 +81,9 @@ const B={
  fab:{n:'Fabricator',cost:{cr:2500,mi:300},en:-5,jobs:5,st:3,d:'Makes parts from materials in colony stock: Circuits, Hull Plates or Cryo Cores.'},
  shield:{n:'Shield Generator',cost:{cr:5000,mi:800,hull:10},en:-6,jobs:3,st:4,d:'Protects every building within 3 tiles from meteor showers and eruptions while it has power.'},
  wh:{n:'Warehouse',cost:{cr:250,mi:40},en:-1,jobs:1,st:1,d:'Room for more minerals and refined materials. More room at each level.'},
+ gravx:{n:'Graviton Drill',cost:{cr:1500,mi:150},en:-4,jobs:4,st:2,pl:'ceres',dep:1,mine:1.2,d:'Advanced extractor: mines a Ceres deposit 3x faster. Ceres only. Beam to Storage; a Cargo Port ships it home.'},
+ sulfx:{n:'Sulfur Skimmer',cost:{cr:6000,mi:600},en:-5,jobs:5,st:4,pl:'venus',dep:1,mine:1.2,d:'Advanced extractor: skims Cloud Sulfur from a Venus deposit 3x faster. Venus only.'},
+ orb:{n:'Orbital Relay',cost:{cr:4000,mi:500,circ:10},en:-4,jobs:2,st:4,d:'Sends crystals beamed into it to an Orbital Relay on another world, and beams what arrives into the buildings it feeds.'},
  relay:{n:'Relay Tower',cost:{cr:120,mi:20,lq:10},en:-1,st:2,upq:10,d:'Passes crystals on to the next building. Its beams reach 6 tiles instead of 4.'},
  split:{n:'Splitter',cost:{cr:150,mi:20,lq:15},en:-1,st:2,upq:10,d:'Sends what it receives along up to 4 beams: shared round-robin, or filled in order.'},
  cargo:{n:'Cargo Port',cost:{cr:500,mi:80},en:-2,jobs:3,st:2,noLuna:1,d:'Launches cargo rockets that ship this planet\'s unique resource home. Upgrades ship faster.'},

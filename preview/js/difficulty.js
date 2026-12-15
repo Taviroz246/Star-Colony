@@ -6,7 +6,8 @@
 //   anything is lost. Colonists need 10% more food and oxygen per stage (needMul() in js/engine.js). Metropolis and
 //   later stages need more colonists and research, plus parts delivered (STAGES in js/data.js).
 const UPK_DIV=1500;                                                  // upkeep per second = cost / 1500, +50% per level
-function upkeepOf(g){const d=B[g.t];if(!d||d.st<3||d.wonder||g.ruin)return 0;return(d.cost.cr||0)/UPK_DIV*(1+.5*(g.l-1))}
+// Venus corrosion: every building there pays double (x1.5 with the Still winds trait), tier 1-2 included
+function upkeepOf(g,pi){const d=B[g.t];if(!d||d.wonder||g.ruin)return 0;const u=(d.cost.cr||0)/UPK_DIV*(1+.5*(g.l-1));if(pi===7)return u*(trait(7,'still')?1.5:2);return d.st<3?0:u}
 const WH_MI=[0,1500,4000,10000],WH_M=[0,300,800,2000];              // Warehouse room by level: minerals, materials
 const CAPK=['mi',...CRAFT];
 function capOf(k){let c=k==='mi'?2000+3000*S.stage:200+200*S.stage;const W=k==='mi'?WH_MI:WH_M;each(g=>{if(g.t==='wh'&&g.dis<=0)c+=W[g.l]});return c}
@@ -17,7 +18,7 @@ function fullOf(g,pi){const d=B[g.t];let k=null;
 
 // ---------- every tick: upkeep, slow-down when broke, caps ----------
 const _tick42=tick;
-tick=function(dt){let U=0;each(g=>{const u=g.dis>0?0:upkeepOf(g);U+=u;g._slow=!!(S._broke&&u>0)});
+tick=function(dt){let U=0;each((g,pi)=>{const u=g.dis>0?0:upkeepOf(g,pi);U+=u;g._slow=!!(S._broke&&u>0)});
  const prev={};for(const k of CAPK)prev[k]=S[k];
  _tick42(dt);
  S.cr-=U*dt;if(S.rates)S.rates.cr=(S.rates.cr||0)-U;S._upk=U;
@@ -43,7 +44,7 @@ probText=function(g,i){if(g._prob==='upk')return['Out of credits for upkeep',`Up
 const _bcardNotes42=bcardNotes;
 bcardNotes=function(t){const L=_bcardNotes42(t),d=B[t],n=count(t);
  if(n&&!d.wonder)L.push(`${ic('cr')}You have ${n}: each extra one costs ${Math.round(100*(RISE[t]??RISE_DEF))}% more`);
- const u=upkeepOf({t,l:1});if(u)L.push(`${ic('cr')}Upkeep ${u<10?u.toFixed(1):fmt(u)} credits/s`);
+ const u=upkeepOf({t,l:1},S.cur);if(u)L.push(`${ic('cr')}Upkeep ${u<10?u.toFixed(1):fmt(u)} credits/s`);
  if(t==='wh')L.push(`${ic('mi')}Room: +${fmt(WH_MI[1])} minerals, +${WH_M[1]} of each material (more per level)`);
  return L};
 // the Minerals card shows how full it is from 75%

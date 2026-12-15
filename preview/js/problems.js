@@ -19,10 +19,10 @@ function probScan(){const c=S._c||calc(),short=c.enC-c.enP>1e-6,noWork=c.jobs>S.
   if(g.ruin)p='ruin';else if(g.dmg)p='dmg';
   else if(g.dis<=0){
    if(short&&d.en<0)p='en';
-   else if(S._broke&&typeof upkeepOf==='function'&&upkeepOf(g)>0)p='upk';
+   else if(S._broke&&typeof upkeepOf==='function'&&upkeepOf(g,pi)>0)p='upk';
    else if(noWork&&d.jobs)p='jobs';
    else if(d.cap&&(food||ox))p=food?'food':'ox';
-   else if(g._idle&&(isMiner(g)||isStore(g)||isHub(g)||g.t==='refin'||g.t==='fab'))p='cry';
+   else if(g._idle&&(isMiner(g)||isStore(g)||isHub(g)||g.t==='refin'||g.t==='fab'||g.t==='orb'))p='cry';
    else if(typeof fullOf==='function'&&fullOf(g,pi))p='full';
    else if(d.cap&&houseFull)p='house'}
   g._prob=p;g._dim=p==='en';g._badge=false;
