@@ -72,6 +72,7 @@ const B={
  med:{n:'Med Bay',cost:{cr:350,mi:50},hap:8,en:-1,jobs:3,st:2,d:'Keeps colonists healthy and happy.'},
  refin:{n:'Refinery',cost:{cr:2000,mi:250},en:-4,jobs:4,st:3,d:'Refines its planet\'s crystal, beamed in, into a material for the whole colony: 2 crystals make 1.'},
  fab:{n:'Fabricator',cost:{cr:2500,mi:300},en:-5,jobs:5,st:3,d:'Makes parts from materials in colony stock: Circuits, Hull Plates or Cryo Cores.'},
+ shield:{n:'Shield Generator',cost:{cr:5000,mi:800,hull:10},en:-6,jobs:3,st:4,d:'Protects every building within 3 tiles from meteor showers and eruptions while it has power.'},
  relay:{n:'Relay Tower',cost:{cr:120,mi:20,lq:10},en:-1,st:2,upq:10,d:'Passes crystals on to the next building. Its beams reach 6 tiles instead of 4.'},
  split:{n:'Splitter',cost:{cr:150,mi:20,lq:15},en:-1,st:2,upq:10,d:'Sends what it receives along up to 4 beams: shared round-robin, or filled in order.'},
  cargo:{n:'Cargo Port',cost:{cr:500,mi:80},en:-2,jobs:3,st:2,noLuna:1,d:'Launches cargo rockets that ship this planet\'s unique resource home. Upgrades ship faster.'},

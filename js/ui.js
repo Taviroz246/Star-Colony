@@ -115,17 +115,17 @@ function tileClick(i){const p=P(),g=p.grid[i];
   checkProgress();save();return;
  }
  openTile(i)}
-function openTile(i){openIdx=i;const p=P(),g=p.grid[i],d=B[g.t],canUp=!d.wonder&&g.l<3,uc=canUp?upCost(d,g.l):null,fix=60+S.stage*60;
+function openTile(i){openIdx=i;const p=P(),g=p.grid[i],d=B[g.t],canUp=!d.wonder&&g.l<3&&!g.dmg,uc=canUp?upCost(d,g.l):null,fix=60+S.stage*60;
  const pu=PD().u,stockLine=pu&&(g.t==='cargo'||(d.p&&d.p[pu]))?`<p style="font-size:12.5px;color:#9aa6d6">${ic(pu).replace('<svg','<svg style="display:inline;width:14px;height:14px;vertical-align:-2px"')} ${fmt(p.stock)} ${RN[pu]} waiting on ${PD().n}${countOn(S.cur,'cargo')?'':' · build a Cargo Port to ship it'}</p>`:'';
  modal(`<h2>${img(g.t)}<span>${d.n}<br><span style="font-size:12px;color:${g.l===3?'#ffd36b':g.l===2?'#cfd6e4':'#9aa6d6'};font-weight:600">Level ${g.l}${g.l===3?' · Max':''}${d.wonder?' · Wonder':''}</span></span></h2><p>${d.d}</p>${statsHtml(d,g.t,g.l,S.cur)}${stockLine}
- ${g.dis>0?`<p class="neg">Damaged, back online in ${Math.ceil(g.dis)}s</p>`:''}
+ ${g.dis>0&&!g.dmg?`<p class="neg">Damaged, back online in ${Math.ceil(g.dis)}s</p>`:''}
  ${canUp?`<p style="font-size:12.5px;color:#9aa6d6">At level ${g.l+1}:</p>${statsHtml(d,g.t,g.l+1,S.cur)}`:''}
- <div class="row2">${canUp?`<button class="btn g${canPay(uc)?'':' dim'}" id="tUp">Upgrade · ${Object.entries(uc).map(([k,v])=>ic(k)+fmt(v)).join(' ')}</button>`:''}</div>${canUp?upAllHtml(g.t,g.l):''}<div class="row2">${g.dis>0?`<button class="btn" id="tFix">Repair · ${ic('cr')}${fmt(fix)}</button>`:''}</div>
+ <div class="row2">${canUp?`<button class="btn g${canPay(uc)?'':' dim'}" id="tUp">Upgrade · ${Object.entries(uc).map(([k,v])=>ic(k)+fmt(v)).join(' ')}</button>`:''}</div>${canUp?upAllHtml(g.t,g.l):''}<div class="row2">${g.dis>0&&!g.dmg?`<button class="btn" id="tFix">Repair · ${ic('cr')}${fmt(fix)}</button>`:''}</div>
  <div class="row2"><button class="btn" id="tMove">Move</button><button class="btn red" id="tDel">Demolish (+50%)</button></div>
  <div class="row2"><button class="btn" data-close>Close</button></div>`);
  if(canUp)$('tUp').onclick=()=>{if(!canPay(uc)){sfx('err');toast('Not enough resources');return}pay(uc);g.l++;popAt[S.cur+':'+i]=wt;const[x,y]=tileXY(i);spawn(g.l===3?'gold':'spark',x*TS+TS/2,TOP+y*TS+6*U,12);sfx('up');vibe(30);renderRes();checkProgress();save();if($('modal').style.display==='flex'&&openIdx===i)openTile(i)};
  bindUpAll(i);
- if(g.dis>0)$('tFix').onclick=()=>{if(S.cr<fix){sfx('err');return}S.cr-=fix;g.dis=0;sfx('good');openTile(i)};
+ if(g.dis>0&&!g.dmg)$('tFix').onclick=()=>{if(S.cr<fix){sfx('err');return}S.cr-=fix;g.dis=0;sfx('good');openTile(i)};
  $('tMove').onclick=()=>{moving=i;sel=null;closeModal();renderBuild();toast('Tap an empty tile to move it there<br><span style="font-size:11px;opacity:.7">Tap any building to cancel</span>')};
  $('tDel').onclick=()=>{if(d.wonder){sfx('err');toast('Wonders are forever');return}const b=$('tDel');if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Tap again to demolish';return}for(const k in d.cost)if(k==='cr'||k==='mi')S[k]+=d.cost[k]*.5;p.grid[i]=null;const[x,y]=tileXY(i);spawn('stone',x*TS+TS/2,TOP+y*TS+10*U,8);sfx('del');closeModal();wKey='';renderRes();save()};
 }

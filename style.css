@@ -381,3 +381,7 @@ body.tutOn #toast{z-index:37}
 #celeb .cbox.planet{margin-top:24vh}
 body.celebOn #modal{visibility:hidden}
 .recs{flex-wrap:wrap}.recs .btn{flex:1 1 90px;font-size:12px;padding:6px 4px}.recs svg{width:16px;height:16px}
+#dwarn{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:6;display:none;align-items:center;gap:8px;width:max-content;max-width:min(560px,94%);padding:7px 12px;border-color:#ff5a5a!important;background:rgba(40,8,12,.92)!important;color:#ffe4e4;cursor:pointer;animation:dwarnP 1s ease-in-out infinite}
+#dwarn svg{width:20px;height:20px;flex:none}#dwarn span{display:flex;flex-direction:column;font-size:13px;line-height:1.25}#dwarn i{font-style:normal;font-size:11.5px;opacity:.85}#dwarn em{font-style:normal;font-size:12px;font-weight:700;color:#fff;background:#b3262e;border-radius:4px;padding:3px 8px;margin-left:auto;flex:none}
+@keyframes dwarnP{50%{box-shadow:0 0 14px #ff3b3b}}
+.prob .btn span{display:inline-flex;align-items:center;gap:3px;margin-left:5px}.prob .btn svg{width:15px;height:15px;flex:none}

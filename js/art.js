@@ -28,7 +28,7 @@ const ACC={
  farm:['#96ea8e','#3fb85a','#257a3a'],park:['#ccf27e','#7cc83a','#4a8a22'],terra:['#86ecc6','#2ab88a','#18805c'],biox:['#b4ff78','#5ad03a','#2e8a1e'],
  oxy:['#a4f2ff','#38c8e0','#1e88a0'],ice:['#e0f6ff','#8cc8ea','#4f8ab0'],med:['#ff9494','#e83a4a','#a01e30'],
  rmx:['#ffa478','#c8502a','#82301a'],
- stall:['#ffb4a0','#e8664e','#a83c2c'],refin:['#ffd08a','#e88a2a','#a0520e'],fab:['#a8e6ff','#3a9ccc','#215e84'],ext:['#86f2dc','#20b89a','#127a66'],store:['#cdd8ea','#8a9ab4','#56647e'],relay:['#a6ecff','#22b8f0','#1478a8'],split:['#ecbaff','#b35cf0','#7330a8'],magx:['#ffb894','#ff5a3d','#b02818'],he3:['#ffcf94','#ff9f43','#b8661a'],gate:['#dcc0ff','#a070ff','#6a3ad8']};
+ stall:['#ffb4a0','#e8664e','#a83c2c'],refin:['#ffd08a','#e88a2a','#a0520e'],shield:['#a8fff0','#2fc8b0','#1a7a6c'],fab:['#a8e6ff','#3a9ccc','#215e84'],ext:['#86f2dc','#20b89a','#127a66'],store:['#cdd8ea','#8a9ab4','#56647e'],relay:['#a6ecff','#22b8f0','#1478a8'],split:['#ecbaff','#b35cf0','#7330a8'],magx:['#ffb894','#ff5a3d','#b02818'],he3:['#ffcf94','#ff9f43','#b8661a'],gate:['#dcc0ff','#a070ff','#6a3ad8']};
 const AR=k=>{const a=ACC[k];return[mixHex(a[0],'#ffffff',.4),a[0],a[1],a[2],mixHex(a[2],C32.o,.45)]};
 
 // ---- drawing helpers (r = fillRect in sprite px) ----
@@ -180,6 +180,11 @@ const SPR={
   r(6,wy+4,4,2,'#2f8f5a');r(7,wy+4,1,1,C.y2);r(14,wy+4,4,2,ST[1]);r(14,wy+4,4,1,C.w1);r(21,wy+4,4,2,C.c2);r(22,wy+4,1,1,C.c0);   // parts on it
   win(r,5,wy+1,4,2);door(r,A,20,wy,5,4);band(r,A,2,35,28);
  },[[23,11,4,4],[5,22,4,2]],(r,i,t)=>{if(Math.floor(t*3+i)%2)r(17,9,2,1,'#ffffff')}),
+ shield:spr32(38,'shield',(r,A)=>{const C=C32;
+  for(let k=0;k<7;k++){r(3+k,15-2*k,1,2,'#5fe0ff');r(28-k,15-2*k,1,2,'#5fe0ff')}r(10,2,12,1,'#5fe0ff');            // the dome's edge
+  cyl(r,13,7,6,14,ST);r(11,6,10,3,A[2]);r(12,5,8,1,A[1]);r(13,3,6,2,'#1a7a6c');r(14,1,4,3,'#5fe0ff');r(15,1,2,1,'#e6ffff');   // pylon and emitter
+  const wy=box(r,A,3,21,26,4,8);win(r,6,wy+1,4,2);door(r,A,19,wy,5,4);stripes(r,11,wy+2,2,4);band(r,A,3,35,26);
+ },[[14,1,4,3],[6,26,4,2]],(r,i,t)=>{if(Math.floor(t*4+i)%2)r(15,2,2,1,'#ffffff')}),
  // ---- tier 1 ----
  market:spr32(34,'market',(r,A)=>{const C=C32;
   const wy=box(r,A,2,13,28,5,11);

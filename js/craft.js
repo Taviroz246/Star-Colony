@@ -78,9 +78,22 @@ bcardNotes=function(t){const L=_bcardNotes40(t);
  return L};
 
 // ---------- guides: the first Refinery, the first Fabricator ----------
-TUTS.refinery={n:'Your first Refinery',when:()=>S.stage>=B.refin.st&&count('refin')===0&&!!refinedHere(S.cur),steps:[
- {text:'Crafting is here! Tap <b>Refinery</b> in the build bar.',at:()=>$q('.bb[data-t="refin"]'),done:()=>sel==='refin'||count('refin')>0},
- {text:'Build it, then beam crystals into it from a Storage. It makes 1 material from 2 crystals, for the whole colony.',at:()=>null,btn:'Got it'}]};
+TUTS.refinery={n:'Refining Alloy on Mars',when:()=>S.stage>=B.refin.st&&S.pl[1].col&&countOn(1,'refin')===0,steps:[
+ {text:'Star City buildings need <b>Circuits</b>, made from Glass (Luna) and Alloy (Mars). Start with Alloy: open <b>Mars</b>.',at:()=>$q('.pl[data-p="1"]'),done:()=>S.cur===1},
+ {text:'Tap <b>Refinery</b> in the build bar.',at:()=>$q('.bb[data-t="refin"]'),done:()=>sel==='refin'||countOn(1,'refin')>0},
+ {text:'Build it near your Rare Metal Drill and beam Rare Metals into it: 2 make 1 Alloy for the whole colony. Then do the same on Luna for Glass.',at:()=>null,btn:'Got it'}]};
+// goals right after Star City: Alloy on Mars first, then Glass, then the first Circuits (before the Arcology needs them)
+const SC_GOAL=GOALS.findIndex(m=>m[0]==='Reach the Star City stage');
+GOALS.splice(SC_GOAL+1,0,
+ ['Build a Refinery on Mars and make Alloy',()=>countOn(1,'refin')>0&&S.alloy>=1,{cr:1000,mi:150}],
+ ['Build a Refinery on Luna and make Glass',()=>countOn(0,'refin')>0&&S.glass>=1,{cr:800,mi:100}],
+ ['Make 8 Circuits in a Fabricator',()=>S.circ>=8,{cr:1200}]);
+// saves from before these goals: anyone already past the Arcology goal keeps their place
+function goalsV(s){if(!s.gv){if(s.mis>SC_GOAL+1)s.mis+=3;s.gv=1}return s}
+const _newState42=newState;newState=function(){const s=_newState42();s.gv=1;return s};
+// (upgradeSave fills missing fields from newState, so look at the save before that)
+const _upgradeSave42=upgradeSave;upgradeSave=function(s){const had=!!(s&&s.gv),r=_upgradeSave42(s);if(r&&!had)r.gv=0;return goalsV(r)};
+goalsV(S);
 TUTS.fabricator={n:'Your first Fabricator',when:()=>count('refin')>0&&count('fab')===0&&S.stage>=B.fab.st,steps:[
  {text:'Turn materials into parts: tap <b>Fabricator</b>.',at:()=>$q('.bb[data-t="fab"]'),done:()=>sel==='fab'||count('fab')>0},
  {text:'Each Fabricator makes one part. Tap it to choose: Circuits, Hull Plates or Cryo Cores. Big buildings need parts.',at:()=>null,btn:'Got it'}]};

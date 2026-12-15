@@ -137,7 +137,7 @@ function layoutTap(i){const p=P(),g=p.grid[i];
  sfx('build');vibe(20);wKey='';renderLBar();save()}
 
 // ---------- Upgrade all of one type ----------
-function upAllList(t,l){const L=[];each((g,pi,i)=>{if(g.t===t&&g.l===l)L.push({g,pi,i})});return L}
+function upAllList(t,l){const L=[];each((g,pi,i)=>{if(g.t===t&&g.l===l&&!g.ruin&&!g.dmg)L.push({g,pi,i})});return L}
 function upAllHtml(t,l){const d=B[t];if(d.wonder||l>=3)return'';const L=upAllList(t,l);if(L.length<2)return'';const c=upCost(d,l),tot={};for(const k in c)tot[k]=c[k]*L.length;
  return`<div class="row2"><button class="btn${canPay(c)?'':' dim'}" id="tUpAll">Upgrade all ${L.length} · Lv ${l} → ${l+1} · ${Object.entries(tot).map(([k,v])=>ic(k)+fmt(v)).join(' ')}</button></div>`}
 function bindUpAll(i){const b=$('tUpAll');if(!b)return;b.onclick=()=>{const g=P().grid[i],d=B[g.t],l=g.l,L=upAllList(g.t,l),c=upCost(d,l);let n=0;
