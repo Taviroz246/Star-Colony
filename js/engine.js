@@ -260,7 +260,11 @@ const canPay=c=>Object.entries(c).every(([k,v])=>S[k]>=v);
 const pay=c=>Object.entries(c).forEach(([k,v])=>S[k]-=v);
 const upCost=(d,l)=>{const o={};for(const k in d.cost)if(k==='cr'||k==='mi')o[k]=Math.round(d.cost[k]*1.6*l);return o};
 function toast(h){const d=document.createElement('div');d.className='toast';d.innerHTML=h;$('toast').appendChild(d);while($('toast').children.length>2)$('toast').firstChild.remove();setTimeout(()=>d.remove(),2900)}
-function modal(h){$('mbox').innerHTML=h;$('modal').style.display='flex'}
+// Click guard: a tap on the map opens a window on pointerup, and the browser then delivers that same tap's click into
+// the window (it pressed Upgrade). Clicks inside #modal in the first 450 ms after it opens are ignored.
+let modalAt=-1e9;
+function modal(h){$('mbox').innerHTML=h;$('modal').style.display='flex';modalAt=performance.now()}
+$('modal').addEventListener('click',e=>{if(performance.now()-modalAt<450){e.stopImmediatePropagation();e.preventDefault()}},true);
 function closeModal(){$('modal').style.display='none';openIdx=null}
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.closest('[data-close]'))closeModal()});
 
