@@ -362,3 +362,20 @@ body.tutOn #toast{z-index:37}
 .tci .tcn{white-space:nowrap}.tci .cbar{flex:1;min-width:30px;height:7px}.tci .tct{color:#fcd34d}
 .tci.done{color:var(--mint)}.tci .tok{margin-left:auto;color:var(--mint);font-weight:700}
 .toast svg,.toast img{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin:0 1px;object-fit:contain;image-rendering:pixelated}
+/* ===== 3.5 feedback: big celebrations ===== */
+#celeb{position:fixed;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;background:rgba(2,4,12,.78);animation:cin .35s ease-out;cursor:pointer}
+@keyframes cin{from{opacity:0}}
+#celeb .fx{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+#celeb .cbox{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:min(92vw,560px);padding:16px;text-align:center}
+#celeb .ptitle{width:min(86vw,520px);height:auto;image-rendering:pixelated;filter:drop-shadow(0 0 10px rgba(125,211,252,.85)) drop-shadow(0 0 26px rgba(56,189,248,.5));animation:tglow 1.6s ease-in-out infinite}
+@keyframes tglow{50%{filter:drop-shadow(0 0 4px rgba(125,211,252,.6)) drop-shadow(0 0 14px rgba(56,189,248,.3))}}
+#celeb .csub{font:700 15px ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px;color:#e0f2fe}
+#celeb .ccards{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+#celeb .ccard{display:flex;align-items:center;gap:6px;padding:5px 9px;background:var(--well);border:1px solid #1b2536;font-size:12.5px;color:#e2e8f0}
+#celeb .ccard img,#celeb .ccard svg{width:24px;height:24px;object-fit:contain;image-rendering:pixelated}
+#celeb .cdot{width:16px;height:16px;border-radius:50%;box-shadow:inset -3px -3px 4px rgba(0,0,0,.45)}
+#celeb .ctap{font:600 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:2px;color:#94A3B8;text-transform:uppercase;animation:tb 1.6s ease-in-out infinite}
+#celeb #cShare{cursor:pointer;padding:8px 22px}
+.pl.newpl{animation:npl 1s ease-in-out infinite;color:#fff}
+@keyframes npl{50%{box-shadow:0 0 16px rgba(250,204,21,.9),inset 0 0 8px rgba(250,204,21,.5)}}
+#celeb .cbox.planet{margin-top:24vh}

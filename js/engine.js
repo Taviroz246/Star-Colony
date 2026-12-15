@@ -410,7 +410,8 @@ function checkProgress(){
  if(nx&&S.pop>=nx.pop&&S.rs>=nx.rs&&(!nx.pl||colonized()>=nx.pl)){S.stage++;sfx('stage');vibe([60,40,120]);
   const un=Object.keys(B).filter(k=>B[k].st===S.stage).map(k=>`<div>${img(k)}${B[k].n}</div>`).join('');
   const np=PLANETS.filter(p=>p.st===S.stage&&p.cost).map(p=>`<p><b>${p.n}</b> can now be scanned and colonized!</p>`).join('');
-  modal(`<h2>${ic('star')} ${STAGES[S.stage].n} reached!</h2><p>New buildings unlocked:</p><div class="stats">${un}</div>${np}<div class="row2"><button class="btn g" data-close>Awesome!</button></div>`);
+  if(typeof celebrateStage==='function')celebrateStage(S.stage);                 // the big stage-up moment (js/feel.js)
+  else modal(`<h2>${ic('star')} ${STAGES[S.stage].n} reached!</h2><p>New buildings unlocked:</p><div class="stats">${un}</div>${np}<div class="row2"><button class="btn g" data-close>Awesome!</button></div>`);
   renderPlanets();renderBuild();
  }
  const m=GOALS[S.mis];

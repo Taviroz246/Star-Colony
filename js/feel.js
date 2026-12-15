@@ -116,3 +116,84 @@ function conCelebrate(c){fanfare();vibe([30,40,30]);conDoneShow.push({c,until:pe
  const i=hubOn(S.cur);if(i===null)return;const[x,y]=tileXY(i),X=x*TS+TS/2,Y=TOP+y*TS+TS-SPR.market.height/2,col=(CRYCOL[c.k]||CRYCOL.lq);
  for(let k=0;k<26;k++){const a=Math.random()*Math.PI*2,v=(18+Math.random()*30)*U;parts.push({x:X,y:Y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-12*U,g:40*U,life:1.1,max:1.1,c:col[k%2],kind:'gold',big:k%3===0})}
  floatAt(i,'+'+fmt(c.rew.cr||0),'#fcd34d')}
+
+// ---------- big celebrations: a new stage, a new planet ----------
+// A full-screen moment over the dimmed game: a big glowing pixel title, pixel fireworks (stage) or a rocket flying to
+// the new planet, which then spins (planet), a short fanfare, what just unlocked, and Share. Tap anywhere to go on.
+// Small goals keep their toast.
+// pixel lettering: a hand-made 5x7 font (A-Z, 0-9), each letter lit from the top, with a dark outline; shown scaled up
+const PXF={A:'.###. #...# #...# ##### #...# #...# #...#',B:'####. #...# #...# ####. #...# #...# ####.',C:'.#### #.... #.... #.... #.... #.... .####',D:'####. #...# #...# #...# #...# #...# ####.',
+ E:'##### #.... #.... ####. #.... #.... #####',F:'##### #.... #.... ####. #.... #.... #....',G:'.#### #.... #.... #.### #...# #...# .####',H:'#...# #...# #...# ##### #...# #...# #...#',
+ I:'##### ..#.. ..#.. ..#.. ..#.. ..#.. #####',J:'..### ...#. ...#. ...#. ...#. #..#. .##..',K:'#...# #..#. #.#.. ##... #.#.. #..#. #...#',L:'#.... #.... #.... #.... #.... #.... #####',
+ M:'#...# ##.## #.#.# #.#.# #...# #...# #...#',N:'#...# ##..# #.#.# #..## #...# #...# #...#',O:'.###. #...# #...# #...# #...# #...# .###.',P:'####. #...# #...# ####. #.... #.... #....',
+ Q:'.###. #...# #...# #...# #.#.# #..#. .##.#',R:'####. #...# #...# ####. #.#.. #..#. #...#',S:'.#### #.... #.... .###. ....# ....# ####.',T:'##### ..#.. ..#.. ..#.. ..#.. ..#.. ..#..',
+ U:'#...# #...# #...# #...# #...# #...# .###.',V:'#...# #...# #...# #...# #...# .#.#. ..#..',W:'#...# #...# #...# #.#.# #.#.# ##.## #...#',X:'#...# #...# .#.#. ..#.. .#.#. #...# #...#',
+ Y:'#...# #...# .#.#. ..#.. ..#.. ..#.. ..#..',Z:'##### ....# ...#. ..#.. .#... #.... #####',0:'.###. #..## #.#.# #.#.# ##..# #...# .###.',1:'..#.. .##.. ..#.. ..#.. ..#.. ..#.. .###.',
+ 2:'.###. #...# ....# ...#. ..#.. .#... #####',3:'####. ....# ....# .###. ....# ....# ####.',4:'#...# #...# #...# ##### ....# ....# ....#',5:'##### #.... ####. ....# ....# #...# .###.',
+ 6:'.###. #.... #.... ####. #...# #...# .###.',7:'##### ....# ...#. ..#.. .#... .#... .#...',8:'.###. #...# #...# .###. #...# #...# .###.',9:'.###. #...# #...# .#### ....# ....# .###.',
+ '-':'..... ..... ..... .###. ..... ..... .....',' ':'..... ..... ..... ..... ..... ..... .....'};
+function pixelText(t,col,glow){t=String(t).toUpperCase();const ch=[...t].map(c=>(PXF[c]||PXF[' ']).split(' ')),w=ch.length*6+3,h=11,c=document.createElement('canvas');c.width=w;c.height=h;
+ const x=c.getContext('2d'),on=new Uint8Array(w*h);ch.forEach((g,k)=>g.forEach((row,y)=>[...row].forEach((v,X)=>{if(v==='#')on[(y+2)*w+k*6+X+2]=1})));
+ const hx=s=>[parseInt(s.slice(1,3),16),parseInt(s.slice(3,5),16),parseInt(s.slice(5,7),16)],C=hx(col),L=hx(glow),O=[9,13,22],o=x.createImageData(w,h),q=o.data,put=(i,c)=>{q[i*4]=c[0];q[i*4+1]=c[1];q[i*4+2]=c[2];q[i*4+3]=255};
+ const mid=C.map((v,i)=>Math.round((v+L[i])/2)),dk=C.map(v=>Math.round(v*.7));
+ for(let y=0;y<h;y++)for(let X=0;X<w;X++){const i=y*w+X;if(on[i])put(i,y<=3?L:y<=5?mid:y>=8?dk:C);else if((X>0&&on[i-1])||(X<w-1&&on[i+1])||(y>0&&on[i-w])||(y<h-1&&on[i+w])||(X>0&&y>0&&on[i-w-1]))put(i,O)}
+ x.putImageData(o,0,0);return c}
+let celeb=null;
+function celebOpen(o){celebClose();sfx('stage');vibe([60,40,120]);celebFanfare();
+ const el=document.createElement('div');el.id='celeb';el.innerHTML=`<canvas class="fx"></canvas><div class="cbox${o.kind==='planet'?' planet':''}"><div class="ctitle"></div><div class="csub">${o.sub}</div>${o.cards?`<div class="ccards">${o.cards}</div>`:''}
+  <div class="row2"><button class="btn g" id="cShare">${ic('rocket')}Share</button></div><div class="ctap">Tap anywhere to continue</div></div>`;
+ document.body.appendChild(el);const tc=pixelText(o.title,o.col||'#7dd3fc',o.glow||'#ffffff');tc.className='ptitle';tc.style.width='min(86vw,'+Math.max(4,o.title.length)*56+'px)';el.querySelector('.ctitle').appendChild(tc);
+ const t0=performance.now();celeb={el,o,t0,parts:[],k:0};
+ el.addEventListener('click',e=>{if(e.target.closest('#cShare'))return;if(performance.now()-t0<700)return;celebClose()});
+ $('cShare').onclick=()=>shareCard(o.title,o.share);
+ const cv=el.querySelector('.fx');requestAnimationFrame(function fr(){if(!celeb||celeb.el!==el)return;celebDraw(cv,o);requestAnimationFrame(fr)})}
+function celebClose(){if(!celeb)return;celeb.el.remove();celeb=null}
+function celebFanfare(){if(!AC||!S.sfx)return;const n=[[392,0],[523,.15],[659,.3],[784,.45],[659,.65],[784,.8],[1047,1.0]];n.forEach(([f,w])=>tone(f,.28,'square',.11,w));
+ [523,659,784,1047].forEach(f=>tone(f,1.3,'triangle',.08,1.25));tone(131,1.6,'sawtooth',.05,1.0)}
+// the canvas behind the title: fireworks (stage) or a rocket flying to the planet, then the planet spinning
+function celebDraw(cv,o){const s=4,W=Math.ceil(innerWidth/s),H=Math.ceil(innerHeight/s);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+ const x=cv.getContext('2d'),t=(performance.now()-celeb.t0)/1000,P=celeb.parts;x.clearRect(0,0,W,H);
+ if(o.kind==='stage'){if(t<4.5&&Math.random()<.09){const cx=W*(.15+Math.random()*.7),cy=H*(.12+Math.random()*.4),cols=['#7dd3fc','#fde047','#f0abfc','#86efac','#fdba74'],c=cols[Math.floor(Math.random()*cols.length)];
+   for(let k=0;k<36;k++){const a=k/36*Math.PI*2,v=.35+Math.random()*.55;P.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c})}}}
+ else{const pl=PLANETS[o.pi],k=Math.min(1,t/1.4),cx=W/2,cy=H*.2,r=Math.max(10,Math.min(W*.2,H*.13))*(.35+.65*Math.min(1,t/1.6));
+  // the planet, turning: bands and spots drift across a lit sphere
+  for(let y=-r;y<=r;y++)for(let X=-r;X<=r;X++){const d=(X*X+y*y)/(r*r);if(d>1)continue;const z=Math.sqrt(1-d),u=Math.asin(X/r/Math.max(.001,Math.sqrt(1-(y/r)**2)))||0,lon=u+t*.8,band=Math.sin(y/r*6+Math.sin(lon*3)*.6);
+   const lit=.55+.45*(-.5*X/r-.6*y/r+.62*z);x.fillStyle=shade(band>.55?pl.glow:pl.col,(lit-1)*.8+(band<-.6?-.18:0));x.fillRect(cx+X,cy+y,1,1)}
+  if(k<1){const ry=H*.95-(H*.95-cy-r)*k,rx=cx+Math.sin(k*3)*6;x.fillStyle='#eef2ff';x.fillRect(rx-1,ry-5,3,6);x.fillStyle='#ff6b6b';x.fillRect(rx-1,ry-6,3,1);x.fillStyle='#ffb347';x.fillRect(rx,ry+1,1,2+Math.floor(t*20)%2);
+   P.push({x:rx,y:ry+3,vx:(Math.random()-.5)*.2,vy:.4,l:.6,c:'#ffd447'})}
+  else if(!celeb.burst){celeb.burst=1;for(let n=0;n<40;n++){const a=Math.random()*Math.PI*2,v=.3+Math.random()*.6;P.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c:pl.glow})}}}
+ for(const p of P){p.x+=p.vx;p.y+=p.vy;p.vy+=.012;p.l-=.012;x.globalAlpha=Math.max(0,p.l);x.fillStyle=p.c;x.fillRect(Math.round(p.x),Math.round(p.y),1,1)}x.globalAlpha=1;
+ celeb.parts=P.filter(p=>p.l>0)}
+// a new stage: title, what unlocked
+function celebrateStage(k){const st=STAGES[k],bs=Object.keys(B).filter(t=>B[t].st===k),ps=PLANETS.filter(p=>p.st===k&&p.cost);
+ const cards=bs.map(t=>`<div class="ccard">${img(t)}<span>${B[t].n}</span></div>`).join('')+ps.map(p=>`<div class="ccard"><span class="cdot" style="background:${p.col}"></span><span>${p.n} can be colonized</span></div>`).join('');
+ celebOpen({kind:'stage',title:st.n.toUpperCase(),sub:`Stage ${k+1} of ${STAGES.length} reached${bs.length||ps.length?' · new:':''}`,cards,col:'#7dd3fc',glow:'#ffffff',share:`${st.n} reached`})}
+// a new planet: rocket, the planet spinning, its name and crystal; its tab glows
+function celebratePlanet(pi){const p=PLANETS[pi],u=p.u;
+ celebOpen({kind:'planet',pi,title:p.n.toUpperCase(),sub:`${p.n}${u?' · '+RN[u]:''}`,cards:`<div class="ccard">${img('hab')}<span>First colonists landed with a free Habitat Pod</span></div>${u?`<div class="ccard">${ic(u)}<span>Mine ${RN[u]} on its deposits</span></div>`:''}`,col:p.glow,glow:'#ffffff',share:`${p.n} colonized`});
+ const tab=document.querySelector(`.pl[data-p="${pi}"]`);if(tab){tab.classList.add('newpl');setTimeout(()=>{const t2=document.querySelector(`.pl[data-p="${pi}"]`);if(t2)t2.classList.remove('newpl')},6000)}}
+const _renderPlanets39=renderPlanets;let newPl={};
+renderPlanets=function(){_renderPlanets39();for(const i in newPl)if(newPl[i]>performance.now()){const t=document.querySelector(`.pl[data-p="${i}"]`);if(t)t.classList.add('newpl')}};
+const _celebratePlanet39=celebratePlanet;celebratePlanet=function(pi){newPl[pi]=performance.now()+6000;_celebratePlanet39(pi)};
+// Share: a clean card image (colony view, big name, logo, "Developed by DN Labs"); the share sheet where files can be
+// shared (phones, iPad, Chrome / Edge on Windows), else a download
+let logoImg=null;
+function shareImage(title,line){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b1024');g.addColorStop(1,'#05060f');x.fillStyle=g;x.fillRect(0,0,W,H);
+ const R=rng(7);for(let k=0;k<160;k++){x.fillStyle=`rgba(205,218,255,${(.3+R()*.6).toFixed(2)})`;const s=R()<.15?3:2;x.fillRect(Math.floor(R()*W),Math.floor(R()*H),s,s)}
+ // the colony as it looks now: the map area of the view, cropped around it
+ const ms=view.s,mx=view.ox,my=view.oy+0,mw=mapW()*ms,mh=mapH()*ms,pad=TS*ms,cx0=Math.max(0,mx-pad),cy0=Math.max(0,my-pad),cw=Math.min(wc.width-cx0,mw+2*pad),ch=Math.min(wc.height-cy0,mh+2*pad);
+ const bw=880,bh=620,k=Math.min(bw/cw,bh/ch),dw=cw*k,dh=ch*k,bx=(W-bw)/2,by=270;
+ x.fillStyle='#090D16';x.fillRect(bx-8,by-8,bw+16,bh+16);x.fillStyle='#1b2536';x.fillRect(bx-4,by-4,bw+8,bh+8);x.fillStyle='#05080f';x.fillRect(bx,by,bw,bh);
+ x.drawImage(wc,cx0,cy0,cw,ch,bx+(bw-dw)/2,by+(bh-dh)/2,dw,dh);
+ const tt=pixelText(title,'#7dd3fc','#ffffff'),s2=Math.min(12,Math.floor((W-120)/tt.width));x.drawImage(tt,Math.round((W-tt.width*s2)/2),60,tt.width*s2,tt.height*s2);
+ x.fillStyle='#cbd5e1';x.font='600 40px system-ui,sans-serif';x.textAlign='center';x.fillText(line,W/2,232);
+ if(logoImg&&logoImg.complete&&logoImg.naturalWidth){const lw=440,lh=lw*logoImg.naturalHeight/logoImg.naturalWidth;x.imageSmoothingEnabled=true;x.drawImage(logoImg,(W-lw)/2,by+bh+40,lw,Math.min(lh,H-(by+bh+40)-90))}
+ x.fillStyle='#94A3B8';x.font='600 30px system-ui,sans-serif';x.fillText('Developed by DN Labs',W/2,H-44);
+ return c}
+function shareCard(title,line){if(!logoImg){logoImg=new Image();logoImg.src='logo.png'}
+ const go=()=>shareImage(title,line).toBlob(async b=>{if(!b)return;const f=new File([b],`star-colony-${title.toLowerCase().replace(/[^a-z0-9]+/g,'-')}.png`,{type:'image/png'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Star Colony',text:`${line} in Star Colony!`});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;document.body.appendChild(a);a.click();a.remove();toast('Image saved')},'image/png');
+ if(logoImg.complete)go();else{logoImg.onload=go;logoImg.onerror=go}}
+window.__SC.celeb={celebrateStage,celebratePlanet,shareImage,shareCard,get open(){return !!celeb},close:celebClose};
