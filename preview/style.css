@@ -407,3 +407,5 @@ body.celebOn #modal{visibility:hidden}
 .mgkeys{font-size:12.5px!important;color:#94a3b8}@media (pointer:coarse){.mgkeys{display:none}}.mgbig{font-size:20px;padding:14px 40px;min-width:210px;min-height:56px}
 .medal{width:76px;height:76px;border-radius:50%;background:var(--m);border:4px solid #0b101b;box-shadow:0 0 26px var(--m);display:flex;align-items:center;justify-content:center;font-size:36px;color:#0b101b}.mgpts{font:700 22px ui-monospace,Menlo,Consolas,monospace!important}
 .mdot{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none}.mgtiers svg,.mgcard p svg{width:15px;height:15px;display:inline-block!important;vertical-align:-3px}
+.devrow{flex-wrap:wrap}.devrow .btn{flex:1 1 140px}
+.mgnote{color:#fca5a5;font-weight:700}

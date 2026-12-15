@@ -60,8 +60,18 @@ function devLoad(k){save=()=>{};                                        // the r
  if(IN_PREVIEW)location.reload();else location.href='preview/'+(location.search.includes('dev=1')?'?dev=1':'')}
 function devPage(){modal(`<h2>${ic('gear')} Dev: jump saves</h2><p style="font-size:13px">Loads a ready-made colony into the <b>preview</b> save${IN_PREVIEW?'':' and opens the preview build'}. Your real save is never touched.</p>
  <div class="brk">${Object.entries(DEV_SAVES).map(([k,[n,d]])=>`<div class="tap" data-dev="${k}"><span><b>${n}</b><br><span style="font-size:12px;color:#94A3B8">${d}</span></span><span class="v">Load</span></div>`).join('')}</div>
+ ${typeof GAMES!=='undefined'?`<div class="sec">Mini-games</div><div class="row2 devrow">${Object.keys(GAMES).map(g=>`<button class="btn g" data-devplay="${g}">${ic('play')}Play: ${GAMES[g].n}</button>`).join('')}</div>`:''}
+ ${typeof VK!=='undefined'?`<div class="sec">Spawn visitor</div><div class="row2 devrow">${Object.keys(VK).map(k=>`<button class="btn" data-devvis="${k}">${VK[k].n}</button>`).join('')}</div>
+ <div class="row2"><label style="font-size:13px;display:flex;gap:8px;align-items:center"><span>Offer:</span><select id="devOffer" style="font-size:13px"><option value="req">a request</option><option value="game">a mini-game (if that visitor has one)</option></select></label></div>`:''}
  <div class="row2"><button class="btn" data-close>Close</button></div>`);
- document.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>devLoad(b.dataset.dev))}
+ document.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>devLoad(b.dataset.dev));
+ document.querySelectorAll('[data-devplay]').forEach(b=>b.onclick=()=>{closeModal();mgOpen(b.dataset.devplay)});
+ document.querySelectorAll('[data-devvis]').forEach(b=>b.onclick=()=>{const k=b.dataset.devvis,want=$('devOffer').value;closeModal();devVisitor(k,want)})}
+// a visitor of the chosen kind, now (replacing any waiting one); the request falls back to a small one if nothing fits
+function devVisitor(kind,want){const g=want==='game'&&typeof gameFor==='function'?gameFor(kind):null;
+ const offer=g?{game:g}:(reqPick(kind)||{k:'mi',need:50,T:300,rew:{cr:200}});
+ S.vis={kind,name:VNAMES[Math.floor(Math.random()*VNAMES.length)],offer,until:S.t+V_STAY};vw=null;sfx('good');
+ toast(`<b>Dev: a ${VK[kind].n.toLowerCase()} arrives</b><br><span style="font-size:12px">${g?'Offers '+GAMES[g].n:want==='game'?'No mini-game for this visitor yet: a request instead':'With a request'}</span>`);renderBottom();save()}
 if(DEV){const _menu43=$('bMenu').onclick;
  $('bMenu').onclick=()=>{_menu43();const r=$('mReset')&&$('mReset').closest('.row2');if(r)r.insertAdjacentHTML('beforebegin',`<div class="row2"><button class="btn" id="mDev">${ic('gear')}Dev</button></div>`);const b=$('mDev');if(b)b.onclick=devPage}}
 // the mid-disaster jump: once the game has started, a meteor shower warning hits Luna's busiest spot in 10s
