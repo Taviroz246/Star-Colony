@@ -4,8 +4,8 @@
 // how-to card with a big Start button, 3-2-1, about 25-30 seconds of play, then a
 // results card with a medal. Bronze, silver and gold give credits scaled to the stage (gold also a production boost)
 // and reputation. A low score has no penalty; saying "Not now" to a mini-game costs 1 reputation.
-// Phone first: hold anywhere to fire (the whole screen is the button), hold left or right of the craft to steer.
-// PC: hold the mouse the same way, or Space / Up to fire and Left / Right (A / D) to steer. Esc quits.
+// Phone first (whole-screen touch, big targets); every game also plays with mouse and keyboard on PC. Each game lists
+// its controls in GAMES[].tips and .keys (shown on the how-to card). Esc quits. Scientist: Power Grid from Metropolis.
 const GAMES={land:{n:'Safe Landing',by:'pilot',st:1,len:30,tiers:[120,300,480],
  how:'Land your craft softly on the yellow pad, 3 times in 30 seconds.',
  tips:[['Hold anywhere','fires the engine'],['Hold left or right of the craft','steers it there'],['Slow and centred','scores the most']],
@@ -17,7 +17,11 @@ const GAMES={land:{n:'Safe Landing',by:'pilot',st:1,len:30,tiers:[120,300,480],
  rain:{n:'Crystal Rain',by:'trader',st:3,len:25,tiers:[200,380,560],
  how:'Crystals are raining down! Catch them in your collector and dodge the rocks.',
  tips:[['Hold and drag','moves the collector'],['Catches in a row','build a streak (up to +10 each)'],['3 hull','each rock you catch costs one']],
- keys:'← → (A D) move · or drag'}};
+ keys:'← → (A D) move · or drag'},
+ grid:{n:'Power Grid',by:'sci',st:4,len:30,tiers:[120,280,520],
+ how:'Turn the wire tiles to link the generator to every building. 3 grids in 30 seconds.',
+ tips:[['Tap a tile','turns it clockwise'],['Glowing wires','carry power'],['Few taps, quick finish','score the most']],
+ keys:'arrows / WASD move · Space turns · Q turns back · right-click turns back'}};
 const MEDAL=[['No medal','#64748b'],['Bronze','#cd7f32'],['Silver','#cbd5e1'],['Gold','#ffd447']];
 const gameFor=kind=>Object.keys(GAMES).find(g=>GAMES[g].by===kind&&S.stage>=GAMES[g].st);
 const mgReward=tier=>{if(!tier)return{};const base=150*(S.stage+1);const r={cr:base*tier,rep:tier};if(tier===3)r.boost='prod';return r};
@@ -49,10 +53,10 @@ function mgOpen(id){if(MG)return;const G=GAMES[id],was=paused;paused=true;sel=nu
   <p class="mgkeys">PC: ${G.keys}</p><button class="btn g mgbig" id="mgGo">Start</button>`);
  $('mgGo').onclick=e=>{e.stopPropagation();mgCount()};$('mgX').onclick=e=>{e.stopPropagation();mgEnd(true)};
  const box=el.querySelector('.mgbox'),pt=e=>{const r=cv.getBoundingClientRect();return(e.clientX-r.left)*MG.W/r.width},ptY=e=>{const r=cv.getBoundingClientRect();return(e.clientY-r.top)*MG.H/r.height};
- box.addEventListener('pointerdown',e=>{if(!MG||MG.state!=='fly'||e.target.closest('button'))return;e.preventDefault();MG.hold=true;MG.hx=pt(e);const F=GAMEFN[MG.id];if(F.tap)F.tap(MG,pt(e),ptY(e));try{box.setPointerCapture(e.pointerId)}catch(_){}});
+ box.addEventListener('pointerdown',e=>{if(!MG||MG.state!=='fly'||e.target.closest('button'))return;e.preventDefault();MG.hold=true;MG.hx=pt(e);const F=GAMEFN[MG.id];if(F.tap)F.tap(MG,pt(e),ptY(e),e);try{box.setPointerCapture(e.pointerId)}catch(_){}});
  box.addEventListener('pointermove',e=>{if(MG&&MG.hold)MG.hx=pt(e)});
  const up=()=>{if(MG){MG.hold=false;MG.hx=null}};box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
- box.addEventListener('contextmenu',e=>e.preventDefault());
+ el.addEventListener('contextmenu',e=>e.preventDefault());
  MG.raf=requestAnimationFrame(mgFrame);GAMEFN[id].init(MG)}
 function mgSize(){if(!MG)return;const h=Math.min(innerHeight*.94,820),w=Math.min(innerWidth*.98,h*MG.W/MG.H),hh=w*MG.H/MG.W;MG.cv.style.width=w+'px';MG.cv.style.height=hh+'px';MG.el.querySelector('.mgbox').style.width=w+'px'}
 addEventListener('resize',mgSize);
@@ -201,6 +205,74 @@ GAMEFN.rain={
   if(M.state==='count')mgText(x,String(Math.ceil(M.t)),W/2,H/2-30,'#ffd447',5)},
  hud(M){return{l:'Hull '+'♥'.repeat(Math.max(0,M.hull))+'♡'.repeat(3-Math.max(0,M.hull))}}};
 
-// ---------- Goals line for a game offer; the first mini-game guide ----------
+// ---------- 4. Power Grid ----------
+// Wire tiles are bit masks (N 1, E 2, S 4, W 8). A puzzle is made from a known answer: a random spanning tree grown from
+// the cell next to the generator (left edge), 2-3 of its leaves (paths of at most PGL.max cells) become buildings, and only the wires on their paths
+// are kept (plus a few loose decoy pieces). The kept tiles are then turned at random. Buildings never turn.
+// Par = the fewest clockwise taps back to the answer, tile by tile; a straight tile looks the same after 2 turns, so it
+// needs at most 1. A start needs at least PGL.min taps and has no building powered, so it is never (nearly) solved.
+// Score: 100 / 150 / 200 per grid, +20 at or under par; all 3 done: +5 per second left; time out: +20 per lit building.
+const PGD=[[0,-1,1,4],[1,0,2,8],[0,1,4,1],[-1,0,8,2]];   // dx, dy, own bit, the neighbour's facing bit
+const pgRot=m=>((m<<1)|(m>>3))&15,pgRotL=m=>((m>>1)|(m<<3))&15;
+const pgDist=(a,b)=>{for(let r=0;r<4;r++){if(a===b)return r;a=pgRot(a)}return 99};
+const PGL=[{n:4,b:2,min:4,max:7,pts:100,dec:0},{n:5,b:2,min:6,max:9,pts:150,dec:2},{n:5,b:3,min:8,max:11,pts:200,dec:3}];   // max: cells on the answer's wires
+function pgPow(P){const n=P.n,T=P.T,on=new Array(n*n).fill(0),q=[];if(T[P.g*n].m&8){on[P.g*n]=1;q.push(P.g*n)}
+ while(q.length){const c=q.shift(),x=c%n,y=(c/n)|0;for(const[dx,dy,bit,op]of PGD){const a=x+dx,b=y+dy,d=b*n+a;if(a<0||b<0||a>=n||b>=n||on[d])continue;if((T[c].m&bit)&&(T[d].m&op)){on[d]=1;q.push(d)}}}
+ let lit=0,nb=0;T.forEach((t,c)=>{if(t.b){nb++;if(on[c])lit++}});return{on,lit,nb}}
+function pgMake(k){const L=PGL[k],n=L.n,N=n*n,rnd=a=>a[Math.floor(Math.random()*a.length)];
+ for(let tries=0;;tries++){const g=Math.floor(Math.random()*n),root=g*n,par=new Array(N).fill(-1),seen=new Array(N).fill(0),dep=new Array(N).fill(0),fr=[];seen[root]=1;
+  // randomized Prim: a bushy tree with short branches, so the answer paths stay short
+  const grow=c=>{const x=c%n,y=(c/n)|0;for(const[dx,dy]of PGD){const a=x+dx,b=y+dy;if(a>=0&&b>=0&&a<n&&b<n&&!seen[b*n+a])fr.push([c,b*n+a])}};grow(root);
+  while(fr.length){const[c,d]=fr.splice(Math.floor(Math.random()*fr.length),1)[0];if(seen[d])continue;seen[d]=1;par[d]=c;dep[d]=dep[c]+1;grow(d)}
+  const kids=new Array(N).fill(0);par.forEach(p=>{if(p>=0)kids[p]++});
+  const leaves=[...Array(N).keys()].filter(c=>c!==root&&!kids[c]&&dep[c]>=(tries<500?2:1)).sort(()=>Math.random()-.5);if(leaves.length<L.b)continue;
+  const bs=leaves.slice(0,L.b),on=new Set();for(const b of bs)for(let c=b;c>=0;c=par[c])on.add(c);
+  if(on.size>L.max&&tries<2000)continue;
+  const sol=new Array(N).fill(0);for(const c of on){const p=par[c];if(p<0)continue;const[dx,dy,bit,op]=PGD.find(([dx,dy])=>c%n+dx===p%n&&((c/n)|0)+dy===((p/n)|0));sol[c]|=bit;sol[p]|=op}
+  sol[root]|=8;
+  const T=[...Array(N)].map((_,c)=>({sol:on.has(c)?sol[c]:0,m:on.has(c)?sol[c]:0,b:bs.includes(c),an:0}));
+  T.map((t,c)=>t.m?-1:c).filter(c=>c>=0).sort(()=>Math.random()-.5).slice(0,L.dec).forEach(c=>{T[c].m=rnd([5,3,6,12]);T[c].decoy=1});
+  let parT=0;for(const t of T){if(t.b||!t.m)continue;for(let r=Math.floor(Math.random()*4);r>0;r--)t.m=pgRot(t.m);if(!t.decoy)parT+=pgDist(t.m,t.sol)}
+  const P={n,g,T,par:parT,taps:0,k};if((parT<L.min||pgPow(P).lit>0)&&tries<2000)continue;return P}}
+GAMEFN.grid={
+ init(M){M.k=0;M.kb=0;M.solved=0;M.stars=[...Array(30)].map(()=>[Math.random()*M.W,Math.random()*M.H,Math.random()]);this.load(M)},
+ load(M){const P=M.P=pgMake(M.k);P.ts=P.n===4?32:26;P.x0=Math.round((M.W-P.n*P.ts)/2)+4;P.y0=Math.round((M.H-P.n*P.ts)/2)+6;M.cur=[0,P.g];M.pw=pgPow(P);M.msg=null},
+ cell(M,x,y){const P=M.P,i=Math.floor((x-P.x0)/P.ts),j=Math.floor((y-P.y0)/P.ts);return i>=0&&j>=0&&i<P.n&&j<P.n?j*P.n+i:-1},
+ tap(M,x,y,e){const c=this.cell(M,x,y);if(c<0)return;M.kb=0;M.cur=[c%M.P.n,(c/M.P.n)|0];this.turn(M,c,!!e&&e.button===2)},
+ turn(M,c,ccw){const P=M.P,t=P.T[c];if(M.state!=='fly'||!t||!t.m||t.b)return;t.m=ccw?pgRotL(t.m):pgRot(t.m);t.an=ccw?-1:1;P.taps++;tone(ccw?420:480,.04,'square',.06);
+  const pw=pgPow(P);if(pw.lit>M.pw.lit){tone(780,.08,'square',.08);vibe(10)}M.pw=pw;if(pw.lit===pw.nb)this.done(M)},
+ done(M){const P=M.P,L=PGL[M.k],bon=P.taps<=P.par?20:0,pts=L.pts+bon;M.score+=pts;M.solved++;
+  P.T.forEach((t,c)=>{if(t.b)mgBurst(M,P.x0+(c%P.n+.5)*P.ts,P.y0+(((c/P.n)|0)+.5)*P.ts,14,['#ffd447','#7dffb0','#ffffff'],45,30)});
+  tone(660,.1,'square',.1);tone(880,.1,'square',.1,.08);tone(1320,.16,'square',.1,.16);vibe([20,30,20]);
+  if(M.k>=PGL.length-1){const b=5*Math.ceil(M.left);M.score+=b;M.all=1;M.endNote=`All 3 grids online! +${b} time bonus`;M.left=Math.min(M.left,.01);return}
+  M.msg=['Grid online!',`+${pts}${bon?' par':''}`,'#7dffb0'];M.state='pause';M.t=1},
+ next(M){M.k++;this.load(M);M.state='fly'},
+ step(M){if(M.left<=0&&!M.fin&&!M.all){M.fin=1;const l=M.pw.lit;if(l){M.score+=20*l;M.endNote=`Time! ${l} building${l>1?'s':''} powered: +${20*l}`}}},
+ draw(M){const x=M.x,W=M.W,H=M.H,P=M.P,n=P.n,ts=P.ts,pw=M.pw,w=Math.round(ts*.22),hw=ts/2,now=performance.now();
+  x.fillStyle='#070b1c';x.fillRect(0,0,W,H);for(const[a,b,c]of M.stars){x.fillStyle=c>.8?'#ffffff':'#3b4470';x.fillRect(Math.round(a),Math.round(b),1,1)}
+  x.fillStyle='#0b101b';x.fillRect(P.x0-3,P.y0-3,n*ts+6,n*ts+6);x.fillStyle='#2a3350';x.fillRect(P.x0-2,P.y0-2,n*ts+4,1);
+  P.T.forEach((t,c)=>{const i=c%n,j=(c/n)|0,X=P.x0+i*ts,Y=P.y0+j*ts;x.fillStyle=(i+j)%2?'#121a2c':'#172036';x.fillRect(X,Y,ts,ts);x.fillStyle='#0b101b';x.fillRect(X,Y+ts-1,ts,1);x.fillRect(X+ts-1,Y,1,ts);
+   if(!t.m)return;const lit=pw.on[c];x.save();x.translate(X+hw,Y+hw);if(t.an){x.rotate(-t.an*Math.PI/2);t.an*=.7;if(Math.abs(t.an)<.03)t.an=0}
+   const arm=(col,e)=>{x.fillStyle=col;for(const[dx,dy,bit]of PGD){if(!(t.m&bit))continue;if(dx)x.fillRect(dx>0?-e:-hw,-w/2-e,hw+e,w+2*e);else x.fillRect(-w/2-e,dy>0?-e:-hw,w+2*e,hw+e)}x.fillRect(-w/2-e-1,-w/2-e-1,w+2*e+2,w+2*e+2)};
+   arm('#0b101b',1);arm(lit?'#7dffb0':'#4d5772',0);x.fillStyle=lit?'#eafff2':'#6b7590';for(const[dx,dy,bit]of PGD)if(t.m&bit){if(dx)x.fillRect(dx>0?0:-hw,-1,hw,1);else x.fillRect(-1,dy>0?0:-hw,1,hw)}
+   if(t.b){const s=Math.round(ts*.3);x.fillStyle='#0b101b';x.fillRect(-s-1,-s+2,2*s+2,2*s);x.fillStyle=lit?'#e8edf6':'#8a94aa';x.fillRect(-s,-s+3,2*s,2*s-2);
+    x.fillStyle=lit?'#ff9f43':'#5a4e44';x.fillRect(-s-1,-s,2*s+2,4);x.fillStyle=lit?(Math.floor(now/400)%2?'#ffd447':'#fff6a6'):'#1e293b';x.fillRect(-s+3,-s+6,4,4);x.fillRect(s-7,-s+6,4,4);x.fillStyle='#4d5772';x.fillRect(-2,s-5,4,4)}
+   x.restore()});
+  const gy=P.y0+P.g*ts+hw,gx=P.x0-13,gl=pw.on[P.g*n];x.fillStyle='#0b101b';x.fillRect(gx-1,gy-9,12,18);x.fillStyle='#ffd447';x.fillRect(gx,gy-8,10,16);x.fillStyle='#a07a10';x.fillRect(gx,gy+5,10,3);
+  x.fillStyle=Math.floor(now/250)%2?'#ffffff':'#0b101b';x.fillRect(gx+5,gy-6,2,4);x.fillRect(gx+3,gy-3,4,2);x.fillRect(gx+3,gy-1,2,4);
+  x.fillStyle=gl?'#7dffb0':'#ffd447';x.fillRect(gx+10,gy-w/2,P.x0-gx-10,w);
+  if(M.kb&&M.state==='fly'){x.strokeStyle='#ffd447';x.lineWidth=2;x.strokeRect(P.x0+M.cur[0]*ts+1,P.y0+M.cur[1]*ts+1,ts-2,ts-2)}
+  mgText(x,`${pw.lit} of ${pw.nb} powered`,W/2,P.y0-18,pw.lit?'#7dffb0':'#94a3b8',1);
+  mgFx(M);
+  if(M.state==='count')mgText(x,String(Math.ceil(M.t)),W/2,H/2-30,'#ffd447',5);
+  if(M.msg&&M.state==='pause'){mgText(x,M.msg[0],W/2,P.y0-44,M.msg[2],2);mgText(x,M.msg[1],W/2,P.y0-30,'#e2e8f0',1)}},
+ hud(M){return{l:`Grid ${Math.min(3,M.k+1)}/3`}}};
+// keyboard: a cursor over the tiles (it appears once a key is used; a tap hides it again)
+addEventListener('keydown',e=>{if(!MG||MG.id!=='grid'||MG.state!=='fly')return;const M=MG,P=M.P,c=M.cur,
+ mv={ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0],ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1]}[e.code];
+ if(mv){e.preventDefault();if(M.kb){c[0]=Math.max(0,Math.min(P.n-1,c[0]+mv[0]));c[1]=Math.max(0,Math.min(P.n-1,c[1]+mv[1]))}M.kb=1;return}
+ if(e.repeat)return;if(e.code==='Space'||e.code==='Enter'||e.code==='KeyQ'){e.preventDefault();M.kb=1;GAMEFN.grid.turn(M,c[1]*P.n+c[0],e.code==='KeyQ'||(e.code==='Space'&&e.shiftKey))}});
+
+// ---------- test hooks ----------
 window.__SC.vis.visWindow=visWindow;
-window.__SC.mg={GAMES,mgOpen,mgEnd,mgFinish,gameFor,mgReward,visLine,get st(){return MG}};
+window.__SC.mg={GAMES,mgOpen,mgEnd,mgFinish,gameFor,mgReward,visLine,get st(){return MG},pg:{make:pgMake,pow:pgPow,dist:pgDist,rot:pgRot,rotL:pgRotL,L:PGL}};
