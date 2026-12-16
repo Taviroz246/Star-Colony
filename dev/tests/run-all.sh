@@ -6,7 +6,7 @@
 #                                   bash dev/tests/run-all.sh s13met    # just one suite
 # Screenshots go to dev/tests/out/<suite>/ (git-ignored). Set DEVS=phone,pc to limit screen sizes.
 cd "$(dirname "$0")"; G="$(cd ../.. && pwd)"; OUT="$(pwd)/out"; mkdir -p "$OUT"
-SUITES=(s20map s19off s18mega s17gate s16chap s15grid s14rain s13met s12land s11vis s10dist s9links s8worlds s7dev s6diff s5dz s4craft s3cel s3hub s3card s3req s2c s2b s2a)
+SUITES=(s21explore s20map s19off s18mega s17gate s16chap s15grid s14rain s13met s12land s11vis s10dist s9links s8worlds s7dev s6diff s5dz s4craft s3cel s3hub s3card s3req s2c s2b s2a)
 OTHER=(rclick s2func s2ui polish zoomtest taps-click guard build preview2)
 run(){ local t=$1; mkdir -p "$OUT/$t"; local r; r=$(node "$t.mjs" "$G" "$OUT/$t" 2>&1); echo "$r" > "$OUT/$t.log"
   if echo "$r" | grep -qE "FAIL|Error"; then echo "FAIL  $t  (see out/$t.log)"; echo "$r" | grep -E "FAIL|Error" | head -5 | sed 's/^/      /'; else echo "ok    $t  $(echo "$r" | grep -cE ' ok ') checks"; fi; }
