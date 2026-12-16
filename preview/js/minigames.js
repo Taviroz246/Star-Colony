@@ -22,6 +22,8 @@ const GAMES={land:{n:'Safe Landing',by:'pilot',st:1,len:30,tiers:[120,300,480],
  how:'Turn the wire tiles to link the generator to every building. 3 grids in 30 seconds.',
  tips:[['Tap a tile','turns it clockwise'],['Glowing wires','carry power'],['Few taps, quick finish','score the most']],
  keys:'arrows / WASD move · Space turns · Q turns back · right-click turns back'}};
+// best score per game (saved in S.mg on Collect); shown on the how-to card, "New best!" on the results card
+const mgBest=id=>(S.mg&&S.mg[id])||0;
 const MEDAL=[['No medal','#64748b'],['Bronze','#cd7f32'],['Silver','#cbd5e1'],['Gold','#ffd447']];
 const gameFor=kind=>Object.keys(GAMES).find(g=>GAMES[g].by===kind&&S.stage>=GAMES[g].st);
 const mgReward=tier=>{if(!tier)return{};const base=150*(S.stage+1);const r={cr:base*tier,rep:tier};if(tier===3)r.boost='prod';return r};
@@ -50,7 +52,7 @@ function mgOpen(id){if(MG)return;const G=GAMES[id],was=paused;paused=true;sel=nu
  document.body.appendChild(el);const cv=el.querySelector('canvas');
  MG={id,G,was,el,cv,x:cv.getContext('2d'),W:150,H:242,state:'intro',t:0,left:G.len,score:0,hold:false,hx:null,keys:{},last:performance.now(),fx:[],msg:null};
  mgSize();mgCard(`<h3>${G.n}</h3><p>${G.how}</p><div class="mgtips">${G.tips.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>
-  <p class="mgkeys">PC: ${G.keys}</p><button class="btn g mgbig" id="mgGo">Start</button>`);
+  ${mgBest(id)?`<p class="mgbest">Best: ${fmt(mgBest(id))}</p>`:''}<p class="mgkeys">PC: ${G.keys}</p><button class="btn g mgbig" id="mgGo">Start</button>`);
  $('mgGo').onclick=e=>{e.stopPropagation();mgCount()};$('mgX').onclick=e=>{e.stopPropagation();mgEnd(true)};
  const box=el.querySelector('.mgbox'),pt=e=>{const r=cv.getBoundingClientRect();return(e.clientX-r.left)*MG.W/r.width},ptY=e=>{const r=cv.getBoundingClientRect();return(e.clientY-r.top)*MG.H/r.height};
  box.addEventListener('pointerdown',e=>{if(!MG||MG.state!=='fly'||e.target.closest('button'))return;e.preventDefault();MG.hold=true;MG.hx=pt(e);const F=GAMEFN[MG.id];if(F.tap)F.tap(MG,pt(e),ptY(e),e);try{box.setPointerCapture(e.pointerId)}catch(_){}});
@@ -76,7 +78,7 @@ function mgHud(){const s=GAMEFN[MG.id].hud(MG);$('mgL').textContent=s.l;$('mgT')
  const f=$('mgF');f.parentElement.style.display=s.fuel===undefined?'none':'block';if(s.fuel!==undefined){f.style.width=(100*s.fuel)+'%';f.className=s.fuel<.25?'low':''}const v=$('mgV');v.textContent=s.v||'';v.className='mgspd '+(s.vok?'ok':'bad');v.style.display=s.v?'block':'none'}
 function mgFinish(){if(MG.state==='done')return;MG.state='done';MG.hold=false;const G=MG.G,tier=G.tiers.filter(t=>MG.score>=t).length,r=mgReward(tier);MG.tier=tier;MG.rew=r;
  if(tier===3&&typeof fanfare==='function')fanfare();else sfx(tier?'good':'click');vibe(tier?[30,40,30]:20);
- mgCard(`<div class="medal" style="--m:${MEDAL[tier][1]}"><span>${tier?'★':'·'}</span></div><h3>${MEDAL[tier][0]}${tier?'!':''}</h3>${MG.endNote?`<p class="mgnote">${MG.endNote}</p>`:''}<p class="mgpts">${fmt(MG.score)} points</p>
+ mgCard(`<div class="medal" style="--m:${MEDAL[tier][1]}"><span>${tier?'★':'·'}</span></div><h3>${MEDAL[tier][0]}${tier?'!':''}</h3>${MG.endNote?`<p class="mgnote">${MG.endNote}</p>`:''}<p class="mgpts">${fmt(MG.score)} points</p>${MG.score>mgBest(MG.id)?'<p class="mgnew">New best!</p>':''}
   <p>${mgRewTxt(r)}</p><button class="btn g mgbig" id="mgOk">Collect</button>`);
  $('mgOk').onclick=e=>{e.stopPropagation();mgEnd(false)}}
 function mgEnd(quit){if(!MG)return;if(quit&&MG.state!=='done'){if(MG.state==='intro'){mgClose();return}mgFinish();return}
@@ -275,4 +277,4 @@ addEventListener('keydown',e=>{if(!MG||MG.id!=='grid'||MG.state!=='fly')return;c
 
 // ---------- test hooks ----------
 window.__SC.vis.visWindow=visWindow;
-window.__SC.mg={GAMES,mgOpen,mgEnd,mgFinish,gameFor,mgReward,visLine,get st(){return MG},pg:{make:pgMake,pow:pgPow,dist:pgDist,rot:pgRot,rotL:pgRotL,L:PGL}};
+window.__SC.mg={GAMES,mgOpen,mgEnd,mgFinish,gameFor,mgReward,visLine,get st(){return MG},mgBest,pg:{make:pgMake,pow:pgPow,dist:pgDist,rot:pgRot,rotL:pgRotL,L:PGL}};
