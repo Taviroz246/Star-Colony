@@ -135,7 +135,7 @@ function megaWindow(t){const M=MEGAS[t],m=S.mp[t],k=m.stage,st=M.stages[k],e=meg
  const rows=M.stages.map((s,j)=>`<div class="gst ${j<k?'done':j===k?'cur':''}"><span class="k">${j<k?'✓':j+1}</span><span><b>${s.n}</b><br><span class="rw">${s.what}</span></span></div>`).join('');
  let body=`<p style="font-size:13px">${k?`Now: <b>${M.perk(k)}</b>. `:''}${k<MEGA_N?`Each stage: ${M.each}.`:''}</p>`;
  if(k>=MEGA_N)body+=`<p>Complete! ${M.perk(MEGA_N)}.</p>`;
- else if(!m.on)body+=`<div class="sec">Stage ${k+1} · ${st.n}</div><p>Start it: ${costHtml(st.pay)}</p><p style="font-size:13px">Then beam in: ${Object.entries(st.need).map(([c,n])=>`${ic(c)}${fmt(n)} ${RN[c]}`).join(' · ')}</p><div class="row2"><button class="btn g" id="mStart">Start stage ${k+1}</button></div>`;
+ else if(!m.on)body+=`<div class="sec">Stage ${k+1} · ${st.n}</div><p class="gcost">Start it: ${costHtml(st.pay)}</p><p class="gcost" style="font-size:13px">Then beam in: ${Object.entries(st.need).map(([c,n])=>`${ic(c)}${fmt(n)} ${RN[c]}`).join(' · ')}</p><div class="row2"><button class="btn g" id="mStart">Start stage ${k+1}</button></div>`;
  else body+=`<div class="sec">Stage ${k+1} · ${st.n} · supply lines</div>`+Object.entries(st.need).map(([c,n])=>{const got=m.got[c]||0,src=PLANETS.findIndex(p=>p.u===c);
   return`<div class="gneed"><span>${ic(c)}<b>${RN[c]}</b><span class="v">${fmt(got)} / ${fmt(n)}</span></span><div class="chbar"><i style="width:${Math.min(100,100*got/n)}%"></i></div>
   <span class="rw">${src===M.pi?`Beam it in from a Storage on ${M.where}.`:`Mined on ${PLANETS[src].n}: beam it into an Orbital Relay there, link it to an Orbital Relay on ${M.where}, and beam from that relay into the ${M.n}.`}</span></div>`}).join('')

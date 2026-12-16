@@ -205,8 +205,13 @@ function emit(dt){emitT+=dt;if(emitT<.3)return;emitT=0;const p=P();if(!p.col)ret
   const k=FXK[g.t];if(!k||Math.random()>.28)return;
   if(g.t==='factory')spawn('smoke',x*TS+12*U,top+U);else if(g.t==='reactor')spawn('steam',x*TS+TS/2,top+4*U);else if(k==='stone'||k==='metal')spawn(k,x*TS+TS/2,top+sp.height-5*U,2);else spawn(k,x*TS+TS/2,top+Math.round(sp.height*.35))});
  if(S.cur===3&&!trait(3,'calm'))for(let i=0;i<MW*MW;i++){const[x,y]=tileXY(i);if(x<p.size&&y<p.size&&isVent(3,i)&&!p.grid[i]&&Math.random()<.2)spawn(Math.random()<.5?'ember':'smoke',x*TS+TS/2,TOP+y*TS+TS/2)}}
+// a building's shadow and its level 2/3 base plate never change: small sprites made once (BSH, BPL)
+const BSH=(()=>{const c=document.createElement('canvas');c.width=18*U;c.height=2*U;const x=c.getContext('2d'),f=(a,b,w,h,s)=>{x.fillStyle=s;x.fillRect(a,b,w,h)};
+ f(3*U,0,14*U,2*U,'rgba(0,0,0,.24)');f(5*U,U,13*U,U,'rgba(0,0,0,.14)');f(U,U,14*U,U,'rgba(0,0,0,.2)');return c})();
+const BPL=[2,3].map(l=>{const gd=l===3,c=gd?'#ffd36b':'#cfd6e4',cd=gd?'#a07a10':'#7b88a6',k=document.createElement('canvas');k.width=TS;k.height=3;const x=k.getContext('2d'),f=(a,b,w,h,s)=>{x.fillStyle=s;x.fillRect(a,b,w,h)};
+ f(3,1,26,1,c);f(3,2,26,1,cd);f(2,0,2,3,c);f(28,0,2,3,cd);return k});
 function drawBuilding(g,i,ghost){const[tx,ty]=tileXY(i),sp=SPR[g.t],h=sp.height;let dx=tx*TS,dy=TOP+ty*TS+TS-h;const base=TOP+ty*TS+TS;
- R_(dx+3*U,base-2*U,14*U,2*U,'rgba(0,0,0,.24)');R_(dx+5*U,base-U,13*U,U,'rgba(0,0,0,.14)');R_(dx+U,base-U,14*U,U,'rgba(0,0,0,.2)');
+ wx.drawImage(BSH,dx,base-2*U);
  const live=g.dis<=0;
  if(live&&(g.t==='drill'||g.t==='mine'||g.t==='rmx')&&(wt*1000+i*137)%1700<260)dx+=(Math.floor(wt*40)%2?1:-1)*U;
  if(live&&(g.t==='harv'||g.t==='ring'))dy+=Math.round(Math.sin(wt*2.2+i))*U;
@@ -216,7 +221,7 @@ function drawBuilding(g,i,ghost){const[tx,ty]=tileXY(i),sp=SPR[g.t],h=sp.height;
  else{wx.drawImage(sp,dx,dy);if(g._dim&&typeof dimOf==='function')wx.drawImage(dimOf(g.t),dx,dy)}
  // level look: base plate + beacon
  if(g.l>=2){const gd=g.l===3,c=gd?'#ffd36b':'#cfd6e4',cd=gd?'#a07a10':'#7b88a6';            // level 2: silver plate + beacon, level 3: gold + two
-  R_(dx+3,base-2,26,1,c);R_(dx+3,base-1,26,1,cd);R_(dx+2,base-3,2,3,c);R_(dx+28,base-3,2,3,cd);
+  wx.drawImage(BPL[gd?1:0],dx,base-3);
   const on=Math.floor(wt*1.6+i)%2,lit=gd?'#fff3a6':'#7dffb0',off=gd?'#a07a10':'#3a6a50',pole=gd?'#c99a10':'#9aa6bb';
   R_(dx+28,dy+1,1,5,pole);R_(dx+27,dy-1,3,2,on?lit:off);if(gd){R_(dx+3,dy+1,1,5,pole);R_(dx+2,dy-1,3,2,on?off:lit)}}
  wx.globalAlpha=1;
@@ -245,7 +250,9 @@ function drawWorld(){
  if(gc){if(X0<gc.x0||Y0<gc.y0||X1>gc.x1||Y1>gc.y1)R_(X0*TS,TOP+Y0*TS,(X1-X0)*TS,(Y1-Y0)*TS,gc.far);wx.drawImage(gc.c,gc.x0*TS,TOP+gc.y0*TS);
   for(let y=Math.max(0,Y0);y<Math.min(n,Y1);y++)for(let x=Math.max(0,X0);x<Math.min(n,X1);x++)if(typeof tileUnder==='function')tileUnder(pi,x,y,x*TS,TOP+y*TS)}
  else for(let y=Y0;y<Y1;y++)for(let x=X0;x<X1;x++)groundTile(pi,p,n,x,y,true)
- for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=y*MW+x;if(p.grid[i]||(p.core!==undefined&&!isOpen(pi,i)))continue;if(isVent(pi,i)){drawVent(x*TS,TOP+y*TS,i);continue}if(isDepo(pi,x,y)){wx.drawImage(DEPO,x*TS,TOP+y*TS);continue}const v=h01(pi*5003+lk(i));if(v<.2)decor(pi,x*TS,TOP+y*TS,v)}
+ // the decorations (rocks, plants) don't move: drawn once into a layer (js/world.js decorLayer), redrawn when the ground changes
+ const dcL=typeof decorLayer==='function'?decorLayer(pi,p,n):null;if(dcL)wx.drawImage(dcL,0,TOP);
+ for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=y*MW+x;if(p.grid[i]||(p.core!==undefined&&!isOpen(pi,i)))continue;if(isVent(pi,i)){drawVent(x*TS,TOP+y*TS,i);continue}if(isDepo(pi,x,y)){wx.drawImage(DEPO,x*TS,TOP+y*TS);continue}const v=h01(pi*5003+lk(i));if(v<.2&&!dcL)decor(pi,x*TS,TOP+y*TS,v)}
  // soft glowing colony border
  {const bn=p.core!==undefined?p.core:n,B0=(n-bn)/2*TS,a=.35+.15*Math.sin(wt*1.6),W=bn*TS,H=bn*TS,c=PLANETS[pi].glow;wx.globalAlpha=a*.35;wx.strokeStyle=c;wx.lineWidth=3;wx.strokeRect(B0-1.5,TOP+B0-1.5,W+3,H+3);wx.globalAlpha=a;wx.lineWidth=1;wx.strokeStyle='#dff6ff';wx.strokeRect(B0-.5,TOP+B0-.5,W+1,H+1);wx.globalAlpha=1}
  if(!p.col){R_(0,TOP,n*TS,n*TS,'rgba(5,6,15,.55)');return}

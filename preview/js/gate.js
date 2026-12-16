@@ -146,7 +146,7 @@ function gateWindow(){const G=S.gate,k=G.stage,st=GATE_STAGES[k],e=gateAt(),beam
  let body='';
  if(gateIsOpen())body=`<p>The Warp Gate is open. Proxima b waits on the other side${S.pl[PROX].col?'':': colonize it from its planet tab'}.</p><div class="row2"><button class="btn g" id="gGo">${ic('rocket')}Go to Proxima b</button></div>`;
  else if(!G.on){const ok=!st.req||st.req();
-  body=`<div class="sec">Stage ${k+1} · ${st.n}</div><p>Start it: ${costHtml(st.pay)}</p><p style="font-size:13px">Then beam in: ${Object.entries(st.need).map(([c,n])=>`${ic(c)}${fmt(n)} ${RN[c]}`).join(' · ')}</p>
+  body=`<div class="sec">Stage ${k+1} · ${st.n}</div><p class="gcost">Start it: ${costHtml(st.pay)}</p><p class="gcost" style="font-size:13px">Then beam in: ${Object.entries(st.need).map(([c,n])=>`${ic(c)}${fmt(n)} ${RN[c]}`).join(' · ')}</p>
   ${ok?'':`<p class="mgnote">${st.reqTxt()}</p>`}<div class="row2"><button class="btn g" id="gStart"${ok?'':' disabled'}>Start stage ${k+1}</button></div>`}
  else body=`<div class="sec">Stage ${k+1} · ${st.n} · supply lines</div>`+Object.entries(st.need).map(([c,n])=>{const got=G.got[c]||0,src=gateSrc(c);
   return`<div class="gneed"><span>${ic(c)}<b>${RN[c]}</b><span class="v">${fmt(got)} / ${fmt(n)}</span></span><div class="chbar"><i style="width:${Math.min(100,100*got/n)}%"></i></div>
