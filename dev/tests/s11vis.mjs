@@ -11,6 +11,8 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   const touch = dev === 'phone';
   const { ctx, p } = await open(b, url, dev);
   await startWith(p, SETUP);
+  // this suite is about requests: no mini-game offers (a pilot would offer Safe Landing half the time; s12-s15 cover games)
+  await p.evaluate(() => { gameOffer = () => null });
   const E = (f, a) => p.evaluate(f, a);
   const run = sec => E(sec => { for (let k = 0; k < sec * 10; k++) { S.pop = 30; S.fo = S.ox = 500; tick(.1) } }, sec);
   await E(() => { paused = true });

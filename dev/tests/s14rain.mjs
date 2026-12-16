@@ -62,7 +62,7 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   if (!touch) {
     await E(() => window.__SC.mg.mgOpen('rain')); await p.waitForTimeout(300);
     const kr = await play(p, 'keys');
-    check(dev, 'Keyboard play (← →): a medal', kr && kr.tier >= 1, JSON.stringify(kr).slice(0, 120));
+    check(dev, 'Keyboard play (← →): catches at least half the crystals', kr && eval(kr.got) >= .5 && kr.hull >= 2, JSON.stringify(kr).slice(0, 120));
     await p.keyboard.press('Enter'); await p.waitForTimeout(200);
   }
   // standing still under the rain: rocks wreck the collector or the score stays low; no penalty
