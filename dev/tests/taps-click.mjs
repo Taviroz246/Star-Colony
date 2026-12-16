@@ -1,7 +1,7 @@
 // Tap the middle of several tiles (and the top of a tall building) and check which building's panel opens.
 import { chromium } from 'playwright-core';
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
-const root = process.argv[2], MW = 20;
+const root = process.argv[2], MW = 40;
 const srv = http.createServer((q, s) => { const f = path.join(root, q.url.split('?')[0].replace(/^\/$/, '/index.html'));
   fs.readFile(f, (e, b) => { if (e) { s.writeHead(404); s.end(); return } s.writeHead(200, { 'content-type': f.endsWith('.js') ? 'text/javascript' : f.endsWith('.css') ? 'text/css' : 'text/html' }); s.end(b) }) });
 await new Promise(r => srv.listen(8767, r));

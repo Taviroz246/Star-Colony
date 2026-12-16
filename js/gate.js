@@ -25,7 +25,7 @@ Object.assign(RN,{shd:'Starlight Shards'});UNI.push('shd');Object.assign(SELL,{s
 CRYCOL.shd=['#ffffff','#ffd6f0','#c9a0ff'];
 I.shd='<path d="M16 2l5 10 9 4-9 4-5 10-5-10-9-4 9-4z" fill="#e9d5ff"/><path d="M16 2l5 10-5 4z" fill="#ffffff"/><path d="M16 16l5 4-5 10z" fill="#b48cff"/><circle cx="16" cy="16" r="2.4" fill="#fff6fb"/>';
 // deposits only on the night side (right half of the full 20x20 map), one inside the first 6x6 map
-{const o=mapOff(6),L=new Set([(o+4)+','+(o+3)]);for(let k=0;L.size<7&&k<300;k++){const x=MW/2+Math.floor(h01(PROX*911+k*37)*MW/2),y=Math.floor(h01(PROX*577+k*53)*MW);L.add(Math.min(MW-1,x)+','+y)}DEPOS[PROX]=L}
+{const o=mapOff(6),L=new Set([(o+4)+','+(o+3)]);const sh=(MW-MW0)/2;for(let k=0;L.size<7&&k<300;k++){const x=MW0/2+Math.floor(h01(PROX*911+k*37)*MW0/2),y=Math.floor(h01(PROX*577+k*53)*MW0);L.add((Math.min(MW0-1,x)+sh)+','+(y+sh))}DEPOS[PROX]=L}
 PORDER.push(PROX);   // the Proxima b tab comes last
 const proxDay=i=>{const[x]=tileXY(i);return x+mapOff(S.pl[PROX].size)<MW/2};
 
@@ -121,10 +121,11 @@ gateSprite();
 const _drawV61=drawV35;
 drawV35=function(pi){_drawV61(pi);
  if(pi===0&&gateIsOpen()){const e=gateAt();if(e){const[x,y]=tileXY(e.i),cx=x*TS+32,cy=TOP+y*TS+TS-86+44;for(let k=0;k<14;k++){const a=wt*1.6+k*.45,rr=(k*3.7+wt*9)%20;wx.globalAlpha=.7;R_(Math.round(cx+Math.cos(a)*rr),Math.round(cy+Math.sin(a)*rr),1,1,k%3?'#ffffff':'#f0abfc');wx.globalAlpha=1}}}
- if(pi===PROX&&S.pl[PROX].col){const p=S.pl[PROX],h=Math.max(0,MW/2-mapOff(p.size)),Y=TOP,Hh=p.size*TS;
-  wx.globalAlpha=.07;R_(0,Y,h*TS,Hh,'#ff9a6a');wx.globalAlpha=.32;R_(h*TS,Y,(p.size-h)*TS,Hh,'#0a0e28');wx.globalAlpha=1;
-  for(let yy=0;yy<Hh;yy+=6)R_(h*TS-1,Y+yy,2,3,'rgba(255,210,170,.45)');
-  for(let k=0;k<18;k++){const sx=h*TS+((k*53)%Math.max(1,(p.size-h)*TS)),sy=Y+((k*97)%Hh);wx.globalAlpha=.35+.3*Math.sin(wt*2+k);R_(sx,sy,1,1,'#ffffff');wx.globalAlpha=1}}};
+ // over the whole 40x40 world (Stage 6b): the left half of the world is day, the right half night
+ if(pi===PROX&&S.pl[PROX].col){const p=S.pl[PROX],o=mapOff(p.size),X0=-o*TS,Y=TOP-o*TS,Hh=MW*TS,h=MW/2;
+  wx.globalAlpha=.07;R_(X0,Y,h*TS,Hh,'#ff9a6a');wx.globalAlpha=.32;R_(X0+h*TS,Y,h*TS,Hh,'#0a0e28');wx.globalAlpha=1;
+  for(let yy=0;yy<Hh;yy+=6)R_(X0+h*TS-1,Y+yy,2,3,'rgba(255,210,170,.45)');
+  for(let k=0;k<60;k++){const sx=X0+h*TS+((k*53)%(h*TS)),sy=Y+((k*97)%Hh);wx.globalAlpha=.35+.3*Math.sin(wt*2+k);R_(sx,sy,1,1,'#ffffff');wx.globalAlpha=1}}};
 
 // ---------- Proxima b: solar by side, upkeep at night, the planet tab ----------
 const _mineTick61=mineTick;

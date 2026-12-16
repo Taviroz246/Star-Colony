@@ -4,13 +4,13 @@
 const fs=require('fs'),path=require('path');
 const root=path.join(__dirname,'..'),out=path.join(root,'preview');
 const FILES=['index.html','style.css','manifest.json','logo.png','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','favicon.ico','favicon-32.png',
- 'js/data.js','js/art.js','js/engine.js','js/ui.js','js/v31.js','js/v35.js','js/auto.js','js/problems.js','js/feel.js','js/craft.js','js/disaster.js','js/difficulty.js','js/worlds.js','js/links.js','js/districts.js','js/visitors.js','js/minigames.js','js/gate.js','js/mega.js','js/chapters.js','js/away.js','js/dev.js','js/intro.js','js/status.js'];
+ 'js/data.js','js/art.js','js/engine.js','js/ui.js','js/v31.js','js/v35.js','js/auto.js','js/problems.js','js/feel.js','js/craft.js','js/disaster.js','js/difficulty.js','js/worlds.js','js/links.js','js/districts.js','js/visitors.js','js/minigames.js','js/gate.js','js/mega.js','js/chapters.js','js/away.js','js/world.js','js/dev.js','js/intro.js','js/status.js'];
 const VER=(fs.readFileSync(path.join(root,'index.html'),'utf8').match(/GAME_VERSION='([^']+)'/)||[])[1]||'3.5.0';
 fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(path.join(out,'js'),{recursive:true});
 for(const f of FILES){let t=fs.readFileSync(path.join(root,f));
  if(f==='js/engine.js'){t=t.toString();const n=t.length;
   t=t.replace("'starcolony_save_backup'","'starcolony35p_save_backup'").replace("SAVE_KEY='starcolony_save'","SAVE_KEY='starcolony35p_save'")
-   .replace("ARCH_KEY='starcolony_save_31'","ARCH_KEY='starcolony35p_save_31'").replace("'starcolony_save_broken_'","'starcolony35p_save_broken_'");
+   .replace("ARCH_KEY='starcolony_save_31'","ARCH_KEY='starcolony35p_save_31'").replace("'starcolony_save_broken_'","'starcolony35p_save_broken_'").replace("MAP_BAK='starcolony_save_v2map'","MAP_BAK='starcolony35p_save_v2map'");
   if(/'starcolony_save/.test(t))throw new Error('engine.js still uses a live save key');}
  if(f==='index.html')t=t.toString().replace('<title>Star Colony</title>','<title>Star Colony 3.5 Preview</title>').replace('content="Star Colony">','content="SC 3.5 Preview">');
  if(f==='manifest.json'){const m=JSON.parse(t);m.name='Star Colony 3.5 Preview';m.short_name='SC Preview';m.id='./';m.start_url='./';m.scope='./';t=JSON.stringify(m,null,1)}

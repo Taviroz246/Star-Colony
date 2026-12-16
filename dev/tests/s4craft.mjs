@@ -1,6 +1,6 @@
 // Stage 3 crafting test. Usage: DEVS=phone,pc,hd,short node s4craft.mjs <gameDir> <outDir>
 import { serve, browser, open, startWith } from './s2lib.mjs';
-const MW = 20, [root, out] = process.argv.slice(2); const { srv, url } = await serve(root); const b = await browser(); let fails = 0;
+const MW = 40, [root, out] = process.argv.slice(2); const { srv, url } = await serve(root); const b = await browser(); let fails = 0;
 const check = (dev, name, ok, info = '') => { if (!ok) fails++; console.log(dev.padEnd(6), ok ? 'ok  ' : 'FAIL', name, info) };
 const SETUP = () => { const s = newState(); s.seen = window.GAME_VERSION; s.t = 600; s.nextEv = 1e9; s.music = false; s.sfx = false; s.cr = 30000; s.mi = 3000; s.pop = 60; s.stage = 3;
   s.tut = { extractor: 1, beam: 1 }; s.pl[0].size = 8; const g = s.pl[0].grid, put = (x, y, t, e = {}) => (g[y * MW + x] = Object.assign({ t, l: 1, dis: 0 }, e));

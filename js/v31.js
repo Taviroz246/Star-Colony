@@ -131,8 +131,9 @@ function layoutTap(i){const p=P(),g=p.grid[i];
  const L=[...lsel].map(j=>tileXY(j)),mx=Math.min(...L.map(a=>a[0])),my=Math.min(...L.map(a=>a[1])),[tx,ty]=tileXY(i),dx=tx-mx,dy=ty-my,n=p.size;
  if(!dx&&!dy)return;
  const moves=L.map(([x,y])=>({from:y*MW+x,to:(y+dy)*MW+(x+dx),x:x+dx,y:y+dy}));
- const bad=moves.find(m=>m.x<0||m.y<0||m.x>=n||m.y>=n||isVent(S.cur,m.to)||(p.grid[m.to]&&!lsel.has(m.to))||!!B[p.grid[m.from].t].dep!==isDepo(S.cur,m.x,m.y));
- if(bad){sfx('err');vibe(30);toast(bad.x<0||bad.y<0||bad.x>=n||bad.y>=n?'The group doesn\'t fit there. Part of it would leave the border.':!!B[p.grid[bad.from].t].dep!==isDepo(S.cur,bad.x,bad.y)?'Extractors must stay on crystal deposits, and only extractors can stand on them.':'Something is in the way there.');return}
+ const out=m=>m.x<0||m.y<0||m.x>=n||m.y>=n||(typeof isOpen==='function'&&!isOpen(S.cur,m.to));
+ const bad=moves.find(m=>out(m)||isVent(S.cur,m.to)||(p.grid[m.to]&&!lsel.has(m.to))||!!B[p.grid[m.from].t].dep!==isDepo(S.cur,m.x,m.y));
+ if(bad){sfx('err');vibe(30);toast(out(bad)?'The group doesn\'t fit there. Part of it would leave the open map.':!!B[p.grid[bad.from].t].dep!==isDepo(S.cur,bad.x,bad.y)?'Extractors must stay on crystal deposits, and only extractors can stand on them.':'Something is in the way there.');return}
  const objs=moves.map(m=>p.grid[m.from]);moves.forEach(m=>{p.grid[m.from]=null;delete popAt[S.cur+':'+m.from]});
  lsel.clear();moves.forEach((m,k)=>{p.grid[m.to]=objs[k];popAt[S.cur+':'+m.to]=wt;lsel.add(m.to)});
  sfx('build');vibe(20);wKey='';renderLBar();save()}

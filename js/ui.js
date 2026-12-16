@@ -133,11 +133,11 @@ $('bMis').onclick=()=>{
  modal(`<h2>${ic('goal')} Colony goals</h2>`+endGameHtml()+GOALS.map((m,i)=>`<div class="ml ${i<S.mis?'done':i===S.mis?'cur':''}"><span class="k">${i<S.mis?'✓':i+1}</span><span>${m[0]}<br><span class="rw">${costHtml(m[2])}</span></span></div>`).join('')+'<div class="row2"><button class="btn" data-close>Close</button></div>');
  bindEndGame();if(!S.won)setTimeout(()=>{const c=document.querySelector('.ml.cur');c&&c.scrollIntoView({block:'center'})},50)};
 $('bExp').onclick=()=>{const p=P(),pd=PD();if(!p.col){showColonize(S.cur);return}
- const e=EXP.find(x=>x.size>p.size);if(!e){toast(`${pd.n} is at maximum size`);return}
+ const e=EXP.find(x=>x.size>(p.core!==undefined?p.core:p.size));if(!e){toast(`${pd.n} is at maximum size`);return}
  if(S.stage<e.st){sfx('err');toast(`Reach ${STAGES[e.st].n} to expand to ${e.size}×${e.size}`);return}
  const cost=Math.round(e.cr*pd.fac);
  modal(`<h2>${ic('map')} Expand ${pd.n}</h2><p>Grow the build area to <b>${e.size}×${e.size}</b>.</p><div class="stats"><div>${ic('cr')}${fmt(cost)} credits</div></div><div class="row2"><button class="btn g" id="xY">Expand</button><button class="btn" data-close>Later</button></div>`);
- $('xY').onclick=()=>{if(S.cr<cost){sfx('err');toast('Not enough credits');return}S.cr-=cost;expandEven(S.cur,e.size);wKey='';resetView();sfx('stage');closeModal();renderRes();checkProgress();save()}};
+ $('xY').onclick=()=>{if(S.cr<cost){sfx('err');toast('Not enough credits');return}S.cr-=cost;if(p.core!==undefined)p.core=e.size;else expandEven(S.cur,e.size);wKey='';resetView();sfx('stage');closeModal();renderRes();checkProgress();save()}};
 $('bSpd').onclick=()=>{if(paused){paused=false;speed=1}else if(speed===1)speed=2;else if(speed===2)speed=3;else paused=true;renderBottom()};
 $('bMenu').onclick=()=>{
  modal(`<h2>${ic('gear')} Menu</h2>

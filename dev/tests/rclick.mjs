@@ -2,7 +2,7 @@
 // the browser menu is off on the game but works in text fields; left-click still builds. Phone: tap still builds.
 // Usage: DEVS=pc,hd,short,phone node rclick.mjs <gameDir>
 import { serve, browser, open, startWith } from './s2lib.mjs';
-const MW = 20, root = process.argv[2]; const { srv, url } = await serve(root); const b = await browser(); let fails = 0;
+const MW = 40, root = process.argv[2]; const { srv, url } = await serve(root); const b = await browser(); let fails = 0;
 const check = (dev, name, ok, info = '') => { if (!ok) fails++; console.log(dev.padEnd(6), ok ? 'ok  ' : 'FAIL', name, info) };
 for (const dev of (process.env.DEVS || 'pc,hd,short,phone').split(',')) {
   const touch = dev === 'phone';

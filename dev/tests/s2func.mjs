@@ -23,7 +23,7 @@ await E(() => {
 // --- placement ---
 const deps = await E(() => T.deps());
 check('Luna has deposits inside a 12x12 map', deps.length >= 2, JSON.stringify(deps));
-const start = await E(() => { const L = []; for (const k of window.__SC.v35.DEPOS[0]) { const [x, y] = k.split(',').map(Number); if (x >= 7 && x < 13 && y >= 7 && y < 13) L.push([x - 7, y - 7]) } return { luna: L, all: window.__SC.v35.DEPOS.map(D => [...D].length) } });
+const start = await E(() => { const L = [], o = mapOff(6); for (const k of window.__SC.v35.DEPOS[0]) { const [x, y] = k.split(',').map(Number); if (x >= o && x < o + 6 && y >= o && y < o + 6) L.push([x - o, y - o]) } return { luna: L, all: window.__SC.v35.DEPOS.map(D => [...D].length) } });
 check('Luna has a deposit inside the first 6x6 map', start.luna.length >= 1, JSON.stringify(start));
 const [d0, d1] = deps;
 check('Extractor on a non-deposit tile is refused', !(await E(() => T.build('ext', 0, 0))), await E(() => T.lastToast()));
@@ -114,9 +114,9 @@ const mars = await E(() => {
 check('Rare Metal Drill on a Mars deposit fills Storage; a Cargo Port ships it home', mars.ok && mars.stored > 20 && mars.noShipWithoutPort && mars.shipped > 10, JSON.stringify(mars));
 // --- save format 2 round trip ---
 const saved = await E(() => { S.cur = 0; save(); const j = JSON.parse(localStorage.getItem('starcolony_save')); return { v: j.v, beams: j.beams.length, under: JSON.stringify(j).includes('"_'), st: j.pl[0].grid.filter(g => g && g.t === 'store').map(g => +(g.st || 0).toFixed(1)) } });
-check('Save is format 2, keeps beams and Storage, no working fields', saved.v === 2 && saved.beams > 0 && !saved.under, JSON.stringify(saved));
+check('Save is format 3, keeps beams and Storage, no working fields', saved.v === 3 && saved.beams > 0 && !saved.under, JSON.stringify(saved));
 await p.reload(); await p.waitForTimeout(600);
 const re = await E(() => { const s = load(); return { v: s.v, beams: s.beams.length, st: s.pl[0].grid.filter(g => g && g.t === 'store').map(g => +(g.st || 0).toFixed(1)), cont: document.getElementById('bStart').textContent } });
-check('After a reload the colony loads with its beams and Storage', re.v === 2 && re.beams === saved.beams && JSON.stringify(re.st) === JSON.stringify(saved.st), JSON.stringify(re));
+check('After a reload the colony loads with its beams and Storage', re.v === 3 && re.beams === saved.beams && JSON.stringify(re.st) === JSON.stringify(saved.st), JSON.stringify(re));
 check('No page errors', p.errs.length === 0, p.errs.join(' | '));
 await ctx.close(); await b.close(); srv.close(); console.log(fails ? `${fails} FAILED` : 'all passed'); process.exit(fails ? 1 : 0);

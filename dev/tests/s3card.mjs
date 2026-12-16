@@ -1,6 +1,6 @@
 // Group 3 test: the docked building card. Usage: DEVS=phone,pc,hd,short node s3card.mjs <gameDir> <outDir>
 import { serve, browser, open, startWith } from './s2lib.mjs';
-const MW = 20, [root, out] = process.argv.slice(2); const { srv, url } = await serve(root); const b = await browser(); let fails = 0;
+const MW = 40, [root, out] = process.argv.slice(2); const { srv, url } = await serve(root); const b = await browser(); let fails = 0;
 const check = (dev, name, ok, info = '') => { if (!ok) fails++; console.log(dev.padEnd(6), ok ? 'ok  ' : 'FAIL', name, info) };
 for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   const touch = dev === 'phone';

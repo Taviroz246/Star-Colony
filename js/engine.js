@@ -9,12 +9,19 @@ function newState(){
 }
 // ---- save system (3.1+): versioned, migrated on load, with a backup copy ----
 // SAVE_V goes up whenever the save format changes; add a step to MIGRATE for each new version.
-const SAVE_KEY='starcolony_save',SAVE_BAK='starcolony_save_backup',SAVE_V=2;
+const SAVE_KEY='starcolony_save',SAVE_BAK='starcolony_save_backup',SAVE_V=3;
+// Stage 6b: before a format-2 save (20-wide grid) is moved to the 40-wide grid, a copy is kept here (Menu -> Backups)
+const MAP_BAK='starcolony_save_v2map';
 // 3.5 is a fresh start: a 3.1 save (format 1) is copied here on first open and a new colony begins. Never deleted.
 const ARCH_KEY='starcolony_save_31';
 const MIGRATE={
  // 1: 3.1. 2: 3.5 (beams, deposits, tutorials). Format-1 saves are archived, not migrated (3.5 is a fresh start).
- // Example for the future: 3:s=>{s.visitors=[]},
+ // 3: Stage 6b, the grid goes from 20 to 40 tiles wide. Tile numbers are re-counted (same x, y), Venus Platforms too,
+ // and deposit keys (absolute x,y on the 20-wide world) move 10 tiles, the new world's centre. Only 20-wide grids move.
+ 3:s=>{const sh=(MW-MW0)/2,re=i=>{i=+i;return Math.floor(i/MW0)*MW+i%MW0};
+  for(const p of s.pl){if(!p||!Array.isArray(p.grid)||p.grid.length!==MW0*MW0)continue;const g=new Array(MW*MW).fill(null);p.grid.forEach((b,i)=>{if(b)g[re(i)]=b});p.grid=g;
+   if(p.plat){const o={};for(const k in p.plat)o[re(k)]=p.plat[k];p.plat=o}
+   if(p.dep){const o={};for(const k in p.dep){const[x,y]=k.split(',').map(Number);o[(x+sh)+','+(y+sh)]=p.dep[k]}p.dep=o}}},
 };
 function saveData(){const c=Object.assign({},S);for(const k in c)if(k[0]==='_')delete c[k];c.v=SAVE_V;c.ver=window.GAME_VERSION;c.when=Date.now();return c}
 let lastBak=0;
@@ -30,6 +37,7 @@ function upgradeSave(s){if(!s||typeof s!=='object'||!Array.isArray(s.pl)||s.pl.l
 let loadNote='';
 function load(){for(const key of[SAVE_KEY,SAVE_BAK]){try{const t=localStorage.getItem(key);if(!t)continue;const raw=JSON.parse(t);
   if((raw.v||1)<2){if(!localStorage.getItem(ARCH_KEY))localStorage.setItem(ARCH_KEY,t);continue}   // 3.1 colony: archive it, start fresh
+  if(raw.v===2&&key===SAVE_KEY&&!localStorage.getItem(MAP_BAK))try{localStorage.setItem(MAP_BAK,t)}catch(e){}   // keep the 20-wide save before it moves
   const s=upgradeSave(raw);if(key===SAVE_BAK)loadNote='Your save had a problem, so the backup copy from a minute earlier was loaded.';return s}catch(e){try{localStorage.setItem('starcolony_save_broken_'+Date.now(),localStorage.getItem(key)||'')}catch(_){}}}return null}
 const P=()=>S.pl[S.cur],PD=()=>PLANETS[S.cur];
 const tileXY=i=>[i%MW,Math.floor(i/MW)];
@@ -38,7 +46,7 @@ const count=t=>{let n=0;each(g=>{if(g.t===t)n++});return n};
 const countOn=(pi,t)=>S.pl[pi].col?S.pl[pi].grid.filter(g=>g&&(!t||g.t===t)).length:0;
 const colonized=()=>S.pl.filter(p=>p.col).length;
 const trait=(pi,id)=>S.pl[pi].scan===id;
-const isVent=(pi,i)=>(pi===3&&!trait(3,'calm')&&i!==START&&h01(3*7777+i)<.1)||(pi===7&&!(S.pl[7].plat&&S.pl[7].plat[i]));
+const isVent=(pi,i)=>(pi===3&&!trait(3,'calm')&&i!==START&&h01(3*7777+lk(i))<.1)||(pi===7&&!(S.pl[7].plat&&S.pl[7].plat[i]));
 const pmod=(pi,t)=>{let m=PLANETS[pi].mod[t];if(m===undefined)m=1;if(pi===4&&t==='solar'&&trait(4,'clear'))m=.7;if(pi===7&&t==='solar'&&trait(7,'bright'))m*=1.25;if(pi===1&&MINING.has(t)&&trait(1,'rich'))m*=1.25;if(pi===2&&t==='farm'&&trait(2,'warm'))m*=1.2;if(pi===5&&t==='farm'&&trait(5,'lush'))m*=1.3;return m};
 const kmod=(pi,k)=>(pi===2&&k==='ice'&&trait(2,'deep'))||(pi===3&&k==='mag'&&trait(3,'crys'))||(pi===4&&k==='he'&&trait(4,'seas'))||(pi===5&&k==='bio'&&trait(5,'spore'))||(pi===6&&k==='grav'&&trait(6,'dense'))?1.5*(pi===6&&k==='grav'?1.5:1):(pi===6&&k==='grav'?1.5:1);
 const enMod=pi=>pi===3?1.5*(trait(3,'hot')?1.25:1):1;
@@ -109,7 +117,7 @@ function drawBg(ts){
 requestAnimationFrame(drawBg);
 
 // ================= CAMERA =================
-const wc=document.getElementById('world'),wx=wc.getContext('2d');
+const wc=document.getElementById('world');let wx=wc.getContext('2d');   // let: js/world.js draws the ground cache through it
 const view={s:1,z:0,cx:0,cy:0,ox:0,oy:0,dpr:1,ready:false};
 const G={x:0,y:0,w:1,h:1};
 if(window.ResizeObserver){let rq=0;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{if(typeof resizeWorld==='function')resizeWorld()})});setTimeout(()=>{ro.observe(wc);ro.observe(document.getElementById('gridwrap'))},0)}
@@ -216,6 +224,13 @@ function drawBuilding(g,i,ghost){const[tx,ty]=tileXY(i),sp=SPR[g.t],h=sp.height;
  else if(sp.fx)sp.fx((a,b,w,hh,c)=>R_(dx+a,dy+b,w,hh,c),i,g._dim?wt*.35:wt,g);
 }
 // drawRocket, drawWalker, decor, drawVent: js/art.js
+// one tile of ground: inside the map its terrain (and Venus Platforms); outside, scenery and then mist or darkness
+function groundTile(pi,p,n,x,y,live){const inside=x>=0&&x<n&&y>=0&&y<n,X=x*TS,Y=TOP+y*TS;
+  if(inside){const v=Math.floor(h01(pi*977+lk(y*MW+x))*4);wx.drawImage(TILES[pi][v],X,Y);if(pi===7&&p.plat&&p.plat[y*MW+x]&&typeof PLAT!=='undefined')wx.drawImage(PLAT,X,Y);if(p.core!==undefined&&typeof drawMist==='function')drawMist(pi,x,y,X,Y);if(live&&typeof tileUnder==='function')tileUnder(pi,x,y,X,Y);return}
+  const k=(y+60)*131+(x+60),v=Math.floor(h01(pi*977+k*7+3)*4);wx.drawImage(TILES[pi][v],X,Y);
+  if(isDepo(pi,x,y))wx.drawImage(DEPO,X,Y);else{const dv=h01(pi*5003+k*13+1);if(dv<.34)decor(pi,X,Y,dv*.55)}
+  if(typeof drawMist==='function'&&drawMist(pi,x,y,X,Y))return;                       // the rest of the 40x40 world: mist (js/world.js)
+  const dd=Math.max(x<0?-x:x>=n?x-n+1:0,y<0?-y:y>=n?y-n+1:0);R_(X,Y,TS,TS,`rgba(4,6,20,${Math.min(.5,.16+dd*.045).toFixed(3)})`)}
 function drawWorld(){
  const p=P(),pi=S.cur,n=p.size;if(!view.ready)resetView();clampView();
  wx.setTransform(1,0,0,1,0,0);wx.clearRect(0,0,wc.width,wc.height);wx.imageSmoothingEnabled=false;
@@ -224,17 +239,18 @@ function drawWorld(){
  const X0=Math.floor(-view.ox/view.s/TS)-1,X1=Math.ceil((wc.width-view.ox)/view.s/TS)+1,Y0=Math.floor((-view.oy/view.s-TOP)/TS)-2,Y1=Math.ceil(((wc.height-view.oy)/view.s-TOP)/TS)+2;
  const x0=Math.max(0,X0),x1=Math.min(n,X1),y0=Math.max(0,Y0),y1=Math.min(n,Y1);
  // seamless world: the planet continues past the colony border to every screen edge (scenery only)
- for(let y=Y0;y<Y1;y++)for(let x=X0;x<X1;x++){const inside=x>=0&&x<n&&y>=0&&y<n,X=x*TS,Y=TOP+y*TS;
-  if(inside){const v=Math.floor(h01(pi*977+y*MW+x)*4);wx.drawImage(TILES[pi][v],X,Y);if(pi===7&&p.plat&&p.plat[y*MW+x]&&typeof PLAT!=='undefined')wx.drawImage(PLAT,X,Y);if(typeof tileUnder==='function')tileUnder(pi,x,y,X,Y);continue}
-  const k=(y+60)*131+(x+60),v=Math.floor(h01(pi*977+k*7+3)*4);wx.drawImage(TILES[pi][v],X,Y);
-  if(isDepo(pi,x,y))wx.drawImage(DEPO,X,Y);else{const dv=h01(pi*5003+k*13+1);if(dv<.34)decor(pi,X,Y,dv*.55)}
-  const dd=Math.max(x<0?-x:x>=n?x-n+1:0,y<0?-y:y>=n?y-n+1:0);R_(X,Y,TS,TS,`rgba(4,6,20,${Math.min(.5,.16+dd*.045).toFixed(3)})`)}
- for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=y*MW+x;if(p.grid[i])continue;if(isVent(pi,i)){drawVent(x*TS,TOP+y*TS,i);continue}if(isDepo(pi,x,y)){wx.drawImage(DEPO,x*TS,TOP+y*TS);continue}const v=h01(pi*5003+i);if(v<.2)decor(pi,x*TS,TOP+y*TS,v)}
+ // the ground (and the mist) comes from a cache drawn once (js/world.js groundCache); tiles past it are drawn here
+ // past the cache (only seen zoomed far out) the ground is one flat, dark colour
+ const gc=typeof groundCache==='function'?groundCache(pi):null;
+ if(gc){if(X0<gc.x0||Y0<gc.y0||X1>gc.x1||Y1>gc.y1)R_(X0*TS,TOP+Y0*TS,(X1-X0)*TS,(Y1-Y0)*TS,gc.far);wx.drawImage(gc.c,gc.x0*TS,TOP+gc.y0*TS);
+  for(let y=Math.max(0,Y0);y<Math.min(n,Y1);y++)for(let x=Math.max(0,X0);x<Math.min(n,X1);x++)if(typeof tileUnder==='function')tileUnder(pi,x,y,x*TS,TOP+y*TS)}
+ else for(let y=Y0;y<Y1;y++)for(let x=X0;x<X1;x++)groundTile(pi,p,n,x,y,true)
+ for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=y*MW+x;if(p.grid[i]||(p.core!==undefined&&!isOpen(pi,i)))continue;if(isVent(pi,i)){drawVent(x*TS,TOP+y*TS,i);continue}if(isDepo(pi,x,y)){wx.drawImage(DEPO,x*TS,TOP+y*TS);continue}const v=h01(pi*5003+lk(i));if(v<.2)decor(pi,x*TS,TOP+y*TS,v)}
  // soft glowing colony border
- {const a=.35+.15*Math.sin(wt*1.6),W=n*TS,H=n*TS,c=PLANETS[pi].glow;wx.globalAlpha=a*.35;wx.strokeStyle=c;wx.lineWidth=3;wx.strokeRect(-1.5,TOP-1.5,W+3,H+3);wx.globalAlpha=a;wx.lineWidth=1;wx.strokeStyle='#dff6ff';wx.strokeRect(-.5,TOP-.5,W+1,H+1);wx.globalAlpha=1}
+ {const bn=p.core!==undefined?p.core:n,B0=(n-bn)/2*TS,a=.35+.15*Math.sin(wt*1.6),W=bn*TS,H=bn*TS,c=PLANETS[pi].glow;wx.globalAlpha=a*.35;wx.strokeStyle=c;wx.lineWidth=3;wx.strokeRect(B0-1.5,TOP+B0-1.5,W+3,H+3);wx.globalAlpha=a;wx.lineWidth=1;wx.strokeStyle='#dff6ff';wx.strokeRect(B0-.5,TOP+B0-.5,W+1,H+1);wx.globalAlpha=1}
  if(!p.col){R_(0,TOP,n*TS,n*TS,'rgba(5,6,15,.55)');return}
  const placing=sel||moving!==null||(layoutMode&&lsel.size>0),pulse=.35+.25*Math.sin(wt*5);
- if(placing){wx.fillStyle=`rgba(125,255,176,${pulse.toFixed(2)})`;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=y*MW+x;if((p.grid[i]&&!lsel.has(i))||isVent(pi,i))continue;const X=x*TS,Y=TOP+y*TS;wx.fillRect(X+U,Y+U,TS-2*U,U);wx.fillRect(X+U,Y+TS-2*U,TS-2*U,U);wx.fillRect(X+U,Y+U,U,TS-2*U);wx.fillRect(X+TS-2*U,Y+U,U,TS-2*U)}}
+ if(placing){wx.fillStyle=`rgba(125,255,176,${pulse.toFixed(2)})`;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=y*MW+x;if((p.grid[i]&&!lsel.has(i))||isVent(pi,i)||(p.core!==undefined&&!isOpen(pi,i)))continue;const X=x*TS,Y=TOP+y*TS;wx.fillRect(X+U,Y+U,TS-2*U,U);wx.fillRect(X+U,Y+TS-2*U,TS-2*U,U);wx.fillRect(X+U,Y+U,U,TS-2*U);wx.fillRect(X+TS-2*U,Y+U,U,TS-2*U)}}
  const D=[];
  for(const i of bldList()){const[x,y]=tileXY(i);if(x>=x0-1&&x<x1+1&&y>=y0-1&&y<y1+2)D.push({y:TOP+y*TS+TS,b:i})}
  for(const w of walkers)D.push({y:w.y+(w.k==='d'?20*U:0),w});

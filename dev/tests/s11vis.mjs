@@ -1,6 +1,6 @@
 // Stage 5a: visitors, requests, reputation, specialists. Usage: DEVS=phone,pc,hd,short node s11vis.mjs <gameDir> <outDir>
 import { serve, browser, open, startWith } from './s2lib.mjs';
-const MW = 20, [root, out] = process.argv.slice(2); const { srv, url } = await serve(root); const b = await browser(); let fails = 0;
+const MW = 40, [root, out] = process.argv.slice(2); const { srv, url } = await serve(root); const b = await browser(); let fails = 0;
 const check = (dev, name, ok, info = '') => { if (!ok) fails++; console.log(dev.padEnd(6), ok ? 'ok  ' : 'FAIL', name, info) };
 const SETUP = () => { const s = newState(); s.seen = window.GAME_VERSION; s.t = 600; s.nextEv = 1e9; s.music = false; s.sfx = false; s.cr = 5000; s.mi = 400; s.pop = 30; s.stage = 0; s.hap = 60;
   s.tut = Object.fromEntries(Object.keys(TUTS).map(k => [k, 1])); delete s.tut.visitor; delete s.tut.request; let id = 1;

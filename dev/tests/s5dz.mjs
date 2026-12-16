@@ -1,6 +1,6 @@
 // Stage 3 disasters test. Usage: DEVS=phone,pc,hd,short node s5dz.mjs <gameDir> <outDir>
 import { serve, browser, open, startWith } from './s2lib.mjs';
-const MW = 20, [root, out] = process.argv.slice(2); const { srv, url } = await serve(root); const b = await browser(); let fails = 0;
+const MW = 40, [root, out] = process.argv.slice(2); const { srv, url } = await serve(root); const b = await browser(); let fails = 0;
 const check = (dev, name, ok, info = '') => { if (!ok) fails++; console.log(dev.padEnd(6), ok ? 'ok  ' : 'FAIL', name, info) };
 const SETUP = () => { const s = newState(); s.seen = window.GAME_VERSION; s.t = 900; s.nextEv = 1e9; s.music = false; s.sfx = false; s.cr = 60000; s.mi = 9000; s.pop = 60; s.stage = 4; s.hull = 50; s.circ = 50;
   s.tut = Object.fromEntries(Object.keys(TUTS).map(k => [k, 1])); delete s.tut.disaster; s.pl[0].size = 8; let id = 1;
@@ -18,7 +18,7 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   const rules = await E(() => { const st = S.stage, t = S.t, r = []; for (const k of [0, 1, 2]) { S.stage = k; r.push(window.__SC.dz.disasterStart()) } S.stage = 3; S.t = 60; let sc = 0; for (let n = 0; n < 20 && !sc; n++) sc = window.__SC.dz.disasterStart(); S._dz = null; S.stage = st; S.t = t; return { early: r, sc } });
   check(dev, 'No disasters in Outpost, Colony or Settlement; they start at Star City (even early in the game)', rules.early.every(v => v === 0) && rules.sc === 1, JSON.stringify(rules));
   // ---- the warning ----
-  await E(z => { S._dz = { k: 'meteor', pi: 0, c: 5 * 20 + 4 + 0 * 0 + 80 - 80 + 0, tiles: [] }; S._dz = null; S._dz = { k: 'meteor', pi: 0, c: 4 * 20 + 5, tiles: z, at: S.t + 20 }; paused = false }, zone(4 * MW + 5));
+  await E(z => { S._dz = { k: 'meteor', pi: 0, c: 5 * MW + 4 + 0 * 0 + 80 - 80 + 0, tiles: [] }; S._dz = null; S._dz = { k: 'meteor', pi: 0, c: 4 * MW + 5, tiles: z, at: S.t + 20 }; paused = false }, zone(4 * MW + 5));
   await p.waitForTimeout(2600);
   const w = await E(() => { const b = document.getElementById('dwarn'); return { vis: b && getComputedStyle(b).display !== 'none', txt: b && b.textContent, tut: window.__SC.v35.tut && window.__SC.v35.tut.id } });
   check(dev, 'Warning banner with a countdown ("Meteor shower on Luna in …s")', w.vis && /Meteor shower on Luna in \d+s/.test(w.txt), w.txt && w.txt.slice(0, 60));
@@ -50,7 +50,7 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   check(dev, 'Repair (from the badge) costs credits, brings it back online', /Repair/.test(rp.txt) && !rp2.dmg && rp2.dis <= 0 && Math.abs(rp.cr0 - rp2.cr - rp.c.cr) < 30 && rp.c.circ === 1 && !rp2.open, JSON.stringify({ c: rp.c, txt: rp.txt, ...rp2 }));
   await E(() => { for (const i of [3 * MW + 4, 5 * MW + 6]) window.__SC.dz.fixBuilding(i) });
   // ---- a Shield Generator protects within 3 tiles ----
-  const sh = await E(z => { sel = 'shield'; tileClick(4 * MW + 2); sel = null; renderBuild(); tick(.1); S._dz = { k: 'meteor', pi: 0, c: 4 * 20 + 5, tiles: z, at: S.t + .05 }; tick(.1); const G = P().grid;
+  const sh = await E(z => { sel = 'shield'; tileClick(4 * MW + 2); sel = null; renderBuild(); tick(.1); S._dz = { k: 'meteor', pi: 0, c: 4 * MW + 5, tiles: z, at: S.t + .05 }; tick(.1); const G = P().grid;
     return { built: G[4 * MW + 2] && G[4 * MW + 2].t, lab: !!G[4 * MW + 5].dmg, hab: !!G[3 * MW + 4].dmg, solar: !!G[5 * MW + 6].dmg, toast: [...document.querySelectorAll('.toast')].map(t => t.textContent).join('|') } }, zone(4 * MW + 5));
   check(dev, 'Shield Generator: buildings within 3 tiles are safe, farther ones are hit', sh.built === 'shield' && !sh.lab && !sh.hab && sh.solar && /3 saved by shields/.test(sh.toast), JSON.stringify(sh).slice(0, 160));
   await E(() => window.__SC.dz.fixBuilding(5 * MW + 6));
@@ -58,14 +58,14 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   const du = await E(() => { S.pl[1].col = true; S.pl[2].col = true; const r = window.__SC.dz.disasterStart('dust'); const z = S._dz; S._dz.at = S.t + .05; tick(.1); return { r, k: z.k, dust: S.dust } });
   check(dev, 'Mars dust storm: warned, then Martian solar stops for 35s', du.r === 1 && du.k === 'dust' && du.dust > 34, JSON.stringify(du));
   const ic = await E(() => { const G = S.pl[2].grid; G[2 * MW + 2] = { t: 'hab', l: 1, dis: 0, id: 900 }; G[2 * MW + 3] = { t: 'farm', l: 1, dis: 0, id: 901 }; G[5 * MW + 5] = { t: 'farm', l: 1, dis: 0, id: 902 };
-    S._dz = { k: 'ice', pi: 2, c: 2 * 20 + 2, tiles: [2 * 20 + 1, 2 * 20 + 2, 2 * 20 + 3], at: S.t + .05 }; tick(.1); return [G[2 * MW + 2].dmg, G[2 * MW + 3].dmg, G[5 * MW + 5].dmg] });
+    S._dz = { k: 'ice', pi: 2, c: 2 * MW + 2, tiles: [2 * MW + 1, 2 * MW + 2, 2 * MW + 3], at: S.t + .05 }; tick(.1); return [G[2 * MW + 2].dmg, G[2 * MW + 3].dmg, G[5 * MW + 5].dmg] });
   check(dev, 'Europa ice crack damages the buildings on the line only', ic[0] && ic[1] && !ic[2], JSON.stringify(ic));
   // ---- Io eruption: ruins; rebuild at half cost, same level ----
-  const er = await E(() => { S.pl[3].col = true; const p = S.pl[3], n = p.size; let v = -1; for (let y = 1; y < n - 1 && v < 0; y++)for (let x = 1; x < n - 1; x++)if (isVent(3, y * 20 + x)) { v = y * 20 + x; break }
+  const er = await E(() => { S.pl[3].col = true; const p = S.pl[3], n = p.size; let v = -1; for (let y = 1; y < n - 1 && v < 0; y++)for (let x = 1; x < n - 1; x++)if (isVent(3, y * MW + x)) { v = y * MW + x; break }
     if (v < 0) return { v };
-    const [x, y] = tileXY(v); p.grid[(y) * 20 + x - 1] = { t: 'hab', l: 2, dis: 0, id: 950 }; p.grid[(y - 1) * 20 + x] = { t: 'farm', l: 1, dis: 0, id: 951 };
+    const [x, y] = tileXY(v); p.grid[(y) * MW + x - 1] = { t: 'hab', l: 2, dis: 0, id: 950 }; p.grid[(y - 1) * MW + x] = { t: 'farm', l: 1, dis: 0, id: 951 };
     const plan = window.__SC.dz.dzPlan('erupt'); const R = Math.random; Math.random = () => .1; S._dz = { k: 'erupt', pi: 3, c: v, tiles: plan.tiles, at: S.t + .05 }; tick(.1); Math.random = R;
-    const h = p.grid[y * 20 + x - 1]; return { v, planned: plan.c === v || true, ruin: !!h.ruin, l: h.l, prob: (probScan(), h._prob) } });
+    const h = p.grid[y * MW + x - 1]; return { v, planned: plan.c === v || true, ruin: !!h.ruin, l: h.l, prob: (probScan(), h._prob) } });
   check(dev, 'Io eruption leaves a ruin (same level kept), with the ruin badge', er.ruin && er.l === 2 && er.prob === 'ruin', JSON.stringify(er));
   await E(() => { S.cur = 3; renderAll(); paused = true; const [x, y] = tileXY(window.__SC.S.pl[3].grid.findIndex(g => g && g.ruin)); view.cx = x * TS; view.cy = TOP + y * TS; clampView(); paused = false }); await p.waitForTimeout(800);
   await p.screenshot({ path: `${out}/d-${dev}-ruin.png` }); await E(() => { paused = true });
