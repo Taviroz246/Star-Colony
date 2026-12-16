@@ -21,8 +21,8 @@ let lastBak=0;
 const saveJSON=o=>JSON.stringify(o,(k,v)=>k[0]==='_'?undefined:v);
 function save(){try{const j=saveJSON(saveData());localStorage.setItem(SAVE_KEY,j);if(Date.now()-lastBak>60000){lastBak=Date.now();localStorage.setItem(SAVE_BAK,j)}}catch(e){}}
 window.__saveNow=()=>{if(started)save()};
-function upgradeSave(s){if(!s||typeof s!=='object'||!Array.isArray(s.pl)||(s.pl.length!==6&&s.pl.length!==PLANETS.length))throw new Error('bad save');
- while(s.pl.length<PLANETS.length)s.pl.push(newPlanet(s.pl.length));                // Ceres and Venus (3.5) join older saves
+function upgradeSave(s){if(!s||typeof s!=='object'||!Array.isArray(s.pl)||s.pl.length<6||s.pl.length>PLANETS.length)throw new Error('bad save');
+ while(s.pl.length<PLANETS.length)s.pl.push(newPlanet(s.pl.length));                // Ceres, Venus and Proxima b (3.5) join older saves
  let v=s.v||1;while(v<SAVE_V){v++;if(MIGRATE[v])MIGRATE[v](s)}s.v=SAVE_V;
  const base=newState();for(const k in base)if(s[k]===undefined)s[k]=base[k];
  s.pl.forEach((p,i)=>{const b=newPlanet(i);for(const k in b)if(p[k]===undefined)p[k]=b[k];if(p.grid.length!==MW*MW)throw new Error('bad grid')});
@@ -423,7 +423,7 @@ function checkProgress(){
  const m=GOALS[S.mis];
  if(m&&m[1]()){for(const k in m[2])S[k]+=m[2][k];S.mis++;sfx('goal');vibe(50);toast(`<b>Goal complete!</b><br>${m[0]}`)}
  rankCheck();
- if(!S.won&&count('gate')){S.won=true;sfx('stage');
+ if(!S.won&&(typeof gateIsOpen==='function'?gateIsOpen():count('gate'))){S.won=true;sfx('stage');if(typeof gateOpened==='function'){gateOpened();return}
   setTimeout(()=>modal(`<h2>${img('gate')} The Warp Gate is open!</h2><p>Your civilization of <b>${fmt(S.pop)}</b> across ${colonized()} worlds has reached the stars after ${Math.floor(S.t/60)} minutes of game time.</p><p>You can keep building as long as you like.</p><div class="row2"><button class="btn g" data-close>Keep playing</button></div>`),800)}
 }
 

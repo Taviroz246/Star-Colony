@@ -41,16 +41,16 @@ const PLANETS=[
  {id:'mars',n:'Mars',col:'#d2643a',glow:'#ff7a45',mod:{mine:1.5,drill:1.5,harv:1.5,quant:1.5,rmx:1.5,solar:.7,farm:.6},cost:{cr:3000,mi:400},st:2,fac:1.5,u:'rm',d:'Mining +50%, solar -30%, farms -40%. Source of Rare Metals.',
   t:{a:'#9a4a2c',b:'#90442a',sp:['#b25a36','#7a3622','#a5502f'],cliff:['#6a2e1b','#4a1f12']},
   traits:[['rich','Rich veins','Mining on Mars +25%'],['stable','Stable crust','No dust storms on Mars'],['ruins','Ancient ruins','One-time +200 research']]},
- {id:'europa',n:'Europa',col:'#bfe6ff',glow:'#7fd0ff',mod:{solar:0,oxy:2,farm:1.3},cost:{cr:15000,mi:2000},st:3,fac:2,u:'ice',d:'No sunlight, oxygen x2, farms +30%. Source of Cryo Ice.',
+ {id:'europa',n:'Europa',col:'#bfe6ff',glow:'#7fd0ff',mod:{solar:0,oxy:2,farm:1.3},cost:{cr:8000,mi:1000},st:2,fac:2,u:'ice',d:'No sunlight, oxygen x2, farms +30%. Source of Cryo Ice.',
   t:{a:'#9fc7dd',b:'#97bfd6',sp:['#c9e6f5','#7fa9c2','#b3d6ea'],cliff:['#6f97b0','#4f7489']},
   traits:[['deep','Deep ice','Cryo Ice output +50%'],['warm','Warm vents','Farms on Europa +20%'],['ruins','Frozen ruins','One-time +300 research']]},
- {id:'io',n:'Io',col:'#e8c547',glow:'#ffcf4a',mod:{},cost:{cr:30000,mi:4000,rm:100},st:4,fac:2.5,u:'mag',d:'Volcanic: energy buildings +50%, but lava vents block some tiles. Source of Magma Crystals.',
+ {id:'io',n:'Io',col:'#e8c547',glow:'#ffcf4a',mod:{},cost:{cr:18000,mi:2500,rm:100},st:3,fac:2.5,u:'mag',d:'Volcanic: energy buildings +50%, but lava vents block some tiles. Source of Magma Crystals.',
   t:{a:'#3e3238',b:'#382d33',sp:['#d9c24a','#2a2228','#5a4a52'],cliff:['#2a2228','#1b1418']},
   traits:[['calm','Calm crust','No lava vents'],['hot','Hot core','Energy on Io +25% more'],['crys','Crystal fields','Magma Crystal output +50%']]},
- {id:'titan',n:'Titan',col:'#e0a84a',glow:'#ffb347',mod:{solar:.3},cost:{cr:60000,mi:8000,rs:800},st:4,fac:3,u:'he',d:'Thick haze (-70% solar). Source of Helium-3.',
+ {id:'titan',n:'Titan',col:'#e0a84a',glow:'#ffb347',mod:{solar:.3},cost:{cr:25000,mi:3500,rs:400},st:3,fac:3,u:'he',d:'Thick haze (-70% solar). Source of Helium-3.',
   t:{a:'#8a6a34',b:'#826330',sp:['#a07c3e','#6b5226','#94733a'],cliff:['#5e4822','#433318']},
   traits:[['seas','Deep seas','Helium-3 output +50%'],['clear','Clear skies','Solar on Titan works at 70%'],['ruins','Sunken ruins','One-time +500 research']]},
- {id:'gaia',n:'Gaia',col:'#4fbf7a',glow:'#6fe39a',mod:{farm:1.5},cost:{cr:120000,mi:15000,ice:200,mag:150},st:5,fac:3.5,u:'bio',d:'A garden world: farms +50%, +10 happiness, housing +20%. Source of Bio-Spores.',
+ {id:'gaia',n:'Gaia',col:'#4fbf7a',glow:'#6fe39a',mod:{farm:1.5},cost:{cr:50000,mi:7000,ice:200,mag:150},st:4,fac:3.5,u:'bio',d:'A garden world: farms +50%, +10 happiness, housing +20%. Source of Bio-Spores.',
   t:{a:'#3f7d3a',b:'#3a7536',sp:['#5aa54f','#2f6129','#ffd447'],cliff:['#5a4026','#3d2a18']},
   traits:[['lush','Lush meadows','Farms on Gaia +30% more'],['kind','Gentle climate','+5 more happiness'],['spore','Spore blooms','Bio-Spore output +50%']]},
  {id:'ceres',n:'Ceres',col:'#9a8f86',glow:'#c9b8e6',mod:{},cost:{cr:6000,mi:800},st:2,fac:1.6,u:'grav',d:'Low gravity: buildings cost 20% fewer minerals. The richest crystals (mining +50%, deposits hold twice as much), but meteor showers twice as often. Source of Graviton Ore.',
@@ -58,7 +58,10 @@ const PLANETS=[
   traits:[['dense','Dense veins','Graviton Ore output +50% more'],['quiet','Quiet orbit','Meteor showers no more often than elsewhere'],['ruins','Old mining base','One-time +250 research']]},
  {id:'venus',n:'Venus',col:'#e8c070',glow:'#ffd27a',mod:{solar:1.5},cost:{cr:40000,mi:5000,rm:100},st:4,fac:2.8,u:'sulf',d:'Floating platforms above acid clouds: lay Platforms before building. Corrosion: double upkeep. Solar +50%. Source of Cloud Sulfur.',
   t:{a:'#ead6a4',b:'#e4cf9c',sp:['#f8ecd0','#d6bd84','#f0dfb2'],cliff:['#c4a46a','#9a7c44']},
-  traits:[['still','Still winds','Corrosion: upkeep only +50%'],['bright','Bright skies','Solar on Venus +25% more'],['ruins','Sky ruins','One-time +400 research']]}
+  traits:[['still','Still winds','Corrosion: upkeep only +50%'],['bright','Bright skies','Solar on Venus +25% more'],['ruins','Sky ruins','One-time +400 research']]},
+ {id:'proxima',n:'Proxima b',col:'#c8605a',glow:'#ff9a7a',mod:{},cost:{cr:150000,mi:20000,circ:40},st:6,fac:3.4,u:'shd',d:'Beyond the Warp Gate. Tidally locked: one side always faces its red sun. Day side (left): solar ×2, too hot for farms. Night side (right): no solar, double upkeep, and the only Starlight Shard deposits.',
+  t:{a:'#6a4a52',b:'#634450',sp:['#8a6068','#4a3440','#7a5660'],cliff:['#45303a','#2c1f28']},
+  traits:[['bright','Blazing day side','Day-side solar ×2.5 instead of ×2'],['mild','Mild night','Night-side upkeep ×1.5 instead of ×2'],['ruins','Alien probe','One-time +800 research']]}
 ];
 const B={
  plat:{n:'Platform',cost:{cr:50},st:4,pl:'venus',d:'A floating deck over the clouds of Venus. Every building there stands on one.'},
@@ -79,7 +82,7 @@ const B={
  med:{n:'Med Bay',cost:{cr:350,mi:50},hap:8,en:-1,jobs:3,st:2,d:'Keeps colonists healthy and happy.'},
  refin:{n:'Refinery',cost:{cr:2000,mi:250},en:-4,jobs:4,st:3,d:'Refines its planet\'s crystal, beamed in, into a material for the whole colony: 2 crystals make 1.'},
  fab:{n:'Fabricator',cost:{cr:2500,mi:300},en:-5,jobs:5,st:3,d:'Makes parts from materials in colony stock: Circuits, Hull Plates or Cryo Cores.'},
- shield:{n:'Shield Generator',cost:{cr:5000,mi:800,hull:10},en:-6,jobs:3,st:4,d:'Protects every building within 3 tiles from meteor showers and eruptions while it has power.'},
+ shield:{n:'Shield Generator',cost:{cr:5000,mi:800,hull:10},en:-6,jobs:3,st:3,d:'Protects every building within 3 tiles from meteor showers and eruptions while it has power.'},
  wh:{n:'Warehouse',cost:{cr:250,mi:40},en:-1,jobs:1,st:1,d:'Room for more minerals and refined materials. More room at each level.'},
  gravx:{n:'Graviton Drill',cost:{cr:1500,mi:150},en:-4,jobs:4,st:2,pl:'ceres',dep:1,mine:1.2,d:'Advanced extractor: mines a Ceres deposit 3x faster. Ceres only. Beam to Storage; a Cargo Port ships it home.'},
  sulfx:{n:'Sulfur Skimmer',cost:{cr:6000,mi:600},en:-5,jobs:5,st:4,pl:'venus',dep:1,mine:1.2,d:'Advanced extractor: skims Cloud Sulfur from a Venus deposit 3x faster. Venus only.'},
@@ -92,19 +95,19 @@ const B={
  port:{n:'Spaceport',cost:{cr:1800,mi:300,rm:20},p:{cr:28},hap:5,en:-5,jobs:10,st:3,d:'Interstellar trade hub.'},
  uni:{n:'Star Academy',cost:{cr:1500,mi:250,ice:20},p:{rs:3},hap:4,en:-4,jobs:8,st:3,d:'Advanced research.'},
  harv:{n:'Asteroid Harvester',cost:{cr:2800,mi:350,rm:40},p:{mi:15},en:-8,jobs:8,st:3,d:'Orbital ship that strips asteroids. Minerals tier 3.'},
- ice:{n:'Ice Harvester',cost:{cr:2000,mi:250},p:{ox:20,fo:8},en:-4,jobs:5,st:3,pl:'europa',dep:1,mine:1.2,d:'Advanced extractor on a Europa deposit: mines Cryo Ice 3x faster and melts ice into oxygen and water. Europa only.'},
+ ice:{n:'Ice Harvester',cost:{cr:2000,mi:250},p:{ox:20,fo:8},en:-4,jobs:5,st:2,pl:'europa',dep:1,mine:1.2,d:'Advanced extractor on a Europa deposit: mines Cryo Ice 3x faster and melts ice into oxygen and water. Europa only.'},
  terra:{n:'Terraformer',cost:{cr:4000,mi:600,ice:60},p:{ox:35,fo:35},en:-10,jobs:8,st:4,d:'Massive oxygen and food.'},
  spire:{n:'Sky Spire',cost:{cr:6000,mi:800,rm:60},cap:200,en:-8,st:4,d:'A gleaming tower housing 200.'},
  gex:{n:'Galactic Exchange',cost:{cr:12000,mi:1500,mag:40},p:{cr:60},hap:4,en:-8,jobs:14,st:4,d:'Trades across the system. Income tier 4.'},
  qins:{n:'Quantum Institute',cost:{cr:10000,mi:1500,ice:60},p:{rs:9},hap:3,en:-8,jobs:12,st:4,d:'Research tier 4.'},
  quant:{n:'Quantum Extractor',cost:{cr:9000,mi:1200,rs:300,mag:80},p:{mi:60},en:-25,jobs:12,st:4,d:'Pulls matter from folded space. Minerals tier 4.'},
- magx:{n:'Magma Tap',cost:{cr:8000,mi:1000},p:{},en:10,jobs:8,st:4,pl:'io',dep:1,mine:1.2,d:'Advanced extractor on an Io deposit: mines Magma Crystals 3x faster and gives geothermal energy. Io only.'},
- he3:{n:'He-3 Extractor',cost:{cr:12000,mi:1500},p:{},en:-10,jobs:10,st:4,pl:'titan',dep:1,mine:1.2,d:'Advanced extractor on a Titan deposit: siphons Helium-3 3x faster. Titan only.'},
+ magx:{n:'Magma Tap',cost:{cr:8000,mi:1000},p:{},en:10,jobs:8,st:3,pl:'io',dep:1,mine:1.2,d:'Advanced extractor on an Io deposit: mines Magma Crystals 3x faster and gives geothermal energy. Io only.'},
+ he3:{n:'He-3 Extractor',cost:{cr:12000,mi:1500},p:{},en:-10,jobs:10,st:3,pl:'titan',dep:1,mine:1.2,d:'Advanced extractor on a Titan deposit: siphons Helium-3 3x faster. Titan only.'},
  ring:{n:'Orbital Ring',cost:{cr:25000,mi:3000,bio:80},cap:600,hap:5,en:-15,st:5,d:'A floating ring city housing 600.'},
  anti:{n:'Antimatter Plant',cost:{cr:30000,mi:4000,he:150},p:{he:-.3},en:250,jobs:12,hap:-4,st:5,d:'Burns Helium-3 for enormous power.'},
- biox:{n:'Spore Garden',cost:{cr:20000,mi:2000},p:{fo:15},en:-6,jobs:8,hap:3,st:5,pl:'gaia',dep:1,mine:1.2,d:'Advanced extractor on a Gaia deposit: cultivates Bio-Spores 3x faster and grows food. Gaia only.'},
+ biox:{n:'Spore Garden',cost:{cr:20000,mi:2000},p:{fo:15},en:-6,jobs:8,hap:3,st:4,pl:'gaia',dep:1,mine:1.2,d:'Advanced extractor on a Gaia deposit: cultivates Bio-Spores 3x faster and grows food. Gaia only.'},
  dyson:{n:'Dyson Ring',cost:{cr:60000,mi:8000,rs:1500},en:800,hap:20,st:5,wonder:1,d:'A wonder of engineering around the sun.'},
- gate:{n:'Warp Gate',cost:{cr:250000,mi:40000,rs:6000,he:1500,bio:500,mag:300,ice:300,rm:300},hap:30,st:6,wonder:1,d:'Opens a path to the stars. Building it wins the game.'}
+ gate:{n:'Warp Gate',cost:{cr:25000,mi:4000},hap:10,st:5,wonder:1,pl:'luna',d:'Opens a path to the stars, built in 5 stages (js/gate.js). It needs a free 2×2 space on Luna. Start each stage, then beam in the crystals it asks for; the last, Ignition, needs the Galactic Hub.'}
 };
 const LM=[0,1,1.8,2.8];
 const STAGES=[

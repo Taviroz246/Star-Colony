@@ -1,7 +1,7 @@
 {
  "name": "Star Colony 3.5 Preview",
  "short_name": "SC Preview",
- "description": "A pixel-art space colony builder across six planets.",
+ "description": "A pixel-art space colony builder across nine worlds.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
