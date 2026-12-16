@@ -3,7 +3,7 @@ let S,sel=null,speed=1,paused=false,started=false,moving=null,openIdx=null,layou
 const START=2*MW+2;
 function newPlanet(i){const p={grid:new Array(MW*MW).fill(null),size:i===7?12:6,col:i===0,stock:0,scan:null,dep:{}};if(i===7)p.plat={};return p}
 function newState(){
- const s={v:SAVE_V,cr:300,mi:20,fo:60,ox:60,rs:0,lq:0,rm:0,ice:0,mag:0,he:0,bio:0,grav:0,sulf:0,pop:5,hap:60,pl:PLANETS.map((_,i)=>newPlanet(i)),cur:0,stage:0,mis:0,t:0,nextEv:110,flare:0,dust:0,won:false,music:true,sfx:true,rates:{},ship:{},rank:0,infl:0,mega:{},track:null,seen:'',ext:{},beams:[],nid:0,tut:{}};
+ const s={v:SAVE_V,cr:300,mi:20,fo:60,ox:60,rs:0,lq:0,rm:0,ice:0,mag:0,he:0,bio:0,grav:0,sulf:0,shd:0,pop:5,hap:60,pl:PLANETS.map((_,i)=>newPlanet(i)),cur:0,stage:0,mis:0,t:0,nextEv:110,flare:0,dust:0,won:false,music:true,sfx:true,rates:{},ship:{},rank:0,infl:0,mega:{},track:null,seen:'',ext:{},beams:[],nid:0,tut:{}};
  s.pl[0].grid[START]={t:'hab',l:1,dis:0};s.pl[0].grid[START+1]={t:'solar',l:1,dis:0};
  return s;
 }
@@ -304,7 +304,7 @@ function calc(){
 function tick(dt){
  const c=calc();S._c=c;
  const w=c.jobs?Math.min(1,S.pop/c.jobs):1,r=c.enC?Math.min(1,c.enP/c.enC):1;
- const R={cr:0,mi:0,fo:0,ox:0,rs:0,lq:0,rm:0,ice:0,mag:0,he:0,bio:0,grav:0,sulf:0};
+ const R={cr:0,mi:0,fo:0,ox:0,rs:0,lq:0,rm:0,ice:0,mag:0,he:0,bio:0,grav:0,sulf:0,shd:0};
  mineTick(dt,w,r);                                                            // js/v35.js: deposits, extractors, beams, feeding
  each((g,pi)=>{if(g.dis>0)return;const d=B[g.t];if(!d.p)return;
   for(const k in d.p)if(d.p[k]<0&&S[k]<1)return;
