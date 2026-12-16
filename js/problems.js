@@ -76,7 +76,8 @@ function probText(g,i){const c=S._c||calc(),pi=S.cur;
  return null}
 function probFixHtml(g,i){const t=probText(g,i);if(!t)return'';const pi=S.cur,fx=fixers(g._prob,pi);let btn='';
  if(g._prob==='cry'){if(isMiner(g)&&/link a beam/.test(g._idle||''))btn=`<button class="btn g" data-pbeam="${i}">${ic('scan')}Beam</button>`;
-  else if(isStore(g))btn=`<button class="btn g" data-pfix="store">${img('store')}Build another Storage</button>`}
+  else if(isStore(g))btn=`<button class="btn g" data-pfix="store">${img('store')}Build another Storage</button>`;
+  else if(g.t==='merge'&&g._weak)btn=`<button class="btn g" data-pbup="${i}">${ic('scan')}Upgrade beam</button>`}
  else btn=fx.map(([k,v])=>`<button class="btn g" data-pfix="${k}">${img(k)}${B[k].n} (${v})</button>`).join('');
  return`<div class="prob prob-${g._prob}"><b>${t[0]}</b><span>${t[1]}</span>${btn?`<div class="row2">${btn}</div>`:''}</div>`}
 function probBind(){document.querySelectorAll('[data-pfix]').forEach(b=>b.onclick=()=>{const t=b.dataset.pfix;closeModal();sel=t;moving=null;renderBuild();renderRes();

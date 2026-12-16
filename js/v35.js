@@ -28,19 +28,21 @@ const depAmt=(pi,k)=>{if(k[0]==='R')return rdAmt(pi,k)/rdMax(pi,k)*depMax(pi);  
  const d=S.pl[pi].dep||(S.pl[pi].dep={});return d[k]===undefined?depMax(pi):d[k]};
 
 // ---------- building roles ----------
-const isMiner=g=>!!B[g.t].mine,isStore=g=>g.t==='store',isHub=g=>g.t==='relay'||g.t==='split';
+const isMiner=g=>!!B[g.t].mine,isStore=g=>g.t==='store',isHub=g=>g.t==='relay'||g.t==='split'||g.t==='merge';
 const canSend=g=>isMiner(g)||isStore(g)||isHub(g);
 const canTake=(g,pi)=>isStore(g)||isHub(g)||g.t===FEED[pi]||g.t==='market'||g.t==='orb'||(typeof craftTakes==='function'&&craftTakes(g,pi));
 // crystal prices at a Trade Hub (credits each). Feeding a building is still worth more over time.
 const SELL={lq:3,rm:6,ice:6,mag:9,he:9,bio:12};
 // a Trade Hub pays more per level: level 2 +25%, level 3 +50%
 const HUBMUL=[1,1,1.25,1.5];
-const linkCap=g=>g.t==='split'?4:g.l;
-const rangeOf=g=>(g.t==='relay'?6:4)+(g._rx||0);                  // _rx: Ceres planet boost (js/rare.js)
+const linkCap=g=>g.t==='split'?4:g.t==='merge'?1:g.l;
+// beam tiers (Stage 6b): Basic, Reinforced, Superconducting carry x1, x2, x4 per pulse (b.tier, default 1)
+const BT=[0,1,2,4],MERGE_IN=4;
+const rangeOf=g=>(g.t==='relay'||g.t==='merge'?6:4)+(g._rx||0);                  // _rx: Ceres planet boost (js/rare.js)
 const stCap=g=>STCAP[g.l]*(g._sm||1);                                     // _sm: Luna planet boost (js/rare.js)
-const bufCap=g=>g.t==='split'?16:isHub(g)?10*g.l:6*g.l;
+const bufCap=g=>g.t==='split'?16:g.t==='merge'?40*g.l:isHub(g)?10*g.l:6*g.l;
 const feedCap=g=>8*g.l;
-const perPulse=g=>isHub(g)?10*g.l:6*g.l;
+const perPulse=g=>g.t==='merge'?10:isHub(g)?10*g.l:6*g.l;                // a Merger's one beam: 10 a pulse, x2/x4 with a better beam
 const tdist=(a,b)=>{const[ax,ay]=tileXY(a),[bx,by]=tileXY(b);return Math.hypot(ax-bx,ay-by)};
 const crystalOf=pi=>PLANETS[pi].u;
 // building id -> where it is, rebuilt whenever needed (buildings move, get demolished, maps expand)
@@ -76,21 +78,23 @@ function mineTick(dt,w,r){
    S.pl[pi].dep[k]=amt-got;g.buf+=got;g._rate=got/dt;if(amt<.05)g._idle='Deposit empty: it refills slowly'}
   if(g.t===FEED[pi]||((g.feed||0)>0&&g.t!=='refin'&&g.t!=='orb')){g.feed=g.feed||0;g._fed=g.feed>0&&g.dis<=0;if(g._fed)g.feed=Math.max(0,g.feed-FEED_USE*LM[g.l]*dt)}else g._fed=false;
   if(isHub(g)&&(g.buf||0)>=bufCap(g)-1e-6)g._idle='Its beams can\'t take more';
+  if(g.t==='merge'&&g.dis<=0){if(!outsOf(g.id).length&&(g.buf||0)>0)g._idle='Full: link a beam to move its crystals';else if(g._weak)g._idle='Its output beam is too weak for what comes in: upgrade the beam'}
   if(isStore(g)&&(g.st||0)>=stCap(g)-.5&&(S.pl[pi]._loss||0)>.01)g._idle='Full: new crystals are lost'});
  pulseT+=dt;if(pulseT>=PULSE){pulseT-=PULSE;pulse()}
  lunaSync()}
 // one pulse: every source sends along its beams. Sources that hold stock (Storage) send only what fits; the others
 // send their whole share and what doesn't fit is lost. Shares are equal (round-robin); a Splitter set to "fill in
 // order" fills its beams one after another instead.
-function pulse(){const src=[];each((g,pi,i)=>{if(g.dis<=0&&canSend(g))src.push({g,pi,i})});
- src.sort((a,b)=>(isHub(a.g)?1:0)-(isHub(b.g)?1:0));                       // mines and stores first, hubs pass on after
+function pulse(){const src=[];each((g,pi,i)=>{if(g.dis<=0&&canSend(g))src.push({g,pi,i});
+  if(g.t==='merge'){const o=outsOf(g.id)[0];g._weak=!!o&&(g._want||0)>perPulse(g)*BT[o.tier||1]+1e-6;g._want=0}});   // what its inputs wanted to send last pulse vs its beam
+ const ord=g=>g.t==='merge'?2:isHub(g)?1:0;src.sort((a,b)=>ord(a.g)-ord(b.g));   // mines and stores first, hubs pass on after, Mergers last (they gather first)
  const loss=PLANETS.map(()=>0);for(const b of S.beams)b._got=0;S._lqIn=0;S._soldIn=0;
  for(const{g,pi}of src){const outs=outsOf(g.id).filter(b=>!beamProblem(b));if(!outs.length)continue;
   const hold=isStore(g);let A=hold?(g.st||0):(g.buf||0);if(A<=1e-6)continue;
   const cap=perPulse(g),order=g.fill==='order';let sent=0;
-  const give=(b,amt)=>{const t=IX[b.t].g,room=Math.max(0,roomOf(t));let s=Math.min(amt,cap);if(hold||order)s=Math.min(s,room);
+  const give=(b,amt)=>{const t=IX[b.t].g,room=Math.max(0,roomOf(t));let s=Math.min(amt,cap*BT[b.tier||1]);if(t.t==='merge')t._want=(t._want||0)+s;if(hold||order)s=Math.min(s,room);
    if(s<=1e-6){b._ok=(b._ok??1)*.8;return 0}
-   const acc=Math.min(s,room);put(t,acc,IX[b.t].pi);b._got+=acc;if(!hold&&!isHub(t))S._arr=(S._arr||0)+acc;loss[pi]+=s-acc;b._ok=(b._ok??1)*.8+(acc/s)*.2;b._t=wt;b._amt=s;return s};
+   const acc=Math.min(s,room);put(t,acc,IX[b.t].pi);b._got+=acc;if(t.t==='merge'){S.net.merged=(S.net.merged||0)+acc;if(s>acc)S.net.mgLost=(S.net.mgLost||0)+s-acc}if(!hold&&!isHub(t))S._arr=(S._arr||0)+acc;loss[pi]+=s-acc;b._ok=(b._ok??1)*.8+(acc/s)*.2;b._t=wt;b._amt=s;return s};
   if(order){for(const b of outs){if(A<=1e-6)break;const s=give(b,A);A-=s;sent+=s}}
   else{const share=A/outs.length;for(const b of outs)sent+=give(b,share)}
   if(hold)g.st-=sent;else g.buf-=sent}
@@ -121,7 +125,11 @@ function drawV35(pi){reindex();{const n=performance.now();t35+=Math.min(.1,(n-t3
   const q=bad?0:!live?.3:(b._ok??1)>.9?1:(b._ok??1)>.6?.7:.45;
   wx.save();wx.lineCap='round';wx.beginPath();wx.moveTo(C.p0.x,C.p0.y);wx.quadraticCurveTo(C.c.x,C.c.y,C.p2.x,C.p2.y);
   if(bad){wx.setLineDash([4,4]);wx.strokeStyle='rgba(248,113,113,.85)';wx.lineWidth=1.5;wx.stroke()}
-  else{const sk=(typeof SKINS!=='undefined'&&SKINS[S.skin])||['56,189,248','186,240,255'];wx.strokeStyle=`rgba(${sk[0]},${(.18+.3*q).toFixed(2)})`;wx.lineWidth=5;wx.stroke();wx.strokeStyle=`rgba(${sk[1]},${(.35+.6*q).toFixed(2)})`;wx.lineWidth=1.5;wx.stroke()}
+  else{const sk=(typeof SKINS!=='undefined'&&SKINS[S.skin])||['56,189,248','186,240,255'],tr=b.tier||1,src=a.g,weak=src.t==='merge'&&src._weak,fl=weak&&Math.floor(wt*8)%3===0;
+   wx.strokeStyle=`rgba(${sk[0]},${(.18+.3*q).toFixed(2)})`;wx.lineWidth=[0,5,8,10][tr];wx.stroke();
+   if(tr===3){wx.strokeStyle=`rgba(255,255,255,${(.25+.25*Math.sin(wt*6+b.f)).toFixed(2)})`;wx.lineWidth=5;wx.stroke()}
+   wx.strokeStyle=fl?'rgba(251,191,36,.95)':tr===3?`rgba(255,255,255,${(.6+.4*q).toFixed(2)})`:`rgba(${sk[1]},${(.35+.6*q).toFixed(2)})`;wx.lineWidth=[0,1.5,2.5,2.5][tr];wx.stroke();
+   if(weak){wx.setLineDash([3,6]);wx.lineDashOffset=-wt*30;wx.strokeStyle=`rgba(251,191,36,${fl?.9:.55})`;wx.lineWidth=2;wx.stroke()}}
   wx.restore();
   // crystals travelling along the beam: more of them when more flows, one trip takes 1.6 s
   const fl=b._fl||0;if(!bad&&live&&fl>.005){const n=Math.min(6,Math.max(1,Math.round(fl*5))),tc=t35+b.f*.37;
@@ -148,6 +156,7 @@ function beamOk(a,e,quiet){const pi=a.pi,why=t=>quiet?false:t;
   return why(fk===undefined?`A ${B[e.g.t].n} can't take crystals.`:`A ${B[e.g.t].n} is fed with ${RN[crystalOf(+fk)]}, which only ${PLANETS[+fk].n} mines. Bring it with Orbital Relays (${STAGES[4].n}).`)}
  if(tdist(a.i,e.i)>rangeOf(a.g)+.01)return why(`Out of range: ${rangeOf(a.g)} tiles from the ${B[a.g.t].n}.${a.g.t==='relay'?'':' A Relay Tower reaches further.'}`);
  if(S.beams.some(b=>b.f===a.g.id&&b.t===e.g.id))return why('These two are already linked.');
+ if(e.g.t==='merge'&&S.beams.filter(b=>b.t===e.g.id).length>=MERGE_IN)return why(`A Merger takes up to ${MERGE_IN} beams.`);
  if(S.beams.some(b=>b.f===e.g.id&&b.t===a.g.id))return why('That would send crystals straight back.');
  return quiet?true:''}
 function beamStart(i){reindex();const g=P().grid[i];if(!g)return;const n=outsOf(g.id).length;
@@ -216,7 +225,7 @@ function panel35(g,i){const pi=S.cur,u=crystalOf(pi),d=B[g.t],L=[];let h='';
  if(L.length)h+=`<div class="brk">${L.join('')}</div>`;
  if(canSend(g)){const outs=outsOf(g.id);
   h+=`<div class="sec">Beams ${outs.length} / ${linkCap(g)}</div>`;
-  if(outs.length)h+=`<div class="brk">${outs.map((b,k)=>{const t=IX[b.t],bad=beamProblem(b);return`<div>${t?img(t.g.t):''}<span>${t?B[t.g.t].n:'?'}${bad?' <span class="neg">· '+(bad==='range'?'out of range':bad)+'</span>':''}</span><button class="btn red" style="margin-left:auto;padding:3px 10px" data-unbeam="${k}">✕</button></div>`}).join('')}</div>`;
+  if(outs.length)h+=`<div class="brk">${outs.map((b,k)=>{const t=IX[b.t],bad=beamProblem(b);return`<div>${t?img(t.g.t):''}<span>${t?B[t.g.t].n:'?'}${bad?' <span class="neg">· '+(bad==='range'?'out of range':bad)+'</span>':''}</span>${typeof beamTierBtn==='function'?beamTierBtn(b,k):''}<button class="btn red" style="margin-left:${typeof beamTierBtn==='function'?'4px':'auto'};padding:3px 10px" data-unbeam="${k}">✕</button></div>`}).join('')}</div>`;
   h+=`<div class="row2"><button class="btn g${outs.length<linkCap(g)?'':' dim'}" id="tBeam">${ic('scan')}Beam${outs.length<linkCap(g)?'':' (full)'}</button>${g.t==='split'?`<button class="btn" id="tMode">${g.fill==='order'?'Fill in order':'Round-robin'}</button>`:''}</div>`}
  const inn=S.beams.filter(b=>b.t===g.id).length;if(inn&&!canSend(g))h+=`<p style="font-size:12.5px;color:#94A3B8">${inn} beam${inn>1?'s bring':' brings'} crystals here.</p>`;
  return h}

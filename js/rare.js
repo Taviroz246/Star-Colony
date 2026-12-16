@@ -61,7 +61,7 @@ function rarePulse(){const src=[];each((g,pi)=>{if(g.dis<=0&&(g.rb||0)>1e-6&&(is
  src.sort((a,b)=>(isHub(a.g)?1:0)-(isHub(b.g)?1:0));
  const room=t=>t.t==='market'||isStore(t)?1e9:isHub(t)?Math.max(0,bufCap(t)-(t.buf||0)-(t.rb||0)):0;
  for(const{g,pi}of src){const outs=outsOf(g.id).filter(b=>!beamProblem(b)&&room(IX[b.t].g)>1e-6);if(!outs.length)continue;const k=RARE[pi],cap=perPulse(g),share=g.rb/outs.length;
-  for(const b of outs){const t=IX[b.t].g,s=Math.min(share,cap,room(t));if(s<=1e-6)continue;g.rb-=s;
+  for(const b of outs){const t=IX[b.t].g,s=Math.min(share,cap*BT[b.tier||1],room(t));if(s<=1e-6)continue;g.rb-=s;
    if(isStore(t)){S[k]=(S[k]||0)+s;S._rIn=(S._rIn||0)+s}else if(isHub(t))t.rb=(t.rb||0)+s;else{const c=s*RSELL*HUBMUL[t.l||1];S.cr+=c;S._soldIn=(S._soldIn||0)+c}
    b._got=(b._got||0)+s;b._t=wt;b._ok=1;b._fl=(b._fl||0)+s/PULSE*.6}}}
 const _pulse68=pulse;pulse=function(){_pulse68();rarePulse()};
@@ -163,13 +163,18 @@ planetInfo=function(i){_planetInfo68(i);const p=S.pl[i];if(!p.col)return;const b
  const h=`<div class="sec">Rare mineral</div><div class="brk"><div>${ic(k)}${RN[k]}<span class="v">${fmt(S[k]||0)} held</span></div>`+
   (F?`<div>${ic('scan')}Found<span class="v">deposits ${cnt('d')} · wrecks ${cnt('w')} · crystals ${cnt('s')}</span></div>`:`<div>${ic('scan')}<span>Explore the mist around ${PLANETS[i].n} to find it</span></div>`)+`</div>`+
   `<div class="sec">Planet boost · level ${L}/3</div><p style="font-size:13px">${L?PB[i](PB_F[L]):'Not boosted yet.'}${L<3?`<br><span style="color:#9aa6d6">Next: ${PB[i](PB_F[L+1])}</span>`:''}</p>`+
-  (L<3?`<div class="row2"><button class="btn g${(S[k]||0)>=PB_COST[L]?'':' dim'}" id="pbBuy">${ic(k)}Boost · ${fmt(PB_COST[L])} ${RN[k]}</button></div>`:'');
- (sec||box.querySelector('.row2')).insertAdjacentHTML('beforebegin',h);
+  (L<3?`<div class="row2"><button class="btn g${(S[k]||0)>=PB_COST[L]?' ready':' dim'}" id="pbBuy">${ic(k)}Boost · ${fmt(PB_COST[L])} ${RN[k]}</button></div>`:'');
+ box.querySelector('h2').insertAdjacentHTML('afterend',h);   // at the top: the boost button shows without scrolling
  const b=$('pbBuy');if(b)b.onclick=()=>{if(pbBuy(i))planetInfo(i)}};
 
 // ---------- the chips row and resource info ----------
 const _renderRes68=renderRes;
-renderRes=function(){_renderRes68();const u=$('uniq');if(!u||!S)return;for(const k of RARE)if((S[k]||0)>=1)u.insertAdjacentHTML('beforeend',`<div class="u panel" data-k="${k}">${ic(k)}${fmt(S[k])}</div>`)};
+renderRes=function(){_renderRes68();pbBadges();const u=$('uniq');if(!u||!S)return;for(const k of RARE)if((S[k]||0)>=1)u.insertAdjacentHTML('beforeend',`<div class="u panel" data-k="${k}">${ic(k)}${fmt(S[k])}</div>`)};
+// a small badge on a planet's tab while a boost level is affordable
+const pbReady=pi=>S.pl[pi].col&&pbL(pi)<3&&(S[RARE[pi]]||0)>=PB_COST[pbL(pi)];
+function pbBadges(){if(!S)return;for(let pi=0;pi<RARE.length;pi++){const t=document.querySelector(`#planets .pl[data-p="${pi}"]`);if(!t)continue;const b=t.querySelector('.pbb'),ok=pbReady(pi);
+ if(ok&&!b)t.insertAdjacentHTML('beforeend','<span class="badge pbb" title="A planet boost is ready">▲</span>');else if(!ok&&b)b.remove()}}
+const _renderPlanets68=renderPlanets;renderPlanets=function(){_renderPlanets68();pbBadges()};
 const _resInfo68=resInfo;
 resInfo=function(k){if(!RARE.includes(k))return _resInfo68(k);const pi=RARE.indexOf(k);
  modal(`<h2>${ic(k)}${RN[k]}</h2><p>${PLANETS[pi].n}'s rare mineral. You have <b>${fmt(S[k]||0)}</b>.</p>
@@ -195,4 +200,4 @@ const _newState68=newState;newState=function(){return rare68(_newState68())};
 const _upgradeSave68=upgradeSave;upgradeSave=function(s){return rare68(_upgradeSave68(s))};
 rare68(S);
 
-window.__SC.rare={RARE,RN_:k=>RN[k],RING_N,RD_MAX,STRAY_AMT,WRECK,PB_COST,PB_F,PB,finds,findAt,shown,PF,rdAmt,rdMax,pbBuy,pbL,pbF,findTick,searchWreck,FD};
+window.__SC.rare={pbReady,pbBadges,RARE,RN_:k=>RN[k],RING_N,RD_MAX,STRAY_AMT,WRECK,PB_COST,PB_F,PB,finds,findAt,shown,PF,rdAmt,rdMax,pbBuy,pbL,pbF,findTick,searchWreck,FD};

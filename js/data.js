@@ -92,6 +92,7 @@ const B={
  orb:{n:'Orbital Relay',cost:{cr:4000,mi:500,circ:10},en:-4,jobs:2,st:4,d:'Sends crystals beamed into it to an Orbital Relay on another world, and beams what arrives into the buildings it feeds.'},
  relay:{n:'Relay Tower',cost:{cr:120,mi:20,lq:10},en:-1,st:2,upq:10,d:'Passes crystals on to the next building. Its beams reach 6 tiles instead of 4.'},
  split:{n:'Splitter',cost:{cr:150,mi:20,lq:15},en:-1,st:2,upq:10,d:'Sends what it receives along up to 4 beams: shared round-robin, or filled in order.'},
+ merge:{n:'Merger',cost:{cr:200,mi:30},en:-1,st:2,upq:10,d:'Takes up to 4 beams in and sends their sum along one beam (6 tiles). That beam carries 10 a pulse: upgrade it to carry more.'},
  cargo:{n:'Cargo Port',cost:{cr:500,mi:80},en:-2,jobs:3,st:2,noLuna:1,d:'Launches cargo rockets that ship this planet\'s unique resource home. Upgrades ship faster.'},
  rmx:{n:'Rare Metal Drill',cost:{cr:900,mi:120},p:{},en:-4,jobs:4,st:2,pl:'mars',dep:1,mine:1.2,d:'Advanced extractor: mines a Mars deposit 3x faster. Mars only. Beam to Storage; a Cargo Port ships it home.'},
  arc:{n:'Arcology',cost:{cr:1100,mi:180},cap:60,en:-4,st:3,d:'Mega-tower housing 60.'},
