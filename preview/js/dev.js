@@ -3,6 +3,8 @@
 //   Star City start  Mars + Europa colonized, crystal chains with beams, some Glass and Alloy
 //   Metropolis start Io colonized too, Refineries on four worlds, Fabricators running
 //   Mid-disaster     the Star City colony with a meteor shower warning about to hit Luna
+//   Open world       Metropolis, with Luna, Mars and Io explored (rings 1-2), rare deposits mined into Storage, rare
+//                    minerals in stock, a Luna boost, a Merger with a Reinforced beam and a Superconducting beam
 // Jump saves only ever go into the PREVIEW save (starcolony35p_save): the live save is never written. From the main
 // game the button writes the preview save and opens preview/; inside the preview it just reloads.
 const DEV_KEY='starcolony35p_save',DEV_FLAG='sc_dev_disaster';
@@ -51,9 +53,29 @@ function devMetropolis(){const s=devStarCity();
  for(const[pi,t,l,rec]of[[0,'fab',2,'circ'],[0,'fab',1,'cryo'],[0,'fab',1,'hull'],[3,'cargo',2],[3,'magx',1],[0,'arc',2],[0,'port',1],[0,'uni',1],[0,'wh',2]]){if(!B[t])continue;const i=devPut(pi,t,l);if(i!==null&&rec)S.pl[pi].grid[i].rec=rec}
  s.tut=Object.fromEntries(Object.keys(TUTS).map(k=>[k,1]));delete s.tut.shield;
  devBalance(1850);s.t=7200;return s}
+// Stage 6b: the open world. Luna, Mars and Io: the world opened, rings 1-2 cleared, every rare deposit found, two thirds
+// of the stray crystals and wrecks taken; on Luna and Mars an Extractor on each found rare deposit beams into a Storage.
+function devOpen(){const s=devMetropolis();const R=window.__SC.rare;
+ Object.assign(s,{t:9000,cr:60000,lq:400,rm:300,mag:200,nextEv:s.t+400});
+ const core=(pi,i)=>{const[x,y]=tileXY(i);return ringOf(x,y)===0};
+ const freeCore=pi=>{const p=s.pl[pi];for(let i=0;i<MW*MW;i++){const[x,y]=tileXY(i);if(core(pi,i)&&!p.grid[i]&&!isVent(pi,i)&&!isDepo(pi,x,y)&&devNear(pi,i)!==undefined)return i}};
+ reindex();const link=(a,b,tier)=>{reindex();const o={f:s.pl[a[0]].grid[a[1]].id,t:s.pl[b[0]].grid[b[1]].id};if(tier>1)o.tier=tier;s.beams.push(o)};
+ for(const pi of[0,1,3]){openWorld(pi);const p=s.pl[pi];
+  for(let y=0;y<MW;y++)for(let x=0;x<MW;x++){const r=ringOf(x,y);if(r===1||r===2)clearMist(pi,x,y,0)}
+  const F=R.finds(pi).L,st=R.PF(pi);let n=0;
+  for(const f of F){if(f.r>2)continue;if(f.k==='d'){st[f.i]=1;continue}if((n++)%3===2)continue;st[f.i]=2;
+   if(f.k==='s')s[R.RARE[pi]]+=R.STRAY_AMT[f.r-1];else{s.wrecks=(s.wrecks||0)+1;s[R.RARE[pi]]+=R.WRECK[f.r-1].r}}
+  const[ax,ay]=landSpot(pi);p.astro={x:ax,y:ay};
+  if(pi!==3)for(const f of F)if(f.k==='d'&&f.r<=2&&!p.grid[f.i]){p.grid[f.i]={t:'ext',l:2,dis:0};const j=devNear(pi,f.i);if(j===undefined)continue;p.grid[j]={t:'store',l:2,dis:0};link([pi,f.i],[pi,j],f.r===2?3:1)}}
+ // a Merger on Luna: three Storages in (6 a pulse each), one Storage out along a Reinforced beam
+ const m=freeCore(0);if(m!==undefined){s.pl[0].grid[m]={t:'merge',l:1,dis:0};const ins=[];for(let k=0;k<3;k++){const j=devNear(0,m);if(j===undefined)break;s.pl[0].grid[j]={t:'store',l:1,dis:0,st:80};ins.push(j)}
+  const o=devNear(0,m);if(o!==undefined){s.pl[0].grid[o]={t:'store',l:3,dis:0};for(const j of ins)link([0,j],[0,m],1);reindex();if(tdist(m,o)<=6)link([0,m],[0,o],2)}}
+ s.msil+=60;s.pb[0]=1;s.exR1=1;s.found=40;s.net.btier=3;
+ s.tut=Object.fromEntries(Object.keys(TUTS).map(k=>[k,1]));s.mis=devGoal('Reach the Metropolis stage');s.t=9000;return s}
 const DEV_SAVES={star:['Star City start','Mars + Europa colonized, crystal chains and beams, some Glass and Alloy',devStarCity],
  metro:['Metropolis start','Io colonized too, Refineries on four worlds, Fabricators running',devMetropolis],
- dz:['Mid-disaster','The Star City colony, with a meteor shower about to hit Luna',devStarCity]};
+ dz:['Mid-disaster','The Star City colony, with a meteor shower about to hit Luna',devStarCity],
+ open:['Open world start','Metropolis with Luna, Mars and Io explored (rings 1–2), rare deposits mined, rare minerals in stock, a Luna boost, a Merger and upgraded beams',devOpen]};
 function devLoad(k){save=()=>{};                                        // the running game must not save over anything now
  const s=DEV_SAVES[k][2]();reindex();s.when=Date.now();s.v=SAVE_V;
  if(k==='dz'){s.tut=Object.fromEntries(Object.keys(TUTS).map(q=>[q,1]));delete s.tut.disaster}

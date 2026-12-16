@@ -12,11 +12,11 @@ const CHAPTERS=[
  {n:'First Light',w:[0],end:2,intro:'Your lander has touched down on Luna. Find the crystal deposits, mine them and beam the crystals home.',
   sys:'Crystal Extractors, Storage and beams',goals:['Build a Crystal Extractor on a deposit','Build a Storage near your Extractor','Have 3 beams running','Reach the Settlement stage']},
  {n:'Red & Ice',w:[1,2,6],end:3,intro:'Luna is thriving. Reach out to red Mars, icy Europa and the asteroid Ceres, and link it all with beams.',
-  sys:'Beam networks, Relay Towers and Splitters, each world\'s own crystal, visitors',goals:['Colonize Mars','Colonize Ceres','Colonize Europa','Build a Relay Tower and a Splitter','Help a visitor','Reach the Star City stage']},
+  sys:'Beam networks, Relay Towers and Splitters, each world\'s own crystal, visitors',goals:['Colonize Mars','Colonize Ceres','Colonize Europa','Build a Relay Tower and a Splitter','Build a Merger','Help a visitor','Reach the Star City stage']},
  {n:'Fire & Forge',w:[3,4],end:4,intro:'Volcanic Io and hazy Titan bring heat and fuel. Refine crystals into materials, build parts, and shield your colony from disasters.',
-  sys:'Crafting (Refinery, Fabricator, parts), disasters and the Shield Generator',goals:['Build a Refinery on Mars and make Alloy','Make 8 Circuits in a Fabricator','Colonize Io','Colonize Titan','Build a Shield Generator','Reach the Metropolis stage']},
+  sys:'Crafting (Refinery, Fabricator, parts), disasters and the Shield Generator',goals:['Explore your first ring','Build a Refinery on Mars and make Alloy','Make 8 Circuits in a Fabricator','Colonize Io','Colonize Titan','Build a Shield Generator','Reach the Metropolis stage']},
  {n:'Living Worlds',w:[7,5],end:5,intro:'Float a city over the acid clouds of Venus, grow green Gaia, and make your worlds help each other.',
-  sys:'Orbital Relays, cross-planet bonuses, neighbour bonuses and districts',goals:['Colonize Venus','Link two worlds with Orbital Relays','Colonize Gaia','Found a district','Reach the Interplanetary stage']},
+  sys:'Orbital Relays, cross-planet bonuses, neighbour bonuses and districts',goals:['Buy a Planet Boost','Colonize Venus','Link two worlds with Orbital Relays','Colonize Gaia','Found a district','Reach the Interplanetary stage']},
  {n:'Beyond',w:[],end:'gate',wl:'All worlds, then Proxima b',intro:'Build the Warp Gate on Luna, stage by stage, fed by supply lines from every world. You can place it and start its first four stages now; the last, Ignition, needs the Galactic Hub. Your first megaproject, the Space Elevator, can start now too. Beyond the Gate waits Proxima b.',
   sys:'The Warp Gate in 5 stages fed by supply lines (beams and Orbital Relays), then Proxima b, megaprojects and endless play',goals:['Place the Warp Gate on Luna','Space Elevator stage 1: Anchor','Warp Gate stage 2: Frame','Warp Gate stage 4: Power core','Reach the Galactic Hub stage','Open the Warp Gate (Ignition)']}];
 
@@ -26,7 +26,13 @@ const GOAL_ADD={
  'Build a Relay Tower and a Splitter':[()=>count('relay')&&count('split'),{cr:600,mi:80}],
  'Help a visitor':[()=>(S.vhelp||0)>=1,{cr:500}],
  'Build a Shield Generator':[()=>count('shield'),{cr:2000}],
- 'Found a district':[()=>{let f=0;each(g=>{if(g.dst)f=1});return!!f},{cr:6000,mi:800}]};
+ 'Found a district':[()=>{let f=0;each(g=>{if(g.dst)f=1});return!!f},{cr:6000,mi:800}],
+ // Stage 6b (js/explore.js, js/rare.js, js/beams.js)
+ 'Build a Merger':[()=>count('merge')>0,{cr:800,mi:100}],
+ 'Upgrade a beam':[()=>(S.net.btier||0)>=1,{cr:700,mi:80}],
+ 'Explore your first ring':[()=>!!S.exR1,{cr:3000,mi:400}],
+ 'Search a wreck':[()=>(S.wrecks||0)>=1,{cr:2500,mi:300}],
+ 'Buy a Planet Boost':[()=>Array.isArray(S.pb)&&S.pb.some(v=>v>0),{cr:8000,mi:1000}]};
 // moved goals get rewards that suit their new place
 const GOAL_REW={'Colonize Europa':{cr:1500,mi:200},'Build an Ice Harvester and a Cargo Port on Europa':{cr:1000},'Colonize Io':{cr:4000,mi:500},'Build a Magma Tap and a Cargo Port on Io':{cr:3000},
  'Colonize Titan':{cr:5000,mi:700},'Build a He-3 Extractor and a Cargo Port on Titan':{cr:4000},'Colonize Gaia':{cr:12000,mi:2000},'Build a Spore Garden and a Cargo Port on Gaia':{cr:9000}};
@@ -40,7 +46,7 @@ const GOAL_ORDER3=[...GOAL_OLD.slice(0,GOAL_OLD.indexOf('Reach the Settlement st
  'Build an Orbital Ring','Build an Antimatter Plant','Place the Warp Gate on Luna','Warp Gate stage 1: Foundation','Build the Dyson Ring','Warp Gate stage 2: Frame',
  'Upgrade 15 buildings to level 3','Warp Gate stage 3: Coolant loop','Warp Gate stage 4: Power core','Reach the Galactic Hub stage','Open the Warp Gate (Ignition)',
  'Colonize Proxima b'];
-const GOAL_ORDER=[...GOAL_OLD.slice(0,GOAL_OLD.indexOf('Reach the Settlement stage')+1),
+const GOAL_ORDER4=[...GOAL_OLD.slice(0,GOAL_OLD.indexOf('Reach the Settlement stage')+1),
  'Build a Fusion Reactor','Scan Mars','Colonize Mars','Build a Rare Metal Drill on Mars','Build a Cargo Port on Mars','Ship home 40 Rare Metals','Colonize Ceres','Build a Relay Tower and a Splitter',
  'Colonize Europa','Build an Ice Harvester and a Cargo Port on Europa','Help a visitor','Build a Nano Factory','Reach 70% happiness','Reach the Star City stage',
  'Build a Refinery on Mars and make Alloy','Build a Refinery on Luna and make Glass','Make 8 Circuits in a Fabricator','Build an Arcology','Colonize Io','Build a Magma Tap and a Cargo Port on Io',
@@ -50,7 +56,10 @@ const GOAL_ORDER=[...GOAL_OLD.slice(0,GOAL_OLD.indexOf('Reach the Settlement sta
  'Upgrade 15 buildings to level 3','Warp Gate stage 3: Coolant loop','Warp Gate stage 4: Power core','Reach the Galactic Hub stage','Open the Warp Gate (Ignition)',
  // after the Gate (no chapter): the ninth world, then Star Ranks and megaprojects (js/mega.js)
  'Colonize Proxima b','Dyson Swarm stage 1: Collector works','Galactic Beacon stage 1: Mast','Starlight Array stage 1: Lens','Complete a megaproject'];
-const GOAL_DROP=['Build the Dyson Ring'],GOAL_V=4;   // dropped goals (the Dyson Ring became the Dyson Swarm megaproject); goal-list version
+// version 5 (Stage 6b): the Merger and beam tiers in chapter 2 (Settlement), exploring and wrecks in chapter 3 (Star City:
+// the first ring opens), a planet boost at the start of chapter 4 (by then the first rings have given enough)
+const GOAL_ORDER=GOAL_ORDER4.flatMap(n=>n==='Build a Relay Tower and a Splitter'?[n,'Build a Merger','Upgrade a beam']:n==='Reach the Star City stage'?[n,'Explore your first ring','Search a wreck']:n==='Reach the Metropolis stage'?[n,'Buy a Planet Boost']:[n]);
+const GOAL_DROP=['Build the Dyson Ring'],GOAL_V=5;   // dropped goals (the Dyson Ring became the Dyson Swarm megaproject); goal-list version
 
 {const by=Object.fromEntries(GOALS.map(m=>[m[0],m])),miss=GOAL_OLD.filter(n=>!GOAL_ORDER.includes(n)&&!GOAL_DROP.includes(n));
  if(miss.length)console.warn('chapters: goals not placed',miss);
@@ -68,7 +77,8 @@ const chWorlds=c=>CHAPTERS[c].wl||CHAPTERS[c].w.map(i=>PLANETS[i].n).join(', ');
 // ---------- save fields ----------
 function chap35(s,had){if(s.vhelp===undefined)s.vhelp=0;if(!Array.isArray(s.chs))s.chs=[];
  if((s.gv||0)<3){s.mis=GOAL_OLD[s.mis]===undefined?GOALS.length:goalMap(GOAL_OLD,s.mis);s.gv=GOAL_V}
- if(s.gv===3){s.mis=goalMap(GOAL_ORDER3,s.mis);s.gv=GOAL_V}
+ if(s.gv===3){s.mis=goalMap(GOAL_ORDER3,s.mis);s.gv=GOAL_V}   // goalMap gives today's place directly
+ if(s.gv===4){s.mis=goalMap(GOAL_ORDER4,s.mis);s.gv=GOAL_V}
  // saves from before chapters: show the current chapter's card once (no celebration for what is already done)
  if(!had||s.chap===undefined){const S0=S;S=s;const c=chNow();S=S0;s.chap=c-1;s.chs[c]=s.chs[c]||{t:s.t}}return s}
 const _newState60=newState;newState=function(){const s=_newState60();s.gv=GOAL_V;s.chap=-1;s.chs=[{t:0}];s.vhelp=0;return s};
