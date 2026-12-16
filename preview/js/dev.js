@@ -22,14 +22,16 @@ function devChain(pi,miner,l,refine){const d=devFree(pi,'dep')[0];if(d===undefin
 function devRefine(pi,miner){const p=S.pl[pi];for(let i=0;i<p.grid.length;i++){const g=p.grid[i];if(!g||g.t!=='store')continue;const r=devNear(pi,i);if(r===undefined)continue;
   p.grid[r]={t:'refin',l:1,dis:0,feed:5};reindex();S.beams.push({f:g.id,t:p.grid[r].id});return}devChain(pi,miner,2,true)}
 // enough homes, food, oxygen and power for the target population, spread over the colony's worlds
+// food and oxygen end with a margin (per second) so a short random dip in a test or a demo doesn't start a shortage
+const DEV_M=15;
 function devBalance(popGoal){const home=S.pl.map((p,i)=>i).filter(i=>S.pl[i].col);let k=0;const next=()=>home[(k++)%home.length];
  for(let n=0;n<400;n++){const c=calc();if(c.cap>=popGoal*1.08)break;devPut(next(),'hab',3)}
  S.pop=popGoal;for(let n=0;n<200;n++){const c=calc();if(c.enP>=c.enC*1.15+5)break;devPut(0,'reactor',3)||devPut(next(),'reactor',3)}
- for(let n=0;n<300;n++){S.fo=S.ox=400;tick(.1);const R=S.rates;if(R.fo>1&&R.ox>1)break;if(R.fo<=1)devPut(next(),'farm',3);if(R.ox<=1)devPut(next(),'oxy',3)}
+ for(let n=0;n<300;n++){S.fo=S.ox=400;tick(.1);const R=S.rates;if(R.fo>DEV_M&&R.ox>DEV_M)break;if(R.fo<=DEV_M)devPut(next(),'farm',3);if(R.ox<=DEV_M)devPut(next(),'oxy',3)}
  for(let n=0;n<200;n++){const c=calc();if(c.enP>=c.enC*1.15+5)break;devPut(0,'reactor',3)||devPut(next(),'reactor',3)}
  for(let n=0;n<200;n++){const c=calc();if(c.jobs<=S.pop*.95)break;devPut(next(),'hab',3)}
  // colonists grow up to the housing: food and oxygen must hold at full housing too
- for(let n=0;n<300;n++){S.pop=calc().cap;S.fo=S.ox=400;tick(.1);const R=S.rates;if(R.fo>1&&R.ox>1)break;if(R.fo<=1)devPut(next(),'farm',3);if(R.ox<=1)devPut(next(),'oxy',3)}
+ for(let n=0;n<300;n++){S.pop=calc().cap;S.fo=S.ox=400;tick(.1);const R=S.rates;if(R.fo>DEV_M&&R.ox>DEV_M)break;if(R.fo<=DEV_M)devPut(next(),'farm',3);if(R.ox<=DEV_M)devPut(next(),'oxy',3)}
  for(let n=0;n<200;n++){const c=calc();if(c.enP>=c.enC*1.15+5)break;devPut(0,'reactor',3)||devPut(next(),'reactor',3)}
  S.pop=Math.min(popGoal,calc().cap*.95)}
 const devGoal=n=>{const i=GOALS.findIndex(m=>m[0]===n);return i<0?0:i+1};
