@@ -16,13 +16,13 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
     const gl = await E(() => { const C = window.__SC.ch, names = GOALS.map(m => m[0]); const keys = C.CHAPTERS.flatMap(h => h.goals).filter(n => C.goalAt(n) < 0);
       const ranges = C.CHAPTERS.map((h, c) => C.chRange(c)); const cont = ranges.every(([a, b2], c) => b2 >= a && (c === 0 ? a === 0 : a === ranges[c - 1][1] + 1)) && ranges[4][1] === GOALS.length - 6;
       return { n: GOALS.length, same: names.join('|') === C.GOAL_ORDER.join('|'), dup: names.length - new Set(names).size, keys, cont, ranges, euro: names.indexOf('Colonize Europa') < names.indexOf('Reach the Star City stage'), io: names.indexOf('Colonize Io') < names.indexOf('Reach the Metropolis stage'), gaia: names.indexOf('Colonize Gaia') < names.indexOf('Reach the Interplanetary stage') } });
-    check('all', 'Goals: 67 in chapter order, none lost or doubled, every key goal exists, chapters cover the list in order; Europa before Star City, Io before Metropolis, Gaia before Interplanetary',
-      gl.n === 67 && gl.same && gl.dup === 0 && !gl.keys.length && gl.cont && gl.euro && gl.io && gl.gaia, JSON.stringify(gl));
+    check('all', 'Goals: 72 in chapter order, none lost or doubled, every key goal exists, chapters cover the list in order; Europa before Star City, Io before Metropolis, Gaia before Interplanetary',
+      gl.n === 72 && gl.same && gl.dup === 0 && !gl.keys.length && gl.cont && gl.euro && gl.io && gl.gaia, JSON.stringify(gl));
     check('all', 'Title screen and texts say nine worlds; nothing says six or eight planets', await E(() => /Nine worlds/.test(document.body.textContent) && !/\b(six|eight|8) (planets|worlds)\b/i.test(document.documentElement.outerHTML)));
     // an older save (goal order v2, no chapters) keeps its place by goal name and sees its chapter card once
     const mg = await E(() => { const s = JSON.parse(JSON.stringify(newState())); s.gv = 2; delete s.chap; delete s.chs; delete s.vhelp; s.stage = 2; s.t = 3000;
       s.mis = 30; /* "Colonize Europa" in the old order */ const r = upgradeSave(s); return { mis: r.mis, name: GOALS[r.mis][0], gv: r.gv, chap: r.chap, chs: !!r.chs[1] } });
-    check('all', 'Older save: the goal it was on keeps its place by name (goal list 4); the current chapter card will show once', mg.name === 'Colonize Europa' && mg.gv === 4 && mg.chap === 0 && mg.chs, JSON.stringify(mg));
+    check('all', 'Older save: the goal it was on keeps its place by name (goal list 5); the current chapter card will show once', mg.name === 'Colonize Europa' && mg.gv === 5 && mg.chap === 0 && mg.chs, JSON.stringify(mg));
   }
   await startWith(p, SETUP, { chapters: true });
   await E(() => { paused = false }); await p.waitForTimeout(1600);

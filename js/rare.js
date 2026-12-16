@@ -117,13 +117,17 @@ function searchWreck(pi,f){const W=WRECK[f.r-1],k=RARE[pi],st=PF(pi),got=[];st[f
  for(const q in W){const key=q==='r'?k:q;S[key]=(S[key]||0)+W[q];got.push(`${ic(key)}${fmt(W[q])}`)}
  fxAt(f,'Wreck searched!');sfx('good');vibe(20);spawn('smoke',f.x*TS+TS/2,TOP+f.y*TS+TS/2,10);
  toast(`<b>Wreck searched</b><br><span style="font-size:12px">${got.join(' ')}</span>`);renderRes();save()}
-const _worldTick68=worldTick;worldTick=function(dt){_worldTick68(dt);if(!started||!S)return;findTick(dt)};
+let ringT=0;
+function ringCleared(pi,r){let a=0,b=0;for(let y=0;y<MW;y++)for(let x=0;x<MW;x++)if(ringOf(x,y)===r&&(pi===7||!isVent(pi,y*MW+x))){b++;if(!fogged(pi,x,y))a++}return b&&a>=b*.9}
+const _worldTick68=worldTick;worldTick=function(dt){_worldTick68(dt);if(!started||!S)return;findTick(dt);
+ if(!S.exR1&&exploring&&(ringT+=dt)>1){ringT=0;if(worldOpen(S.cur)&&ringCleared(S.cur,1))S.exR1=1}};
 // a visible wreck can't be walked through; tapping one walks next to it and searches it
 const _walkable68=walkable;
 walkable=function(pi,ax,ay){if(!_walkable68(pi,ax,ay))return false;const f=findAt(pi,ax,ay);return!(f&&f.k==='w'&&shown(pi,f))};
 const _walkTo68=walkTo;
 walkTo=function(ax,ay){if(AST)AST._wreck=null;const ok=_walkTo68(ax,ay);if(ok&&AST){const f=findAt(AST.pi,ax,ay);if(f&&f.k==='w'&&shown(AST.pi,f))AST._wreck=f.i}return ok};
-// nothing gets built on a wreck that hasn't been searched
+// nothing gets built on (or moved onto, also in Layout: js/v31.js) a wreck that hasn't been searched
+function wreckAt(pi,x,y){if(!worldOpen(pi))return false;const f=findAt(pi,x,y);return!!f&&f.k==='w'&&PF(pi)[f.i]!==2&&isOpen(pi,y*MW+x)}
 const _tileClick68=tileClick;
 tileClick=function(i){if(!exploring&&(sel||moving!==null)&&worldOpen(S.cur)){const[x,y]=tileXY(i),f=findAt(S.cur,x,y);
   if(f&&f.k==='w'&&PF(S.cur)[f.i]!==2&&isOpen(S.cur,i)&&!P().grid[i]){sfx('err');toast(shown(S.cur,f)?'A wreck lies here: search it in Explore first':'Something is buried here: explore it first');return}}
@@ -200,4 +204,4 @@ const _newState68=newState;newState=function(){return rare68(_newState68())};
 const _upgradeSave68=upgradeSave;upgradeSave=function(s){return rare68(_upgradeSave68(s))};
 rare68(S);
 
-window.__SC.rare={pbReady,pbBadges,RARE,RN_:k=>RN[k],RING_N,RD_MAX,STRAY_AMT,WRECK,PB_COST,PB_F,PB,finds,findAt,shown,PF,rdAmt,rdMax,pbBuy,pbL,pbF,findTick,searchWreck,FD};
+window.__SC.rare={ringCleared,wreckAt,pbReady,pbBadges,RARE,RN_:k=>RN[k],RING_N,RD_MAX,STRAY_AMT,WRECK,PB_COST,PB_F,PB,finds,findAt,shown,PF,rdAmt,rdMax,pbBuy,pbL,pbF,findTick,searchWreck,FD};

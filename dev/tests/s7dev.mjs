@@ -16,7 +16,7 @@ for (const dev of (process.env.DEVS || 'phone,pc').split(',')) {
   await p.waitForURL(/\/preview\//, { timeout: 8000 }).catch(() => { }); await begin(p);
   const a = await E(() => { const S = window.__SC.S; let beams = S.beams.length; return { path: location.pathname, stage: S.stage, mars: S.pl[1].col, eur: S.pl[2].col, io: S.pl[3].col, beams, glass: S.glass, alloy: S.alloy, goal: GOALS[S.mis][0], live: localStorage.getItem('starcolony_save'), bak: localStorage.getItem('starcolony_save_backup') } });
   check(dev, 'Star City start opens in the preview build: Mars + Europa colonized, beams, Glass and Alloy', /\/preview\//.test(a.path) && a.stage === 3 && a.mars && a.eur && !a.io && a.beams >= 4 && a.glass > 0 && a.alloy > 0, JSON.stringify({ ...a, live: 0, bak: 0 }));
-  check(dev, 'Its next goal is the Mars Alloy Refinery', a.goal === 'Build a Refinery on Mars and make Alloy', a.goal);
+  check(dev, 'Its next goal is exploring the first ring (Star City opens it)', a.goal === 'Explore your first ring', a.goal);
   check(dev, 'The live save (starcolony_save and its backup) is untouched', a.live === rec.live && a.bak === rec.bak && Math.floor(JSON.parse(a.live).cr) === 777);
   await E(() => { paused = false }); await p.waitForTimeout(3000);
   const h = await E(() => { const S = window.__SC.S, c = calc(); return { short: !!S._short, en: c.enP >= c.enC, fo: S.rates.fo, ox: S.rates.ox, pop: Math.round(S.pop), cap: Math.round(c.cap) } });
@@ -35,6 +35,16 @@ for (const dev of (process.env.DEVS || 'phone,pc').split(',')) {
   await p.screenshot({ path: `${out}/v-${dev}-disaster.png` });
   const hit = await E(() => { paused = true; for (let k = 0; k < 120; k++) tick(.1); const S = window.__SC.S; let n = 0; S.pl[0].grid.forEach(g => { if (g && g.dmg) n++ }); return { n, dzN: S.dzN } });
   check(dev, '…and it hits', hit.dzN === 1 && hit.n > 0, JSON.stringify(hit));
+  // ---- open world (Stage 6b) ----
+  await menuDev(p); await E(() => document.querySelector('[data-dev="open"]').click()); await p.waitForTimeout(1500); await begin(p); await p.waitForTimeout(600);
+  const ow = await E(() => { const S = window.__SC.S, R = window.__SC.rare, X = window.__SC.world; const pl = [0, 1, 3].map(pi => { const p = S.pl[pi], st = R.PF(pi), F = R.finds(pi).L.filter(f => f.r <= 2);
+      return { size: p.size, core: p.core, astro: !!p.astro, r1: R.ringCleared(pi, 1), r2: R.ringCleared(pi, 2), dep: F.filter(f => f.k === 'd' && st[f.i] >= 1).length, taken: F.filter(f => f.k !== 'd' && st[f.i] === 2).length, rareExt: F.filter(f => f.k === 'd' && p.grid[f.i] && p.grid[f.i].t === 'ext').length } });
+    let merge = 0, t2 = 0, t3 = 0; S.pl.forEach(p => p.grid.forEach(g => { if (g && g.t === 'merge') merge++ })); for (const b of S.beams) { if (b.tier === 2) t2++; if (b.tier === 3) t3++ }
+    paused = true; const m0 = S.msil, g0 = S.garn; for (let k = 0; k < 200; k++) tick(.1); window.__SC.v35.pulse();
+    const c = calc(); return { stage: S.stage, pl, merge, t2, t3, msil: Math.round(S.msil), garn: Math.round(S.garn), lg: Math.round(S.lglass), up: S.msil > m0 || S.garn > g0, pb: S.pb[0], short: !!S._short, fo: S.rates.fo, ox: S.rates.ox, en: c.enP >= c.enC } });
+  check(dev, 'Open world start: Luna, Mars and Io opened and explored (rings 1-2), rare deposits found and mined, rare minerals in stock, a Luna boost, a Merger, Reinforced and Superconducting beams; the colony runs healthy',
+    ow.stage === 4 && ow.pl.every(q => q.size === 40 && q.core > 0 && q.astro && q.r1 && q.r2 && q.dep >= 2 && q.taken >= 8) && ow.pl[0].rareExt >= 2 && ow.pl[1].rareExt >= 2 && ow.merge === 1 && ow.t2 >= 1 && ow.t3 >= 2 && ow.msil >= 100 && ow.garn >= 40 && ow.lg >= 40 && ow.up && ow.pb === 1 && !ow.short && ow.fo > 0 && ow.ox > 0 && ow.en, JSON.stringify(ow));
+  await E(() => { paused = false; S.cur = 0; renderAll(); view.z = zoomSteps()[0]; clampView() }); await p.waitForTimeout(1200); await p.screenshot({ path: `${out}/v-${dev}-open.png` });
   check(dev, 'No page errors', p.errs.length === 0, p.errs.join(' | '));
   await ctx.close();
 }

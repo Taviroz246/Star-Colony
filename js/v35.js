@@ -265,7 +265,7 @@ function tutGo(k){const T=TUTS[tut.id];tut.k=k;const st=T.steps[k];$('toast').in
  $('tutSkip').onclick=()=>tutClose(true);if(st.btn)$('tutNext').onclick=()=>k+1<T.steps.length?tutGo(k+1):tutClose(true,true);
  const at=st.at();if(typeof at==='number'){const[x,y]=tileXY(at);view.cx=x*TS+TS/2;view.cy=TOP+y*TS+TS/2;clampView()}
  else if(at&&at.closest('#build'))at.scrollIntoView({inline:'center',block:'nearest'})}
-function tutClose(done,finished){if(!tut)return;if(done){S.tut[tut.id]=1;save();if(finished)toast(`<b>${TUTS[tut.id].n}</b>: done! Replay it any time from Menu → Guides.`)}
+function tutClose(done,finished){if(!tut)return;tutEndAt=tutPlay;if(done){S.tut[tut.id]=1;save();if(finished)toast(`<b>${TUTS[tut.id].n}</b>: done! Replay it any time from Menu → Guides.`)}
  $('tutSpot')?.remove();$('tutBox')?.remove();tut=null;document.body.classList.remove('tutOn')}
 // a map tile's rectangle on screen (CSS px)
 function tileRect(i){const r=wc.getBoundingClientRect(),[x,y]=tileXY(i),sx=r.width/wc.width,sy=r.height/wc.height;return{left:r.left+(view.ox+x*TS*view.s)*sx,top:r.top+(view.oy+(TOP+y*TS)*view.s)*sy,width:TS*view.s*sx,height:TS*view.s*sy}}
@@ -284,7 +284,15 @@ function tutFrame(){requestAnimationFrame(tutFrame);if(!tut)return;const T=TUTS[
 requestAnimationFrame(tutFrame);
 // a new guide starts only after no window has been open for 1.5 s (welcome screens open one after another)
 let calmSince=0;
-setInterval(()=>{if(modalOpen()||!started)calmSince=performance.now();if(tut||!started||!S||!S.tut||performance.now()-calmSince<1500||!P().col||$('start').style.display!=='none')return;for(const id in TUTS)if(!S.tut[id]&&TUTS[id].when()){tutStart(id);return}},500);
+// One guide at a time, and a pause of TUT_GAP seconds of play (not paused, no window open) after each: guides that
+// come up meanwhile wait in a queue, in the order they came up, and each shows when its turn comes and it still applies.
+// window.__SC.tutGap: test hook (dev/tests/s2lib.mjs sets 0).
+const TUT_GAP=20;let tutQ=[],tutPlay=0,tutEndAt=-1e9;
+setInterval(()=>{if(modalOpen()||!started)calmSince=performance.now();else if(!paused&&!tut)tutPlay+=.5;if(!started||!S||!S.tut)return;
+ for(const id in TUTS)if(!S.tut[id]&&!tutQ.includes(id)&&TUTS[id].when())tutQ.push(id);tutQ=tutQ.filter(id=>!S.tut[id]);
+ if(tut||performance.now()-calmSince<1500||!P().col||$('start').style.display!=='none')return;
+ if(tutPlay-tutEndAt<(window.__SC.tutGap??TUT_GAP))return;
+ const id=tutQ.find(id=>TUTS[id].when());if(id)tutStart(id)},500);
 function guidesPage(){modal(`<h2>${ic('scan')} Guides</h2><p style="font-size:13px">Short guides show up the first time something new unlocks. Replay any of them here.</p>
  <div class="brk">${Object.entries(TUTS).map(([id,T])=>`<div><span>${S.tut[id]?'✓':'○'}</span><span>${T.n}</span><button class="btn" style="margin-left:auto;padding:4px 12px" data-tut="${id}">Replay</button></div>`).join('')}</div>
  <div class="row2"><button class="btn" data-close>Close</button></div>`);
@@ -313,4 +321,4 @@ renderRes=function(){_renderRes35();let cap=0,n=0;S.pl[0].grid.forEach(g=>{if(g&
  const r=S._lqr||0,full=n&&S.lq>=cap-.5,sub=!n?(PC_LAYOUT.matches?'No Storage':'No store'):full?(PC_LAYOUT.matches?'Storage full':'Full'):r>.01?'▲ +'+r.toFixed(1)+'/s':`of ${fmt(cap)}`;
  $('res').insertAdjacentHTML('beforeend',card('lq',fmt(S.lq),sub,full||!n?'neg':r>.01?'pos':'mut'));$('res').classList.add('r9');
  const u=document.querySelector('#uniq [data-k="lq"]');if(u)u.remove()};
-window.__SC.v35={sellCrystal,SELL,get IX(){return IX},reindex,pulse,beamStart,beamPick,tutStart,get tut(){return tut},get beamMode(){return beamMode},DEPOS,FEED};
+window.__SC.v35={get tutQ(){return tutQ},get tutPlay(){return tutPlay},TUT_GAP,sellCrystal,SELL,get IX(){return IX},reindex,pulse,beamStart,beamPick,tutStart,get tut(){return tut},get beamMode(){return beamMode},DEPOS,FEED};

@@ -15,7 +15,7 @@ for (const dev of ['phone', 'pc']) {
   // --- fresh start with a 3.1 save on the device ---
   const a = await p.evaluate(() => ({ arch: localStorage.getItem('starcolony_save_31'), btn: document.getElementById('bStart').textContent, newShown: getComputedStyle(document.getElementById('bNew')).display !== 'none', v: S.v }));
   check(dev, '3.1 save archived on first open, New game only', !!a.arch && JSON.parse(a.arch).cr === 4321 && !a.newShown && a.v === 3, JSON.stringify({ btn: a.btn, newShown: a.newShown }));
-  await p.evaluate(() => { S.music = false; S.sfx = false; window.__intro.t = 10 }); await p.waitForTimeout(300);
+  await p.evaluate(() => { S.music = false; S.sfx = false; window.__intro.t = 10; window.__SC.tutGap = 0 });   /* the pause between guides is tested in s24wrap */ await p.waitForTimeout(300);
   await tapEl('#bStart'); await p.waitForTimeout(800);
   await shot('1-whatsnew');
   await tapEl('#wnOk'); await p.waitForTimeout(700);

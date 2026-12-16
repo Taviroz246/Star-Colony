@@ -18,6 +18,6 @@ export async function open(b, url, dev, opts = {}) {
 // start a game from a state made in the page by fn (a function source string that returns S)
 // opt.chapters: keep the automatic chapter cards (js/chapters.js); other suites start with the current chapter seen
 export async function startWith(p, fn, opt = {}) {
-  await p.evaluate(fn); if (!opt.chapters) await p.evaluate(() => { window.__SC.chQuiet = true; if (S.tut) S.tut.chapters = 1; if (window.__SC.ch) S.chap = Math.max(S.chap, window.__SC.ch.chNow()) }); await p.evaluate(() => { window.__intro.t = 10; document.getElementById('bStart').click() });
+  await p.evaluate(fn); await p.evaluate(() => { window.__SC.tutGap = 0 }); if (!opt.chapters) await p.evaluate(() => { window.__SC.chQuiet = true; if (S.tut) S.tut.chapters = 1; if (window.__SC.ch) S.chap = Math.max(S.chap, window.__SC.ch.chNow()) }); await p.evaluate(() => { window.__intro.t = 10; document.getElementById('bStart').click() });
   await p.waitForTimeout(900); await p.evaluate(() => { const m = document.getElementById('modal'); if (m) m.style.display = 'none' });
 }
