@@ -32,7 +32,10 @@ const ic=(n,cls)=>`<svg viewBox="0 0 32 32"${cls?` class="${cls}"`:''}>${I[n]||'
 
 // ================= DATA =================
 // 3.5: tiles are 32 px. U = world px per old 16-px-art px (offsets written for 16 px tiles are multiplied by U)
-const MW=20,TS=32,U=TS/16,TOP=14*U,CLIFF=6*U;
+const MW=40,MW0=20,TS=32,U=TS/16,TOP=14*U,CLIFF=6*U;
+// Stage 6b: the grid is 40 wide (open map). Things placed by tile number before (Io's vents, terrain looks) use the
+// old 20-wide number for the first 20x20 tiles, so they stay where they were: lk(i).
+const lk=i=>{const x=i%MW,y=Math.floor(i/MW);return x<MW0&&y<MW0?y*MW0+x:100000+i};
 const UNI=['lq','rm','ice','mag','he','bio'];
 const RN={cr:'Credits',mi:'Minerals',fo:'Food',ox:'Oxygen',rs:'Research',lq:'Lunar Quartz',rm:'Rare Metals',ice:'Cryo Ice',mag:'Magma Crystals',he:'Helium-3',bio:'Bio-Spores'};
 const PLANETS=[

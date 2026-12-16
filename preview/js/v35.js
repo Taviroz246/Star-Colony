@@ -15,9 +15,10 @@ const mapOff=n=>(MW-n)/2;
 // with mining, and every new colony should be able to mine right away).
 const DEPOS=PLANETS.map((_,pi)=>{const old=new Set();
  for(let k=0;old.size<6&&k<80;k++){const x=Math.floor(h01(pi*313+k*17)*26)-3,y=Math.floor(h01(pi*733+k*29)*26)-3;if(x>=1&&x<=4&&y>=1&&y<=4)continue;old.add(x+','+y)}
- const o=mapOff(6),cl=v=>Math.max(0,Math.min(MW-1,v)),L=new Set();let inStart=false;
- for(const t of old){const[x,y]=t.split(',').map(Number).map(cl);if(x>=o&&x<o+6&&y>=o&&y<o+6)inStart=true;L.add(x+','+y)}
- if(!inStart)L.add((4+o)+','+(4+o));
+ // made on the old 20-wide world and moved to the centre of the 40-wide one (Stage 6b), so every deposit stays put
+ const o=(MW0-6)/2,sh=(MW-MW0)/2,cl=v=>Math.max(0,Math.min(MW0-1,v)),L=new Set();let inStart=false;
+ for(const t of old){const[x,y]=t.split(',').map(Number).map(cl);if(x>=o&&x<o+6&&y>=o&&y<o+6)inStart=true;L.add((x+sh)+','+(y+sh))}
+ if(!inStart)L.add((4+o+sh)+','+(4+o+sh));
  return L});
 function depKey(pi,x,y){const o=mapOff(S.pl[pi].size),k=(x+o)+','+(y+o);return DEPOS[pi].has(k)?k:null}
 function isDepo(pi,x,y){return !!depKey(pi,x,y)}
