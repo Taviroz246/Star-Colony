@@ -6,7 +6,7 @@
 // double upkeep (js/difficulty.js). Solar +50%.
 // Orbital Relay (Metropolis): crystals beamed into it go up to the Orbital Relay it is linked to on another world;
 // there it beams them into the buildings those crystals feed (+25%, like a local feed).
-// Planets are stored by index: Ceres 6 and Venus 7 come after the first six, so older saves just gain two planets.
+// Planets are stored by index: Ceres 6 and Venus 7 come after the first six, so older saves just gain two planets (Proxima b, the ninth world, is planet 8: js/gate.js).
 // The tabs show them in route order.
 const PORDER=[0,1,6,2,3,4,7,5];
 Object.assign(RN,{grav:'Graviton Ore',sulf:'Cloud Sulfur'});UNI.push('grav','sulf');
