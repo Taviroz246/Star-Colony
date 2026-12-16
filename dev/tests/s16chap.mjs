@@ -12,19 +12,19 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   if (!once) { once = true;
     const un = await E(() => ({ pl: Object.fromEntries(PLANETS.map(q => [q.id, q.st])), b: ['ice', 'magx', 'he3', 'biox', 'shield', 'sulfx', 'gravx', 'rmx'].map(k => k + ':' + B[k].st).join(' ') }));
     check('all', 'Planet unlocks follow the chapters: Mars/Europa/Ceres Settlement, Io/Titan Star City, Venus/Gaia Metropolis; their buildings too; Shield Generator at Star City',
-      JSON.stringify(un.pl) === JSON.stringify({ luna: 0, mars: 2, europa: 2, io: 3, titan: 3, gaia: 4, ceres: 2, venus: 4 }) && un.b === 'ice:2 magx:3 he3:3 biox:4 shield:3 sulfx:4 gravx:2 rmx:2', JSON.stringify(un));
+      JSON.stringify(un.pl) === JSON.stringify({ luna: 0, mars: 2, europa: 2, io: 3, titan: 3, gaia: 4, ceres: 2, venus: 4, proxima: 6 }) && un.b === 'ice:2 magx:3 he3:3 biox:4 shield:3 sulfx:4 gravx:2 rmx:2', JSON.stringify(un));
     const gl = await E(() => { const C = window.__SC.ch, names = GOALS.map(m => m[0]); const keys = C.CHAPTERS.flatMap(h => h.goals).filter(n => C.goalAt(n) < 0);
-      const ranges = C.CHAPTERS.map((h, c) => C.chRange(c)); const cont = ranges.every(([a, b2], c) => b2 >= a && (c === 0 ? a === 0 : a === ranges[c - 1][1] + 1)) && ranges[4][1] === GOALS.length - 1;
+      const ranges = C.CHAPTERS.map((h, c) => C.chRange(c)); const cont = ranges.every(([a, b2], c) => b2 >= a && (c === 0 ? a === 0 : a === ranges[c - 1][1] + 1)) && ranges[4][1] === GOALS.length - 2;
       return { n: GOALS.length, same: names.join('|') === C.GOAL_ORDER.join('|'), dup: names.length - new Set(names).size, keys, cont, ranges, euro: names.indexOf('Colonize Europa') < names.indexOf('Reach the Star City stage'), io: names.indexOf('Colonize Io') < names.indexOf('Reach the Metropolis stage'), gaia: names.indexOf('Colonize Gaia') < names.indexOf('Reach the Interplanetary stage') } });
-    check('all', 'Goals: 57 in chapter order, none lost or doubled, every key goal exists, chapters cover the list in order; Europa before Star City, Io before Metropolis, Gaia before Interplanetary',
-      gl.n === 57 && gl.same && gl.dup === 0 && !gl.keys.length && gl.cont && gl.euro && gl.io && gl.gaia, JSON.stringify(gl));
+    check('all', 'Goals: 63 in chapter order, none lost or doubled, every key goal exists, chapters cover the list in order; Europa before Star City, Io before Metropolis, Gaia before Interplanetary',
+      gl.n === 63 && gl.same && gl.dup === 0 && !gl.keys.length && gl.cont && gl.euro && gl.io && gl.gaia, JSON.stringify(gl));
     check('all', 'Title screen and texts say nine worlds; nothing says six or eight planets', await E(() => /Nine worlds/.test(document.body.textContent) && !/\b(six|eight|8) (planets|worlds)\b/i.test(document.documentElement.outerHTML)));
     // an older save (goal order v2, no chapters) keeps its place by goal name and sees its chapter card once
     const mg = await E(() => { const s = JSON.parse(JSON.stringify(newState())); s.gv = 2; delete s.chap; delete s.chs; delete s.vhelp; s.stage = 2; s.t = 3000;
       s.mis = 30; /* "Colonize Europa" in the old order */ const r = upgradeSave(s); return { mis: r.mis, name: GOALS[r.mis][0], gv: r.gv, chap: r.chap, chs: !!r.chs[1] } });
     check('all', 'Older save: the goal it was on keeps its place by name (gv 3); the current chapter card will show once', mg.name === 'Colonize Europa' && mg.gv === 3 && mg.chap === 0 && mg.chs, JSON.stringify(mg));
   }
-  await startWith(p, SETUP);
+  await startWith(p, SETUP, { chapters: true });
   await E(() => { paused = false }); await p.waitForTimeout(1600);
   const c1 = await E(modalText);
   check(dev, 'New game: the Chapter 1 card (First Light, Luna, key goals)', /Chapter 1 · First Light/.test(c1) && /Luna/.test(c1) && /Have 3 beams running/.test(c1) && /Let's go/.test(c1), c1.slice(0, 90));
@@ -35,7 +35,7 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   // Goals: chapter groups
   await E(() => document.getElementById('bMis').click()); await p.waitForTimeout(500);
   const gw = await E(() => ({ h: [...document.querySelectorAll('#mbox .chhd')].map(e => e.className + ':' + e.querySelector('b').textContent), first: document.querySelector('#mbox .chhd').nextElementSibling.className }));
-  check(dev, 'Goals: 5 chapter headers, chapter 1 current, each before its first goal', gw.h.length === 5 && /cur/.test(gw.h[0]) && /Chapter 5 · Beyond/.test(gw.h[4]) && /ml/.test(gw.first), JSON.stringify(gw).slice(0, 160));
+  check(dev, 'Goals: 5 chapter headers + "After the Gate", chapter 1 current, each before its first goal', gw.h.length === 6 && /After the Gate/.test(gw.h[5]) && /cur/.test(gw.h[0]) && /Chapter 5 · Beyond/.test(gw.h[4]) && /ml/.test(gw.first), JSON.stringify(gw).slice(0, 160));
   await p.screenshot({ path: `${out}/c-${dev}-goals.png` });
   await E(() => document.querySelector('#mbox [data-close]').click()); await p.waitForTimeout(300);
   // Menu -> Chapters

@@ -9,7 +9,7 @@ for (const [name, viewport, dpr, mobile] of [['phone', { width: 390, height: 844
   const ctx = await b.newContext({ viewport, deviceScaleFactor: dpr, isMobile: mobile, hasTouch: mobile, serviceWorkers: 'block' });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://localhost:8769/index.html'); await p.waitForTimeout(400);
-  await p.evaluate(() => { const s = newState(); s.seen = window.GAME_VERSION; s.t = 480; s.nextEv = 1e9; s.music = false; s.sfx = false; window.__SC.S = s; window.__intro.t = 10; document.getElementById('bStart').click() });
+  await p.evaluate(() => { const s = newState(); s.seen = window.GAME_VERSION; s.t = 480; s.nextEv = 1e9; s.music = false; s.sfx = false; window.__SC.S = s; window.__SC.chQuiet = true; window.__intro.t = 10; document.getElementById('bStart').click() });
   await p.waitForTimeout(1500); await p.evaluate(() => { const m = document.getElementById('modal'); if (m) m.style.display = 'none' });
   const cr0 = await p.evaluate(() => window.__SC.S.cr);
   const card = p.locator('#build >> text=Habitat Pod').first(); if (mobile) await card.tap(); else await card.click();

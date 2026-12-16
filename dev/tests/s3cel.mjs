@@ -24,7 +24,7 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   await E(() => { toast('Before celebration toast'); S.pop = 150; S.rs = 40; checkProgress() }); await p.waitForTimeout(250);
   check(dev, 'Toasts already showing are put away while it is open', await E(() => ![...document.querySelectorAll('.toast')].some(t => /Before celebration/.test(t.textContent))));
   const st = await E(() => { const c = document.getElementById('celeb'); return c && { title: !!c.querySelector('.ptitle'), sub: c.querySelector('.csub').textContent, cards: [...c.querySelectorAll('.ccard')].map(e => e.textContent), stage: S.stage } });
-  check(dev, 'Stage-up opens the celebration: title, what unlocked', st && st.title && st.stage === 2 && /Stage 3 of 7 reached/.test(st.sub) && st.cards.some(t => /Relay Tower/.test(t)) && st.cards.some(t => /Mars can be colonized/.test(t)), JSON.stringify(st && { sub: st.sub, n: st.cards.length }));
+  check(dev, 'Stage-up to Settlement opens the chapter-complete celebration: title, what unlocked', st && st.title && st.stage === 2 && /Chapter 1 of 5 complete/.test(st.sub) && st.cards.some(t => /Relay Tower/.test(t)) && st.cards.some(t => /Mars can be colonized/.test(t)), JSON.stringify(st && { sub: st.sub, n: st.cards.length }));
   await E(() => { toast('Goal complete! Queued test'); modal('<h2>Queued window</h2><div class="row2"><button class="btn" id="qwB" data-close>OK</button></div>') });
   const q = await E(() => ({ toastNow: [...document.querySelectorAll('.toast')].some(t => /Queued test/.test(t.textContent)), modalVis: getComputedStyle(document.getElementById('modal')).visibility }));
   check(dev, 'During a celebration toasts wait and windows stay hidden', !q.toastNow && q.modalVis === 'hidden', JSON.stringify(q));
@@ -38,7 +38,7 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   await E(() => { window.__shared = null; navigator.canShare = () => true; navigator.share = async d => { window.__shared = { n: d.files.length, type: d.files[0].type, size: d.files[0].size, name: d.files[0].name, text: d.text }; const bm = await createImageBitmap(d.files[0]); window.__shared.w = bm.width; window.__shared.h = bm.height; const c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height; const x = c.getContext('2d'); x.drawImage(bm, 0, 0); let bars = 0, n = 0; for (const X of [103, 106, 974, 977]) for (let Y = 275; Y < 885; Y += 5) { const q = x.getImageData(X, Y, 1, 1).data; n++; if (q[0] < 12 && q[1] < 14 && q[2] < 20) bars++ } window.__shared.bars = +(bars / n).toFixed(2) } });
   await E(() => document.getElementById('cShare').click()); await p.waitForFunction(() => window.__shared && window.__shared.w, null, { timeout: 8000 }).catch(() => { });
   const sh = await E(() => window.__shared);
-  check(dev, 'Share sends a 1080x1350 PNG to the share sheet', sh && sh.type === 'image/png' && sh.w === 1080 && sh.h === 1350 && sh.size > 30000 && /settlement/.test(sh.name), JSON.stringify(sh));
+  check(dev, 'Share sends a 1080x1350 PNG to the share sheet', sh && sh.type === 'image/png' && sh.w === 1080 && sh.h === 1350 && sh.size > 30000 && /first-light/.test(sh.name), JSON.stringify(sh));
   check(dev, 'The colony picture fills its frame (no dark bars at the sides)', sh && sh.bars <= .05, 'dark edge share ' + (sh && sh.bars));
   // no share sheet: it downloads
   await E(() => { delete navigator.canShare; navigator.canShare = undefined; navigator.share = undefined });

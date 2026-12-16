@@ -16,10 +16,12 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   await E(() => { paused = true });
   // ---- tabs, goals, old saves ----
   const tb = await E(() => [...document.querySelectorAll('#planets .pl')].map(e => { const c = e.cloneNode(true); c.querySelectorAll('.inf').forEach(x => x.remove()); return c.textContent.split(' ·')[0].trim() }));
-  check(dev, 'Planet tabs in route order (Ceres after Mars, Venus before Gaia)', tb.join() === 'Luna,Mars,Ceres,Europa,Io,Titan,Venus,Gaia', tb.join());
-  const old = await E(() => { const j = JSON.parse(JSON.stringify(saveData())); j.pl = j.pl.slice(0, 6); delete j.grav; delete j.sulf; delete j.olinks; j.gv = 1; const at = GOALS.findIndex(m => m[0] === 'Colonize Ceres'); j.mis = at + 3; const s = upgradeSave(j);
-    return { n: s.pl.length, venusPlat: !!s.pl[7].plat, olinks: Array.isArray(s.olinks), grav: s.grav, goal: GOALS[s.mis][0], want: GOALS[at + 4][0], prev: GOALS[at - 1][0] } });
-  check(dev, 'An older 6-planet save loads with Ceres and Venus added and keeps its goal', old.n === 8 && old.venusPlat && old.olinks && old.grav === 0 && old.goal === old.want && old.prev === 'Ship home 40 Rare Metals', JSON.stringify(old));
+  check(dev, 'Planet tabs in route order (Ceres after Mars, Venus before Gaia)', tb.join() === 'Luna,Mars,Ceres,Europa,Io,Titan,Venus,Gaia,Proxima b', tb.join());
+  const old = await E(() => { const j = JSON.parse(JSON.stringify(saveData())); j.pl = j.pl.slice(0, 6); delete j.grav; delete j.sulf; delete j.olinks; j.gv = 1;
+    // its goal in the version-1 list (before the Ceres/Venus goals and before chapters)
+    const want = 'Build a Refinery on Mars and make Alloy', i2 = window.__SC.ch.GOAL_OLD.indexOf(want); let m1 = 0; while (goalsV2({ gv: 1, mis: m1 }).mis < i2) m1++; j.mis = m1; const s = upgradeSave(j);
+    return { n: s.pl.length, venusPlat: !!s.pl[7].plat, olinks: Array.isArray(s.olinks), grav: s.grav, goal: GOALS[s.mis][0], want, m1 } });
+  check(dev, 'An older 6-planet save loads with Ceres, Venus and Proxima b added and keeps its goal', old.n === 9 && old.venusPlat && old.olinks && old.grav === 0 && old.goal === old.want, JSON.stringify(old));
   // ---- Ceres ----
   await E(() => { S.cur = 6; renderAll(); paused = true; showColonize(6) }); await p.waitForTimeout(600);
   await E(() => document.getElementById('cY').click()); await p.waitForTimeout(1500);

@@ -26,7 +26,7 @@ function renderRes(){
  const nx=STAGES[S.stage+1];
  if(nx){const parts=[`${fmt(nx.pop)} pop`];if(nx.rs)parts.push(`${fmt(nx.rs)} rs`);if(nx.pl)parts.push(`${nx.pl} worlds`);$('stnext').textContent=`Next: ${nx.n} · ${parts.join(', ')}`;
   let pr=Math.min(1,S.pop/nx.pop),n=1;if(nx.rs){pr+=Math.min(1,S.rs/nx.rs);n++}if(nx.pl){pr+=Math.min(1,colonized()/nx.pl);n++}$('prog').firstChild.style.width=(pr/n*100)+'%'}
- else{$('stnext').textContent=S.won?'Legendary civilization':'Build the Warp Gate';$('prog').firstChild.style.width='100%'}
+ else{$('stnext').textContent=S.won?'Legendary civilization':'Open the Warp Gate';$('prog').firstChild.style.width='100%'}
  let g;const m=GOALS[S.mis];
  if(S._short)g=`${ic('fire')}<span class="neg">Colonists are starving or suffocating! Build farms and O2.</span>`;
  else if(S._r<1)g=`${ic('en')}<span class="neg">Not enough energy, buildings are slowing down.</span>`;
@@ -78,7 +78,7 @@ function showColonize(i){const p=PLANETS[i],st=S.pl[i];
  <p>Colony ship cost:</p><div class="stats">${Object.entries(typeof shipCost==='function'?shipCost(p):p.cost).map(([k,v])=>`<div>${ic(k)}${fmt(v)} ${RN[k]}</div>`).join('')}</div>
  <div class="row2">${tr?'':`<button class="btn" id="cS">${ic('scan')}Scan · ${fmt(scanCost)} research</button>`}<button class="btn g" id="cY">Launch ship</button></div>
  <div class="row2"><button class="btn" data-close>Later</button></div>`);
- if(!tr)$('cS').onclick=()=>{if(S.rs<scanCost){sfx('err');toast('Not enough research');return}S.rs-=scanCost;const t=p.traits[Math.floor(Math.random()*3)];st.scan=t[0];if(t[0]==='ruins'){const b={1:200,2:300,4:500,6:250,7:400}[i]||0;S.rs+=b}sfx('scan');renderPlanets();checkProgress();showColonize(i);save()};
+ if(!tr)$('cS').onclick=()=>{if(S.rs<scanCost){sfx('err');toast('Not enough research');return}S.rs-=scanCost;const t=p.traits[Math.floor(Math.random()*3)];st.scan=t[0];if(t[0]==='ruins'){const b={1:200,2:300,4:500,6:250,7:400,8:800}[i]||0;S.rs+=b}sfx('scan');renderPlanets();checkProgress();showColonize(i);save()};
  $('cY').onclick=()=>{const pc=typeof shipCost==='function'?shipCost(p):p.cost;if(!canPay(pc)){sfx('err');toast('Not enough resources');return}pay(pc);st.col=true;if(typeof onColonize==='function')onColonize(i);st.grid[START]={t:'hab',l:1,dis:0};popAt[i+':'+START]=wt;sfx('launch');vibe([40,40,40,40,120]);closeModal();renderAll();if(typeof celebratePlanet==='function')celebratePlanet(i);else toast(`<b>Welcome to ${p.n}!</b><br>Your first colonists landed with a free Habitat Pod.`);checkProgress();save()};
 }
 $('build').addEventListener('click',e=>{const b=e.target.closest('.bb');if(!b)return;
@@ -181,7 +181,7 @@ if(saved){$('bStart').textContent='Continue game';$('bNew').style.display='flex'
 function begin(){window.__introStop&&window.__introStop();initAudio();if(AC&&AC.state==='suspended')AC.resume();$('start').style.display='none';started=true;last=performance.now();resizeWorld();renderAll();sfx('stage');
 if(loadNote)setTimeout(()=>toast(loadNote),900);
  if((S.seen||'').split('.').slice(0,2).join('.')!==window.GAME_VERSION.split('.').slice(0,2).join('.')){setTimeout(()=>whatsNew(!saved||S.t<1),400);return}
- if(!saved||S.t<1)setTimeout(()=>modal(`<h2>${img('hab')} Welcome, Commander</h2><p>Your lander touched down on <b>Luna</b> with 5 colonists, a habitat and a solar array.</p><p>Grow your colony, scan and settle <b>five more worlds</b>, ship their unique resources home with Cargo Ports, and build the <b>Warp Gate</b>.</p><p style="font-size:12px;color:#9aa6d6">Tip: drag the map to look around, pinch or use + and − to zoom, and tap a building to upgrade or move it.</p><div class="row2"><button class="btn g" data-close>Let's go!</button></div>`),400)}
+ if(!saved||S.t<1)setTimeout(()=>modal(`<h2>${img('hab')} Welcome, Commander</h2><p>Your lander touched down on <b>Luna</b> with 5 colonists, a habitat and a solar array.</p><p>Grow your colony, scan and settle <b>seven more worlds</b>, ship their unique resources home with Cargo Ports, and build the <b>Warp Gate</b> to reach the ninth.</p><p style="font-size:12px;color:#9aa6d6">Tip: drag the map to look around, pinch or use + and − to zoom, and tap a building to upgrade or move it.</p><div class="row2"><button class="btn g" data-close>Let's go!</button></div>`),400)}
 $('bStart').onclick=begin;
 $('bNew').onclick=()=>{const b=$('bNew');if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Tap again to erase save';return}S=newState();save();begin()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else if(AC&&AC.state==='suspended')AC.resume()});

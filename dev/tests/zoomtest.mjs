@@ -7,7 +7,7 @@ const srv = http.createServer((q, s) => { const f = path.join(root, q.url.split(
 await new Promise(r => srv.listen(8770, r));
 const b = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe' }); let bad = 0;
 const start = async (p, size) => { await p.evaluate((size) => { const s = newState(); s.seen = window.GAME_VERSION; s.t = 480; s.nextEv = 1e9; s.music = false; s.sfx = false; s.pl[0].size = size;
-  window.__SC.S = s; window.__intro.t = 10; document.getElementById('bStart').click() }, size); await p.waitForTimeout(900);
+  window.__SC.S = s; window.__SC.chQuiet = true; window.__intro.t = 10; document.getElementById('bStart').click() }, size); await p.waitForTimeout(900);
   await p.evaluate(() => { const m = document.getElementById('modal'); if (m) m.style.display = 'none' }) };
 console.log('== default zoom (z = zoom used, fit = whole map fits, seen@2x = share of the map in view at 2x)');
 for (const [name, viewport, dpr] of [['phone', { width: 390, height: 844 }, 3], ['pc-1366x768', { width: 1366, height: 768 }, 1], ['pc-1920x1080', { width: 1920, height: 1080 }, 1], ['pc-1280x600', { width: 1280, height: 600 }, 1]]) {
@@ -26,7 +26,7 @@ for (const size of [6, 10]) {
   await p.goto('http://localhost:8770/index.html'); await p.waitForTimeout(300);
   await p.evaluate((size) => { const s = newState(); s.seen = window.GAME_VERSION; s.t = 480; s.nextEv = 1e9; s.music = false; s.sfx = false; s.pl[0].size = size;
     const g = s.pl[0].grid; g[1 * MW + 1] = { t: 'reactor', l: 1, dis: 0 }; g[(size - 1) * MW + (size - 2)] = { t: 'lab', l: 1, dis: 0 }; g[(size - 2) * MW + 1] = { t: 'farm', l: 1, dis: 0 };
-    window.__SC.S = s; window.__intro.t = 10; document.getElementById('bStart').click() }, size);
+    window.__SC.S = s; window.__SC.chQuiet = true; window.__intro.t = 10; document.getElementById('bStart').click() }, size);
   await p.waitForTimeout(900);
   await p.addStyleTag({ content: '#world{height:calc(100% + 120px)!important;bottom:auto!important}' });
   await p.evaluate(() => { resizeWorld(); const m = document.getElementById('modal'); if (m) m.style.display = 'none' }); await p.waitForTimeout(400);

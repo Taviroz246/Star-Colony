@@ -418,3 +418,8 @@ body.celebOn #modal{visibility:hidden}
 .chrow[data-chap]{cursor:pointer}.chrow .k{font-weight:800;text-align:center;color:#94a3b8}.chrow.done .k{color:#7dffb0}.chrow.cur{border-color:#fde047}.chrow.cur .k{color:#fde047}.chrow.lock{opacity:.5}
 .chrow .rw{font-size:11.5px;color:#94a3b8}.chrow .v{font-weight:700;color:#94a3b8}.chrow .chbar{margin-top:6px}
 .chg>div{display:flex;gap:8px}.chg .k{width:16px;color:#7dffb0;font-weight:800}
+/* Warp Gate window (js/gate.js) */
+.gst{display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:center;padding:7px 10px;margin:4px 0;border-radius:8px;background:#141b2d;border:1px solid #26304a}
+.gst .k{font-weight:800;text-align:center;color:#94a3b8}.gst.done .k{color:#7dffb0}.gst.cur{border-color:#f0abfc}.gst.cur .k{color:#f0abfc}.gst .rw{font-size:11.5px;color:#94a3b8}
+.gneed{display:grid;gap:4px;margin:8px 0;padding:8px 10px;border-radius:8px;background:#141b2d}.gneed>span:first-child{display:flex;align-items:center;gap:6px}.gneed svg{width:18px;height:18px}
+.gneed .v{margin-left:auto;font-weight:700;color:#fde047}.gneed .rw{font-size:11.5px;color:#94a3b8}

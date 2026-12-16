@@ -18,7 +18,7 @@ const CHAPTERS=[
  {n:'Living Worlds',w:[7,5],end:5,intro:'Float a city over the acid clouds of Venus, grow green Gaia, and make your worlds help each other.',
   sys:'Orbital Relays, cross-planet bonuses, neighbour bonuses and districts',goals:['Colonize Venus','Link two worlds with Orbital Relays','Colonize Gaia','Found a district','Reach the Interplanetary stage']},
  {n:'Beyond',w:[],end:'gate',wl:'All worlds, then Proxima b',intro:'Build the Warp Gate on Luna, stage by stage, fed by supply lines from every world. You can place it and start its first four stages now; the last, Ignition, needs the Galactic Hub. Beyond it waits Proxima b.',
-  sys:'The Warp Gate in 5 stages, then Proxima b and endless play',goals:['Reach the Galactic Hub stage','Build the Warp Gate']}];
+  sys:'The Warp Gate in 5 stages fed by supply lines (beams and Orbital Relays), then Proxima b and endless play',goals:['Place the Warp Gate on Luna','Warp Gate stage 2: Frame','Warp Gate stage 4: Power core','Reach the Galactic Hub stage','Open the Warp Gate (Ignition)']}];
 
 // ---------- the goal order, by chapter (names from js/engine.js, js/craft.js, js/worlds.js) ----------
 const GOAL_OLD=GOALS.map(m=>m[0]);
@@ -36,14 +36,17 @@ const GOAL_ORDER=[...GOAL_OLD.slice(0,GOAL_OLD.indexOf('Reach the Settlement sta
  'Build a Refinery on Mars and make Alloy','Build a Refinery on Luna and make Glass','Make 8 Circuits in a Fabricator','Build an Arcology','Colonize Io','Build a Magma Tap and a Cargo Port on Io',
  'Build a Shield Generator','Build a Spaceport','Colonize Titan','Build a He-3 Extractor and a Cargo Port on Titan','Build a Star Academy','Build an Asteroid Harvester','Reach the Metropolis stage',
  'Build a Sky Spire','Colonize Venus','Link two worlds with Orbital Relays','Colonize Gaia','Build a Spore Garden and a Cargo Port on Gaia','Found a district','Build a Galactic Exchange','Build a Quantum Institute','Reach the Interplanetary stage',
- 'Build an Orbital Ring','Build an Antimatter Plant','Build the Dyson Ring','Upgrade 15 buildings to level 3','Reach the Galactic Hub stage','Build the Warp Gate'];
+ 'Build an Orbital Ring','Build an Antimatter Plant','Place the Warp Gate on Luna','Warp Gate stage 1: Foundation','Build the Dyson Ring','Warp Gate stage 2: Frame',
+ 'Upgrade 15 buildings to level 3','Warp Gate stage 3: Coolant loop','Warp Gate stage 4: Power core','Reach the Galactic Hub stage','Open the Warp Gate (Ignition)',
+ // after the Gate (no chapter): the ninth world, then Star Ranks and megaprojects
+ 'Colonize Proxima b'];
 {const by=Object.fromEntries(GOALS.map(m=>[m[0],m])),miss=GOAL_OLD.filter(n=>!GOAL_ORDER.includes(n));
  if(miss.length)console.warn('chapters: goals not placed',miss);
  const L=[...GOAL_ORDER,...miss].map(n=>by[n]||(GOAL_ADD[n]&&[n,...GOAL_ADD[n]])).filter(Boolean);for(const m of L)if(GOAL_REW[m[0]])m[2]=GOAL_REW[m[0]];
  GOALS.length=0;GOALS.push(...L)}
 const goalAt=n=>GOALS.findIndex(m=>m[0]===n);
 // the goals of chapter c: from just after the previous chapter's stage goal to its own (the last chapter: to the end)
-function chRange(c){const endOf=k=>{const e=CHAPTERS[k].end;return e==='gate'?GOALS.length-1:goalAt(`Reach the ${STAGES[e].n} stage`)};return[c?endOf(c-1)+1:0,endOf(c)]}
+function chRange(c){const endOf=k=>{const e=CHAPTERS[k].end;return e==='gate'?goalAt('Open the Warp Gate (Ignition)'):goalAt(`Reach the ${STAGES[e].n} stage`)};return[c?endOf(c-1)+1:0,endOf(c)]}
 const chDone=c=>CHAPTERS[c].end==='gate'?!!S.won:S.stage>=CHAPTERS[c].end;
 const chNow=()=>{let c=0;while(c<CHAPTERS.length-1&&chDone(c))c++;return c};
 const chWorlds=c=>CHAPTERS[c].wl||CHAPTERS[c].w.map(i=>PLANETS[i].n).join(', ');
@@ -80,12 +83,14 @@ function chCard(c,again){const h=CHAPTERS[c],[a,b]=chRange(c),ks=h.goals.map(n=>
  <div class="row2"><button class="btn g" data-close>${again?'Close':'Let\'s go!'}</button></div>`);
  if(!again){S.chap=c;S.chs[c]=S.chs[c]||{t:S.t};save()}}
 const chFree=()=>started&&!celeb&&!MG&&$('modal').style.display!=='flex'&&!(window.__SC.v35&&window.__SC.v35.tut)&&!window.__SC.auto.awayPending&&!document.getElementById('intro');
-setInterval(()=>{if(!S||!chFree())return;const c=chNow();if(c>S.chap)chCard(c)},1000);
+setInterval(()=>{if(!S||window.__SC.chQuiet||!chFree())return;   // chQuiet: test hook (dev/tests/s2lib.mjs)
+const c=chNow();if(c>S.chap)chCard(c)},1000);
 
 // ---------- Goals: chapter groups with progress ----------
 const _mis60=$('bMis').onclick;
 $('bMis').onclick=()=>{_mis60();const L=[...document.querySelectorAll('#mbox .ml')];if(L.length!==GOALS.length)return;
  CHAPTERS.forEach((h,c)=>{const[a,b]=chRange(c),d=Math.max(0,Math.min(S.mis,b+1)-a),n=b-a+1,st=d>=n?'done':c===chNow()?'cur':'';
+  if(c===CHAPTERS.length-1&&L[b+1])L[b+1].insertAdjacentHTML('beforebegin',`<div class="chhd${S.won?' cur':''}"><span><b>After the Gate</b><span class="rw">Proxima b, Star Ranks and megaprojects</span></span></div>`);
   L[a].insertAdjacentHTML('beforebegin',`<div class="chhd ${st}"><span><b>Chapter ${c+1} · ${h.n}</b><span class="rw">${chWorlds(c)}</span></span><span class="v">${d}/${n}</span><div class="chbar"><i style="width:${Math.round(100*d/n)}%"></i></div></div>`)})};
 
 // ---------- Menu -> Chapters ----------
@@ -98,7 +103,7 @@ const _menu60=$('bMenu').onclick;
 $('bMenu').onclick=()=>{_menu60();const g=$('mGuide');if(!g)return;g.closest('.row2').insertAdjacentHTML('afterend',`<div class="row2"><button class="btn" id="mChap">${ic('star')}Chapters</button></div>`);$('mChap').onclick=chaptersPage};
 
 // ---------- guide ----------
-TUTS.chapters={n:'Chapters',when:()=>S.chap>=0&&S.mis>=2&&chFree(),steps:[
+TUTS.chapters={n:'Chapters',when:()=>S.chap>=0&&S.mis>=2&&!sel&&moving===null&&chFree(),steps:[
  {text:'Your colony\'s story comes in <b>5 chapters</b>. <b>Goals</b> shows them in groups with progress, and Menu → <b>Chapters</b> lists them all.',at:()=>$('bMis'),btn:'Got it'}]};
 
-window.__SC.ch={CHAPTERS,chNow,chDone,chRange,chCard,chComplete,chaptersPage,goalAt,GOAL_ORDER};
+window.__SC.ch={GOAL_OLD,CHAPTERS,chNow,chDone,chRange,chCard,chComplete,chaptersPage,goalAt,GOAL_ORDER};

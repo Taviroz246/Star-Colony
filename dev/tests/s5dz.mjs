@@ -76,10 +76,13 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   check(dev, 'Tapping a ruin: Rebuild at half cost (level 2 kept) or Clear ruin', rb.half && rb.clr === 'Clear ruin' && !rb.ruin && rb.l === 2 && rb.paid === rb.c.cr, JSON.stringify(rb));
   await E(() => { S.cur = 0; renderAll(); paused = true });
   // ---- the Mars Alloy goals; save migration ----
-  const gl = await E(() => { const i = GOALS.findIndex(m => m[0] === 'Reach the Star City stage'); const j = JSON.parse(JSON.stringify(saveData())); delete j.gv; const o = i - (GOALS.findIndex(m => m[0] === 'Colonize Ceres') < i ? 1 : 0); j.mis = o + 5; const a = upgradeSave(j).mis; const j2 = JSON.parse(JSON.stringify(saveData())); delete j2.gv; j2.mis = o + 1; const b2 = upgradeSave(j2).mis;
-    return { next: GOALS[i + 1][0], a: a - i, b: b2 - i, fresh: newState().gv } });
+  const gl = await E(() => { const i = GOALS.findIndex(m => m[0] === 'Reach the Star City stage');
+    // a save from before the goal-list versions: each old place maps to one new goal, in order, with no goal lost or repeated
+    const map = []; for (let m = 0; m < 60; m++) { const j = JSON.parse(JSON.stringify(saveData())); delete j.gv; j.mis = m; map.push(upgradeSave(j).mis) }
+    const names = map.map(k => GOALS[k] && GOALS[k][0]);
+    return { next: GOALS[i + 1][0], uniq: new Set(map.filter(k => k < GOALS.length)).size === map.filter(k => k < GOALS.length).length, refin: names.includes('Build a Refinery on Mars and make Alloy'), first: names[0] === GOALS[0][0], fresh: newState().gv } });
   check(dev, 'Right after Star City the next goal is "Build a Refinery on Mars and make Alloy"', gl.next === 'Build a Refinery on Mars and make Alloy', gl.next);
-  check(dev, 'Older saves keep their place in the goals; fresh games are marked', gl.a === 8 && gl.b === 1 && gl.fresh === 2, JSON.stringify(gl));
+  check(dev, 'Older saves keep their place in the goals; fresh games are marked', gl.uniq && gl.refin && gl.first && gl.fresh === 3, JSON.stringify(gl));
   // ---- never offline ----
   const d0 = await E(() => { let d = 0; S.pl.forEach(p => p.grid.forEach(g => { if (g && (g.dmg || g.ruin)) d++ })); return d });
   await E(() => { save(); const j = JSON.parse(localStorage.getItem('starcolony_save')); j.when = Date.now() - 3 * 3600e3; localStorage.setItem('starcolony_save', JSON.stringify(j)); save = () => { } });

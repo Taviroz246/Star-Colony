@@ -58,7 +58,10 @@ const PLANETS=[
   traits:[['dense','Dense veins','Graviton Ore output +50% more'],['quiet','Quiet orbit','Meteor showers no more often than elsewhere'],['ruins','Old mining base','One-time +250 research']]},
  {id:'venus',n:'Venus',col:'#e8c070',glow:'#ffd27a',mod:{solar:1.5},cost:{cr:40000,mi:5000,rm:100},st:4,fac:2.8,u:'sulf',d:'Floating platforms above acid clouds: lay Platforms before building. Corrosion: double upkeep. Solar +50%. Source of Cloud Sulfur.',
   t:{a:'#ead6a4',b:'#e4cf9c',sp:['#f8ecd0','#d6bd84','#f0dfb2'],cliff:['#c4a46a','#9a7c44']},
-  traits:[['still','Still winds','Corrosion: upkeep only +50%'],['bright','Bright skies','Solar on Venus +25% more'],['ruins','Sky ruins','One-time +400 research']]}
+  traits:[['still','Still winds','Corrosion: upkeep only +50%'],['bright','Bright skies','Solar on Venus +25% more'],['ruins','Sky ruins','One-time +400 research']]},
+ {id:'proxima',n:'Proxima b',col:'#c8605a',glow:'#ff9a7a',mod:{},cost:{cr:150000,mi:20000,circ:40},st:6,fac:3.4,u:'shd',d:'Beyond the Warp Gate. Tidally locked: one side always faces its red sun. Day side (left): solar ×2, too hot for farms. Night side (right): no solar, double upkeep, and the only Starlight Shard deposits.',
+  t:{a:'#6a4a52',b:'#634450',sp:['#8a6068','#4a3440','#7a5660'],cliff:['#45303a','#2c1f28']},
+  traits:[['bright','Blazing day side','Day-side solar ×2.5 instead of ×2'],['mild','Mild night','Night-side upkeep ×1.5 instead of ×2'],['ruins','Alien probe','One-time +800 research']]}
 ];
 const B={
  plat:{n:'Platform',cost:{cr:50},st:4,pl:'venus',d:'A floating deck over the clouds of Venus. Every building there stands on one.'},
@@ -104,7 +107,7 @@ const B={
  anti:{n:'Antimatter Plant',cost:{cr:30000,mi:4000,he:150},p:{he:-.3},en:250,jobs:12,hap:-4,st:5,d:'Burns Helium-3 for enormous power.'},
  biox:{n:'Spore Garden',cost:{cr:20000,mi:2000},p:{fo:15},en:-6,jobs:8,hap:3,st:4,pl:'gaia',dep:1,mine:1.2,d:'Advanced extractor on a Gaia deposit: cultivates Bio-Spores 3x faster and grows food. Gaia only.'},
  dyson:{n:'Dyson Ring',cost:{cr:60000,mi:8000,rs:1500},en:800,hap:20,st:5,wonder:1,d:'A wonder of engineering around the sun.'},
- gate:{n:'Warp Gate',cost:{cr:250000,mi:40000,rs:6000,he:1500,bio:500,mag:300,ice:300,rm:300},hap:30,st:6,wonder:1,d:'Opens a path to the stars. Building it wins the game.'}
+ gate:{n:'Warp Gate',cost:{cr:25000,mi:4000},hap:10,st:5,wonder:1,pl:'luna',d:'Opens a path to the stars, built in 5 stages (js/gate.js). It needs a free 2×2 space on Luna. Start each stage, then beam in the crystals it asks for; the last, Ignition, needs the Galactic Hub.'}
 };
 const LM=[0,1,1.8,2.8];
 const STAGES=[
