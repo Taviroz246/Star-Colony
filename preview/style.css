@@ -429,3 +429,8 @@ body.celebOn #modal{visibility:hidden}
 @media not all and (min-width:1000px) and (orientation:landscape){#bottom .btn{flex-direction:column;gap:2px;min-width:0;font-size:11px;padding:5px 1px;line-height:1.1;white-space:nowrap}#bottom .btn svg{width:15px;height:15px}}
 @media (min-width:1000px) and (orientation:landscape){#bottom .btn{flex-direction:column;min-width:0;font-size:10.5px;letter-spacing:-.2px;padding:4px 1px;gap:2px;line-height:1.1;white-space:nowrap}#bottom .btn svg{width:14px;height:14px}}
 body.exploring #build{opacity:.35;pointer-events:none;filter:grayscale(.6)}body.exploring #build *{pointer-events:none}
+
+/* Stage 6b: a planet boost ready (badge on the planet tab, the card's button) */
+.pl .pbb{background:#7dd3fc;color:#04202e;font-size:9px;line-height:15px;min-width:15px;margin-left:4px}
+#pbBuy.ready{box-shadow:0 0 0 2px rgba(125,211,252,.55),0 0 12px rgba(125,211,252,.35)}
+.btier{font-size:11px;color:#9aa6d6;margin-left:auto;margin-right:4px;white-space:nowrap}.btier.t2{color:#7dd3fc}.btier.t3{color:#fff3a6}

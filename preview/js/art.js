@@ -28,7 +28,7 @@ const ACC={
  farm:['#96ea8e','#3fb85a','#257a3a'],park:['#ccf27e','#7cc83a','#4a8a22'],terra:['#86ecc6','#2ab88a','#18805c'],biox:['#b4ff78','#5ad03a','#2e8a1e'],
  oxy:['#a4f2ff','#38c8e0','#1e88a0'],ice:['#e0f6ff','#8cc8ea','#4f8ab0'],med:['#ff9494','#e83a4a','#a01e30'],
  rmx:['#ffa478','#c8502a','#82301a'],
- stall:['#ffb4a0','#e8664e','#a83c2c'],refin:['#ffd08a','#e88a2a','#a0520e'],shield:['#a8fff0','#2fc8b0','#1a7a6c'],gravx:['#d8c4ff','#9a72e8','#5e3fb0'],sulfx:['#fff0a0','#e8b820','#9a7410'],orb:['#c8f4ff','#4ab4e8','#2a6a9a'],wh:['#ffe08a','#d8a82a','#8a6a10'],fab:['#a8e6ff','#3a9ccc','#215e84'],ext:['#86f2dc','#20b89a','#127a66'],store:['#cdd8ea','#8a9ab4','#56647e'],relay:['#a6ecff','#22b8f0','#1478a8'],split:['#ecbaff','#b35cf0','#7330a8'],magx:['#ffb894','#ff5a3d','#b02818'],he3:['#ffcf94','#ff9f43','#b8661a'],gate:['#dcc0ff','#a070ff','#6a3ad8']};
+ stall:['#ffb4a0','#e8664e','#a83c2c'],refin:['#ffd08a','#e88a2a','#a0520e'],shield:['#a8fff0','#2fc8b0','#1a7a6c'],gravx:['#d8c4ff','#9a72e8','#5e3fb0'],sulfx:['#fff0a0','#e8b820','#9a7410'],orb:['#c8f4ff','#4ab4e8','#2a6a9a'],merge:['#d6f5ff','#38bdf8','#0e6a9a'],wh:['#ffe08a','#d8a82a','#8a6a10'],fab:['#a8e6ff','#3a9ccc','#215e84'],ext:['#86f2dc','#20b89a','#127a66'],store:['#cdd8ea','#8a9ab4','#56647e'],relay:['#a6ecff','#22b8f0','#1478a8'],split:['#ecbaff','#b35cf0','#7330a8'],magx:['#ffb894','#ff5a3d','#b02818'],he3:['#ffcf94','#ff9f43','#b8661a'],gate:['#dcc0ff','#a070ff','#6a3ad8']};
 const AR=k=>{const a=ACC[k];return[mixHex(a[0],'#ffffff',.4),a[0],a[1],a[2],mixHex(a[2],C32.o,.45)]};
 
 // ---- drawing helpers (r = fillRect in sprite px) ----
@@ -158,6 +158,12 @@ const SPR={
   for(let y=3;y<=19;y++){const h=y<=11?(y-3):(19-y),w=Math.max(1,Math.round(h*.8));r(16-w,y,w,1,A[1]);r(16,y,w,1,A[3]);r(16,y,1,1,A[0])} // prism
   r(14,6,1,3,C.w0);
  },[[6,26,4,2]],(r,i,t)=>{const k=Math.floor((t*2+i)%4),P=[[6,14],[25,14],[9,8],[22,8]][k];r(P[0],P[1],1,1,'#ffffff')}),
+ merge:spr32(36,'merge',(r,A)=>{const C=C32;
+  const wy=box(r,A,4,20,24,4,7);win(r,7,wy+2,3,2);win(r,22,wy+2,3,2);door(r,A,14,wy+1,5,6);band(r,A,4,33,24);   // base block
+  for(const [x,y,dx] of[[3,16,1],[26,16,-1],[6,10,1],[23,10,-1]]){r(x,y,3,3,ST[2]);r(x,y,3,1,ST[1]);for(let k=1;k<=4;k++)r(x+1+dx*k,y+1-(y<14?0:k>>1),1,1,A[2])}   // four intake arms
+  for(let y=8;y<=20;y++){const w=Math.max(2,Math.round((y-8)*.75)+2);r(16-w,y,w,1,A[1]);r(16,y,w,1,A[3]);r(16-w,y,1,1,A[0])}   // funnel
+  r(14,3,4,6,ST[2]);r(14,3,4,1,ST[1]);r(15,1,2,2,A[0]);r(15,4,1,4,C.w0);                                   // output nozzle
+ },[[7,28,4,2]],(r,i,t)=>{const k=Math.floor((t*3+i)%5);if(k<4){const P=[[4,17],[27,17],[7,11],[24,11]][k];r(P[0],P[1],1,1,'#ffffff')}else r(15,1,2,1,'#ffffff')}),
  stall:spr32(30,'stall',(r,A)=>{const C=C32;
   r(4,26,24,2,ST[2]);r(4,26,24,1,ST[1]);r(6,28,2,1,ST[3]);r(24,28,2,1,ST[3]);                          // base, wheels
   const wy=box(r,A,4,15,24,3,8);                                                                       // the booth
