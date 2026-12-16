@@ -24,7 +24,8 @@ function depKey(pi,x,y){const o=mapOff(S.pl[pi].size),k=(x+o)+','+(y+o);return D
 function isDepo(pi,x,y){return !!depKey(pi,x,y)}
 const depOfTile=(pi,i)=>{const[x,y]=tileXY(i);return depKey(pi,x,y)};
 const depMax=pi=>DEP_MAX*(pi===6?2:1);                                      // Ceres deposits hold twice as much
-const depAmt=(pi,k)=>{const d=S.pl[pi].dep||(S.pl[pi].dep={});return d[k]===undefined?depMax(pi):d[k]};
+const depAmt=(pi,k)=>{if(k[0]==='R')return rdAmt(pi,k)/rdMax(pi,k)*depMax(pi);   // a rare deposit: its share, for the gauge (js/rare.js)
+ const d=S.pl[pi].dep||(S.pl[pi].dep={});return d[k]===undefined?depMax(pi):d[k]};
 
 // ---------- building roles ----------
 const isMiner=g=>!!B[g.t].mine,isStore=g=>g.t==='store',isHub=g=>g.t==='relay'||g.t==='split';
@@ -35,7 +36,8 @@ const SELL={lq:3,rm:6,ice:6,mag:9,he:9,bio:12};
 // a Trade Hub pays more per level: level 2 +25%, level 3 +50%
 const HUBMUL=[1,1,1.25,1.5];
 const linkCap=g=>g.t==='split'?4:g.l;
-const rangeOf=g=>g.t==='relay'?6:4;
+const rangeOf=g=>(g.t==='relay'?6:4)+(g._rx||0);                  // _rx: Ceres planet boost (js/rare.js)
+const stCap=g=>STCAP[g.l]*(g._sm||1);                                     // _sm: Luna planet boost (js/rare.js)
 const bufCap=g=>g.t==='split'?16:isHub(g)?10*g.l:6*g.l;
 const feedCap=g=>8*g.l;
 const perPulse=g=>isHub(g)?10*g.l:6*g.l;
@@ -51,7 +53,7 @@ function beamProblem(b){const a=IX[b.f],t=IX[b.t];if(!a||!t)return'gone';if(a.pi
 
 // ---------- simulation (called from tick) ----------
 let pulseT=0,lqSum;
-function roomOf(g){if(g.t==='market')return 1e9;if(isStore(g))return STCAP[g.l]-(g.st||0);if(isHub(g))return bufCap(g)-(g.buf||0);return feedCap(g)-(g.feed||0)}
+function roomOf(g){if(g.t==='market')return 1e9;if(isStore(g))return stCap(g)-(g.st||0);if(isHub(g))return bufCap(g)-(g.buf||0)-(g.rb||0);return feedCap(g)-(g.feed||0)}
 function put(g,a,pi){if(g.t==='market'){const k=crystalOf(pi),rest=typeof conDeliver==='function'?conDeliver(k,a):a,c=rest*(SELL[k]||3)*HUBMUL[g.l||1];S.cr+=c;S._soldIn=(S._soldIn||0)+c;return}if(isStore(g)){if(pi===0)S._lqIn=(S._lqIn||0)+a;g.st=(g.st||0)+a}else if(isHub(g))g.buf=(g.buf||0)+a;else g.feed=(g.feed||0)+a}
 // Luna's Storages hold your Lunar Quartz: S.lq always equals what is in them. Spending or earning Lunar Quartz
 // elsewhere (costs, rewards) is taken from or put into the Storages here; what doesn't fit is lost.
@@ -59,7 +61,7 @@ function lunaSync(){const st=[];S.pl[0].grid.forEach(g=>{if(g&&g.t==='store'){g.
  let sum=st.reduce((a,g)=>a+g.st,0);
  if(lqSum!==undefined&&Math.abs(S.lq-lqSum)>1e-9){let d=S.lq-lqSum;
   if(d<0){const s0=sum;for(const g of st)if(s0>0)g.st=Math.max(0,g.st+d*g.st/s0)}
-  else for(const g of st){const add=Math.min(STCAP[g.l]-g.st,d);if(add>0){g.st+=add;d-=add}}
+  else for(const g of st){const add=Math.min(stCap(g)-g.st,d);if(add>0){g.st+=add;d-=add}}
   sum=st.reduce((a,g)=>a+g.st,0)}
  S.lq=sum;lqSum=sum;S.pl[0].stock=sum}
 function mineTick(dt,w,r){
@@ -67,14 +69,14 @@ function mineTick(dt,w,r){
  S.beams=S.beams.filter(b=>IX[b.f]&&IX[b.t]);                              // demolished ends
  S.pl.forEach((p,pi)=>{if(!p.col)return;const d=p.dep||(p.dep={});for(const k in d){d[k]+=DEP_REGEN*dt;if(d[k]>=depMax(pi))delete d[k]}});
  each((g,pi,i)=>{g._idle='';
-  if(isMiner(g)){if(g.dis>0)return;const k=depOfTile(pi,i);if(!k){g._idle='Not on a crystal deposit';return}
+  if(isMiner(g)){if(g.dis>0)return;const k=depOfTile(pi,i);if(!k){g._idle='Not on a crystal deposit';return}if(k[0]==='R'){rareMine(g,pi,k,w,r,dt);return}   // a rare deposit (js/rare.js)
    g.buf=g.buf||0;const cap=bufCap(g);
    if(g.buf>=cap-1e-6){g._idle=outsOf(g.id).length?'Its beams can\'t take more':'Full: link a beam to move its crystals';g._rate=0;return}
    const d=B[g.t],want=d.mine*LM[g.l]*w*(d.en<0?r:1)*kmod(pi,crystalOf(pi))*(1+(S.netb||0))*(g._xm||1)*(g._adj||1)*dt,amt=depAmt(pi,k),got=Math.max(0,Math.min(want,amt,cap-g.buf));
    S.pl[pi].dep[k]=amt-got;g.buf+=got;g._rate=got/dt;if(amt<.05)g._idle='Deposit empty: it refills slowly'}
   if(g.t===FEED[pi]||((g.feed||0)>0&&g.t!=='refin'&&g.t!=='orb')){g.feed=g.feed||0;g._fed=g.feed>0&&g.dis<=0;if(g._fed)g.feed=Math.max(0,g.feed-FEED_USE*LM[g.l]*dt)}else g._fed=false;
   if(isHub(g)&&(g.buf||0)>=bufCap(g)-1e-6)g._idle='Its beams can\'t take more';
-  if(isStore(g)&&(g.st||0)>=STCAP[g.l]-.5&&(S.pl[pi]._loss||0)>.01)g._idle='Full: new crystals are lost'});
+  if(isStore(g)&&(g.st||0)>=stCap(g)-.5&&(S.pl[pi]._loss||0)>.01)g._idle='Full: new crystals are lost'});
  pulseT+=dt;if(pulseT>=PULSE){pulseT-=PULSE;pulse()}
  lunaSync()}
 // one pulse: every source sends along its beams. Sources that hold stock (Storage) send only what fits; the others
@@ -196,9 +198,9 @@ openTile=function(i){_openTile35(i);const p=P(),g=p.grid[i];if(!g)return;reindex
  const mv=$('tMove');if(mv)mv.closest('.row2').insertAdjacentHTML('beforebegin',h);bind35(g,i)};
 function panel35(g,i){const pi=S.cur,u=crystalOf(pi),d=B[g.t],L=[];let h='';
  const line=(icon,t)=>L.push(`<div>${ic(icon)}<span>${t}</span></div>`);
- if(isMiner(g)){const k=depOfTile(pi,i);if(k)line(u,`Deposit ${fmt(depAmt(pi,k))} / ${depMax(pi)} · refills ${DEP_REGEN}/s`);
-  line(u,`Mining ${(g._rate||0).toFixed(2)}/s · holds ${fmt(g.buf||0)} / ${bufCap(g)}`)}
- if(isStore(g)){line(u,`Holds ${fmt(g.st||0)} / ${STCAP[g.l]} ${RN[u]}`);
+ if(isMiner(g)){const k=depOfTile(pi,i);if(k&&k[0]==='R')rareLines(g,pi,k,line);else{if(k)line(u,`Deposit ${fmt(depAmt(pi,k))} / ${depMax(pi)} · refills ${DEP_REGEN}/s`);
+  line(u,`Mining ${(g._rate||0).toFixed(2)}/s · holds ${fmt(g.buf||0)} / ${bufCap(g)}`)}}
+ if(isStore(g)){line(u,`Holds ${fmt(g.st||0)} / ${fmt(stCap(g))} ${RN[u]}`);
   line(pi===0?'lq':'rocket',pi===0?'Luna\'s Storages are your Lunar Quartz total':countOn(pi,'cargo')?'Cargo Ports ship it home':'Build a Cargo Port to ship it home');
   if((p35loss(pi))>.01)line('fire',`<span class="neg">Full: losing ${p35loss(pi).toFixed(1)}/s on ${PLANETS[pi].n}</span>`)}
  if(isHub(g))line(u,`Passing on ${fmt(g.buf||0)} / ${bufCap(g)}${g.t==='split'?` · ${g.fill==='order'?'fills in order':'shares round-robin'}`:''}`);
@@ -206,7 +208,7 @@ function panel35(g,i){const pi=S.cur,u=crystalOf(pi),d=B[g.t],L=[];let h='';
  if(fp!==undefined){if(+fp===pi)line(crystalOf(pi),g._fed?`<span class="pos">Fed by beam: +25%</span> · uses ${(FEED_USE*LM[g.l]).toFixed(1)}/s`:`Beam ${RN[crystalOf(pi)]} here for +25%`);
   else line(crystalOf(+fp),`<span class="mut">Fed with ${RN[crystalOf(+fp)]}: on ${PLANETS[+fp].n}, or sent from there by Orbital Relay${S.stage<4?' (Metropolis)':''}</span>`)}
  if(g._idle)line('fire',`<span style="color:#fbbf24">${g._idle}</span>`);
- if(g.t==='market'){const have=UNI.filter(k=>S[k]>=1);
+ if(g.t==='market'){const have=[...UNI,...RARE].filter(k=>S[k]>=1);
   h+=`<div class="sec">Sell crystals</div>`;
   h+=have.length?`<div class="brk">${have.map(k=>`<div class="sellrow">${ic(k)}<span class="sl"><b>${RN[k]}</b><span class="mut">${fmt(S[k])} held · ${+(SELL[k]*HUBMUL[g.l]).toFixed(2)} credits each</span></span><span class="sellb">${[10,50].map(n=>`<button class="btn" data-sell="${k}" data-n="${n}"${S[k]<n?' disabled':''}>${n}</button>`).join('')}<button class="btn g" data-sell="${k}" data-n="all">All</button></span></div>`).join('')}</div>`
    :`<p style="font-size:12.5px;color:#94A3B8">No crystals to sell yet. Mine them with a Crystal Extractor and beam them into a Storage.</p>`;
@@ -298,7 +300,7 @@ $('bMenu').onclick=()=>{_menu35();const r=$('mExp')&&$('mExp').closest('.row2');
  $('mGuide').onclick=guidesPage;$('mArch').onclick=archivePage};
 // ---------- Lunar Quartz in the resource bar ----------
 const _renderRes35=renderRes;
-renderRes=function(){_renderRes35();let cap=0,n=0;S.pl[0].grid.forEach(g=>{if(g&&g.t==='store'){cap+=STCAP[g.l];n++}});
+renderRes=function(){_renderRes35();let cap=0,n=0;S.pl[0].grid.forEach(g=>{if(g&&g.t==='store'){cap+=stCap(g);n++}});
  const r=S._lqr||0,full=n&&S.lq>=cap-.5,sub=!n?(PC_LAYOUT.matches?'No Storage':'No store'):full?(PC_LAYOUT.matches?'Storage full':'Full'):r>.01?'▲ +'+r.toFixed(1)+'/s':`of ${fmt(cap)}`;
  $('res').insertAdjacentHTML('beforeend',card('lq',fmt(S.lq),sub,full||!n?'neg':r>.01?'pos':'mut'));$('res').classList.add('r9');
  const u=document.querySelector('#uniq [data-k="lq"]');if(u)u.remove()};

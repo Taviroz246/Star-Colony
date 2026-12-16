@@ -132,7 +132,7 @@ function drawLander(x,y,k){const r=(a,b,w,h,c)=>R_(Math.round(x+a),Math.round(y+
  r(-5,-34,10,9,'#0f1424');r(-4,-33,8,8,'#d9dff0');r(-2,-31,4,3,'#7dd3fc');                                        // nose and window
  r(-7,-12,14,2,'#ff9f43');if(k.open){r(-4,-10,8,8,'#1b2030');r(-3,-9,6,6,'#fff3a6')}else r(-4,-10,8,8,'#7b88a6')}
 const _drawV67=drawV35;
-drawV35=function(pi){_drawV67(pi);const p=S.pl[pi];if(!p.col||!p.astro)return;const A=astFor(pi);if(!A)return;
+drawV35=function(pi){_drawV67(pi);if(typeof drawFinds==='function')drawFinds(pi);const p=S.pl[pi];if(!p.col||!p.astro)return;const A=astFor(pi);if(!A)return;
  const[lx,ly]=locOf(pi,A.x,A.y),x=lx*TS+TS/2,y=TOP+ly*TS+TS-6,hover=pi===7;
  if(arrive&&arrive.pi===pi){const t=arrive.t,[ax,ay]=locOf(pi,arrive.ax,arrive.ay),sx=ax*TS+TS/2+20,gy=TOP+ay*TS+TS-4;let sy=gy,flame=false,open=false;
   if(t<1.3){const k=1-t/1.3;sy=gy-k*k*260;flame=true}else if(t<2.6){open=t>1.6;if(t<1.6)for(let n=0;n<2;n++)spawn('smoke',sx+(Math.random()-.5)*20,gy,1)}else{const k=(t-2.6)/1;sy=gy-k*k*300;flame=true}
