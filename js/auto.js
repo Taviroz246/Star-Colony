@@ -38,6 +38,7 @@ function offlineRun(sec){sec=Math.min(OFF_CAP,sec);const steps=Math.floor(sec/PU
  lunaSync();
  return{sec:steps*PULSE,capped:sec>=OFF_CAP,mined,moved:S.net.moved-n0.moved,arrived:S.net.arrived-n0.arrived,sold:S.cr-cr0,fed:fed.size,lost,
   got:UNI.map((k,j)=>[k,S[k]-st0[j]]).filter(([,v])=>v>=1),con:S.con.reduce((a,q,j)=>a+Math.max(0,q.got-(con0[j]||0)),0)}}
+function awayRows(R,row){}                                // more lines (js/away.js)
 const dur=s=>s>=3600?`${Math.floor(s/3600)} h ${Math.round(s%3600/60)} min`:`${Math.max(1,Math.round(s/60))} min`;
 function awayReport(R){const L=[];const row=(i,t,v)=>L.push(`<div>${i}<span>${t}</span><span class="v">${v}</span></div>`);
  if(R.mined>=1)row(ic('ext'),'Crystals mined',fmt(R.mined));
@@ -46,11 +47,12 @@ function awayReport(R){const L=[];const row=(i,t,v)=>L.push(`<div>${i}<span>${t}
  if(R.sold>=1)row(img('market'),'Sold at Trade Hubs',`<span class="pos">+${fmt(R.sold)} credits</span>`);
  if(R.con>=1)row(ic('goal'),'Delivered to contracts',fmt(R.con));
  if(R.fed)row(ic('star'),'Buildings kept fed',R.fed);
+ awayRows(R,row);
  if(R.lost>=1)row(ic('fire'),'Lost: Storage was full',`<span class="neg">${fmt(R.lost)}</span>`);
  if(!L.length)return;
  modal(`<h2>${ic('rocket')}<span>While you were away<br><span style="font-size:12px;color:#94A3B8;font-weight:600">${dur(R.sec)}${R.capped?' (the most that counts)':''}</span></span></h2>
  <p style="font-size:13px">Your beam network kept working:</p><div class="brk">${L.join('')}</div>
- <p style="font-size:12px;color:#94A3B8">Only automated chains (extractors, beams, Storage, Trade Hubs, Cargo Ports) run while you're away, for up to 2 hours.</p>
+ <p style="font-size:12px;color:#94A3B8">Only automated chains (extractors, beams, Storage, Refineries, Fabricators, Orbital Relays, Trade Hubs, Cargo Ports, Gate and megaproject deliveries) run while you're away, for up to 2 hours. Visitors and their timers wait for you.</p>
  <div class="row2"><button class="btn g" data-close>Nice!</button></div>`);
  renderRes();save()}
 let awayPending=null;

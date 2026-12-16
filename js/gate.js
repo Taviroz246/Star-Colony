@@ -150,7 +150,7 @@ function gateWindow(){const G=S.gate,k=G.stage,st=GATE_STAGES[k],e=gateAt(),beam
  else body=`<div class="sec">Stage ${k+1} · ${st.n} · supply lines</div>`+Object.entries(st.need).map(([c,n])=>{const got=G.got[c]||0,src=gateSrc(c);
   return`<div class="gneed"><span>${ic(c)}<b>${RN[c]}</b><span class="v">${fmt(got)} / ${fmt(n)}</span></span><div class="chbar"><i style="width:${Math.min(100,100*got/n)}%"></i></div>
   <span class="rw">${src===0?'Beam it in from a Storage on Luna.':`Mined on ${PLANETS[src].n}: beam it into an Orbital Relay there, link it to an Orbital Relay on Luna, and beam from that relay into the Gate.`}</span></div>`}).join('')
-  +`<p style="font-size:12px;color:#94A3B8">${beams?`${beams} beam${beams>1?'s':''} into the Gate.`:'No beams into the Gate yet: tap a Storage or an Orbital Relay on Luna, then Beam, then the Gate.'} Deliveries keep running while you're away (up to 2 hours).</p>`;
+  +`<p style="font-size:12px;color:#94A3B8">${beams?`${beams} beam${beams>1?'s':''} into the Gate.`:'No beams into the Gate yet: tap a Storage or an Orbital Relay on Luna, then Beam, then the Gate.'} Beam deliveries keep running while you're away (up to 2 hours), and a stage can finish then; starting the next stage waits for you.</p>`;
  modal(`<h2>${img('gate')}<span>Warp Gate<br><span style="font-size:12px;color:#94A3B8;font-weight:600">${gateIsOpen()?'Open':`Stage ${Math.min(GATE_N,k+1)} of ${GATE_N}${G.on?' · building':''}`}</span></span></h2>${rows}${body}<div class="row2"><button class="btn" data-close>Close</button></div>`);
  const b=$('gStart');if(b)b.onclick=()=>{if(st.req&&!st.req())return;if(!canPay(st.pay)){sfx('err');toast('Not enough resources');return}pay(st.pay);G.on=true;G.got={};gateSprite();sfx('up');vibe(30);renderRes();save();gateWindow()};
  const go=$('gGo');if(go)go.onclick=()=>{closeModal();S.cur=PROX;sel=null;renderAll();if(!S.pl[PROX].col)showColonize(PROX)}}
@@ -165,7 +165,7 @@ function gateOpened(){gateSprite();const st=typeof chStats==='function'?chStats(
 // ---------- guide ----------
 TUTS.gate={n:'The Warp Gate',when:()=>S.stage>=B.gate.st&&!count('gate')&&S.cur===0,steps:[
  {text:'Chapter 5: the <b>Warp Gate</b>. Place it on Luna (it needs a free 2×2 space), then tap it to start its first stage.',at:()=>$q('.bb[data-t="gate"]'),btn:'Got it'},
- {text:'Each stage asks for crystals by <b>beam</b>: Lunar Quartz from a Storage, other worlds\' crystals through Orbital Relays to a relay on Luna. Deliveries keep running while you\'re away.',at:()=>null,btn:'Got it'}]};
+ {text:'Each stage asks for crystals by <b>beam</b>: Lunar Quartz from a Storage, other worlds\' crystals through Orbital Relays to a relay on Luna. Deliveries by beam keep running while you\'re away (up to 2 hours).',at:()=>null,btn:'Got it'}]};
 TUTS.proxima={n:'Proxima b: day and night',when:()=>S.cur===PROX&&S.pl[PROX].col,steps:[
  {text:'Proxima b always shows the same face to its sun. The <b>day side</b> (left) doubles solar but is too hot for farms; the <b>night side</b> (right) has no solar and double upkeep, but it holds the <b>Starlight Shards</b>.',at:()=>null,btn:'Got it'}]};
 
