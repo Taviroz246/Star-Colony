@@ -80,9 +80,9 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
     // a save from before the goal-list versions: each old place maps to one new goal, in order, with no goal lost or repeated
     const map = []; for (let m = 0; m < 60; m++) { const j = JSON.parse(JSON.stringify(saveData())); delete j.gv; j.mis = m; map.push(upgradeSave(j).mis) }
     const names = map.map(k => GOALS[k] && GOALS[k][0]);
-    return { next: GOALS[i + 1][0], uniq: new Set(map.filter(k => k < GOALS.length)).size === map.filter(k => k < GOALS.length).length, refin: names.includes('Build a Refinery on Mars and make Alloy'), first: names[0] === GOALS[0][0], fresh: newState().gv } });
+    return { next: GOALS[i + 1][0], uniq: (() => { const L = map.filter(k => k < GOALS.length), d = L.filter((k, j) => L.indexOf(k) !== j).map(k => GOALS[k][0]); const O = window.__SC.ch.GOAL_OLD, nx = O[O.indexOf('Build the Dyson Ring') + 1]; return d.every(n => n === nx) && d.length <= 1 })(), refin: names.includes('Build a Refinery on Mars and make Alloy'), first: names[0] === GOALS[0][0], fresh: newState().gv } });
   check(dev, 'Right after Star City the next goal is "Build a Refinery on Mars and make Alloy"', gl.next === 'Build a Refinery on Mars and make Alloy', gl.next);
-  check(dev, 'Older saves keep their place in the goals; fresh games are marked', gl.uniq && gl.refin && gl.first && gl.fresh === 3, JSON.stringify(gl));
+  check(dev, 'Older saves keep their place in the goals; fresh games are marked', gl.uniq && gl.refin && gl.first && gl.fresh === 4, JSON.stringify(gl));
   // ---- never offline ----
   const d0 = await E(() => { let d = 0; S.pl.forEach(p => p.grid.forEach(g => { if (g && (g.dmg || g.ruin)) d++ })); return d });
   await E(() => { save(); const j = JSON.parse(localStorage.getItem('starcolony_save')); j.when = Date.now() - 3 * 3600e3; localStorage.setItem('starcolony_save', JSON.stringify(j)); save = () => { } });

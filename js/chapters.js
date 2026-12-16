@@ -17,8 +17,8 @@ const CHAPTERS=[
   sys:'Crafting (Refinery, Fabricator, parts), disasters and the Shield Generator',goals:['Build a Refinery on Mars and make Alloy','Make 8 Circuits in a Fabricator','Colonize Io','Colonize Titan','Build a Shield Generator','Reach the Metropolis stage']},
  {n:'Living Worlds',w:[7,5],end:5,intro:'Float a city over the acid clouds of Venus, grow green Gaia, and make your worlds help each other.',
   sys:'Orbital Relays, cross-planet bonuses, neighbour bonuses and districts',goals:['Colonize Venus','Link two worlds with Orbital Relays','Colonize Gaia','Found a district','Reach the Interplanetary stage']},
- {n:'Beyond',w:[],end:'gate',wl:'All worlds, then Proxima b',intro:'Build the Warp Gate on Luna, stage by stage, fed by supply lines from every world. You can place it and start its first four stages now; the last, Ignition, needs the Galactic Hub. Beyond it waits Proxima b.',
-  sys:'The Warp Gate in 5 stages fed by supply lines (beams and Orbital Relays), then Proxima b and endless play',goals:['Place the Warp Gate on Luna','Warp Gate stage 2: Frame','Warp Gate stage 4: Power core','Reach the Galactic Hub stage','Open the Warp Gate (Ignition)']}];
+ {n:'Beyond',w:[],end:'gate',wl:'All worlds, then Proxima b',intro:'Build the Warp Gate on Luna, stage by stage, fed by supply lines from every world. You can place it and start its first four stages now; the last, Ignition, needs the Galactic Hub. Your first megaproject, the Space Elevator, can start now too. Beyond the Gate waits Proxima b.',
+  sys:'The Warp Gate in 5 stages fed by supply lines (beams and Orbital Relays), then Proxima b, megaprojects and endless play',goals:['Place the Warp Gate on Luna','Space Elevator stage 1: Anchor','Warp Gate stage 2: Frame','Warp Gate stage 4: Power core','Reach the Galactic Hub stage','Open the Warp Gate (Ignition)']}];
 
 // ---------- the goal order, by chapter (names from js/engine.js, js/craft.js, js/worlds.js) ----------
 const GOAL_OLD=GOALS.map(m=>m[0]);
@@ -30,7 +30,8 @@ const GOAL_ADD={
 // moved goals get rewards that suit their new place
 const GOAL_REW={'Colonize Europa':{cr:1500,mi:200},'Build an Ice Harvester and a Cargo Port on Europa':{cr:1000},'Colonize Io':{cr:4000,mi:500},'Build a Magma Tap and a Cargo Port on Io':{cr:3000},
  'Colonize Titan':{cr:5000,mi:700},'Build a He-3 Extractor and a Cargo Port on Titan':{cr:4000},'Colonize Gaia':{cr:12000,mi:2000},'Build a Spore Garden and a Cargo Port on Gaia':{cr:9000}};
-const GOAL_ORDER=[...GOAL_OLD.slice(0,GOAL_OLD.indexOf('Reach the Settlement stage')+1),
+// the goal order of goal-list version 3 (Stage 6 part 2), for moving those saves to the current order
+const GOAL_ORDER3=[...GOAL_OLD.slice(0,GOAL_OLD.indexOf('Reach the Settlement stage')+1),
  'Build a Fusion Reactor','Scan Mars','Colonize Mars','Build a Rare Metal Drill on Mars','Build a Cargo Port on Mars','Ship home 40 Rare Metals','Colonize Ceres','Build a Relay Tower and a Splitter',
  'Colonize Europa','Build an Ice Harvester and a Cargo Port on Europa','Help a visitor','Build a Nano Factory','Reach 70% happiness','Reach the Star City stage',
  'Build a Refinery on Mars and make Alloy','Build a Refinery on Luna and make Glass','Make 8 Circuits in a Fabricator','Build an Arcology','Colonize Io','Build a Magma Tap and a Cargo Port on Io',
@@ -38,13 +39,26 @@ const GOAL_ORDER=[...GOAL_OLD.slice(0,GOAL_OLD.indexOf('Reach the Settlement sta
  'Build a Sky Spire','Colonize Venus','Link two worlds with Orbital Relays','Colonize Gaia','Build a Spore Garden and a Cargo Port on Gaia','Found a district','Build a Galactic Exchange','Build a Quantum Institute','Reach the Interplanetary stage',
  'Build an Orbital Ring','Build an Antimatter Plant','Place the Warp Gate on Luna','Warp Gate stage 1: Foundation','Build the Dyson Ring','Warp Gate stage 2: Frame',
  'Upgrade 15 buildings to level 3','Warp Gate stage 3: Coolant loop','Warp Gate stage 4: Power core','Reach the Galactic Hub stage','Open the Warp Gate (Ignition)',
- // after the Gate (no chapter): the ninth world, then Star Ranks and megaprojects
  'Colonize Proxima b'];
-{const by=Object.fromEntries(GOALS.map(m=>[m[0],m])),miss=GOAL_OLD.filter(n=>!GOAL_ORDER.includes(n));
+const GOAL_ORDER=[...GOAL_OLD.slice(0,GOAL_OLD.indexOf('Reach the Settlement stage')+1),
+ 'Build a Fusion Reactor','Scan Mars','Colonize Mars','Build a Rare Metal Drill on Mars','Build a Cargo Port on Mars','Ship home 40 Rare Metals','Colonize Ceres','Build a Relay Tower and a Splitter',
+ 'Colonize Europa','Build an Ice Harvester and a Cargo Port on Europa','Help a visitor','Build a Nano Factory','Reach 70% happiness','Reach the Star City stage',
+ 'Build a Refinery on Mars and make Alloy','Build a Refinery on Luna and make Glass','Make 8 Circuits in a Fabricator','Build an Arcology','Colonize Io','Build a Magma Tap and a Cargo Port on Io',
+ 'Build a Shield Generator','Build a Spaceport','Colonize Titan','Build a He-3 Extractor and a Cargo Port on Titan','Build a Star Academy','Build an Asteroid Harvester','Reach the Metropolis stage',
+ 'Build a Sky Spire','Colonize Venus','Link two worlds with Orbital Relays','Colonize Gaia','Build a Spore Garden and a Cargo Port on Gaia','Found a district','Build a Galactic Exchange','Build a Quantum Institute','Reach the Interplanetary stage',
+ 'Build an Orbital Ring','Build an Antimatter Plant','Place the Warp Gate on Luna','Warp Gate stage 1: Foundation','Space Elevator stage 1: Anchor','Warp Gate stage 2: Frame',
+ 'Upgrade 15 buildings to level 3','Warp Gate stage 3: Coolant loop','Warp Gate stage 4: Power core','Reach the Galactic Hub stage','Open the Warp Gate (Ignition)',
+ // after the Gate (no chapter): the ninth world, then Star Ranks and megaprojects (js/mega.js)
+ 'Colonize Proxima b','Dyson Swarm stage 1: Collector works','Galactic Beacon stage 1: Mast','Starlight Array stage 1: Lens','Complete a megaproject'];
+const GOAL_DROP=['Build the Dyson Ring'],GOAL_V=4;   // dropped goals (the Dyson Ring became the Dyson Swarm megaproject); goal-list version
+
+{const by=Object.fromEntries(GOALS.map(m=>[m[0],m])),miss=GOAL_OLD.filter(n=>!GOAL_ORDER.includes(n)&&!GOAL_DROP.includes(n));
  if(miss.length)console.warn('chapters: goals not placed',miss);
  const L=[...GOAL_ORDER,...miss].map(n=>by[n]||(GOAL_ADD[n]&&[n,...GOAL_ADD[n]])).filter(Boolean);for(const m of L)if(GOAL_REW[m[0]])m[2]=GOAL_REW[m[0]];
  GOALS.length=0;GOALS.push(...L)}
 const goalAt=n=>GOALS.findIndex(m=>m[0]===n);
+// a save's place in an older goal list -> the same goal now (a dropped goal: the next one that still exists)
+const goalMap=(list,i)=>{for(let j=i;j<list.length;j++){const a=goalAt(list[j]);if(a>=0)return a}return i>=list.length&&list.length?goalAt(list[list.length-1])+1:GOALS.length};
 // the goals of chapter c: from just after the previous chapter's stage goal to its own (the last chapter: to the end)
 function chRange(c){const endOf=k=>{const e=CHAPTERS[k].end;return e==='gate'?goalAt('Open the Warp Gate (Ignition)'):goalAt(`Reach the ${STAGES[e].n} stage`)};return[c?endOf(c-1)+1:0,endOf(c)]}
 const chDone=c=>CHAPTERS[c].end==='gate'?!!S.won:S.stage>=CHAPTERS[c].end;
@@ -53,10 +67,11 @@ const chWorlds=c=>CHAPTERS[c].wl||CHAPTERS[c].w.map(i=>PLANETS[i].n).join(', ');
 
 // ---------- save fields ----------
 function chap35(s,had){if(s.vhelp===undefined)s.vhelp=0;if(!Array.isArray(s.chs))s.chs=[];
- if((s.gv||0)<3){const n=GOAL_OLD[s.mis];s.mis=n===undefined?GOALS.length:Math.max(0,goalAt(n));s.gv=3}
+ if((s.gv||0)<3){s.mis=GOAL_OLD[s.mis]===undefined?GOALS.length:goalMap(GOAL_OLD,s.mis);s.gv=GOAL_V}
+ if(s.gv===3){s.mis=goalMap(GOAL_ORDER3,s.mis);s.gv=GOAL_V}
  // saves from before chapters: show the current chapter's card once (no celebration for what is already done)
  if(!had||s.chap===undefined){const S0=S;S=s;const c=chNow();S=S0;s.chap=c-1;s.chs[c]=s.chs[c]||{t:s.t}}return s}
-const _newState60=newState;newState=function(){const s=_newState60();s.gv=3;s.chap=-1;s.chs=[{t:0}];s.vhelp=0;return s};
+const _newState60=newState;newState=function(){const s=_newState60();s.gv=GOAL_V;s.chap=-1;s.chs=[{t:0}];s.vhelp=0;return s};
 const _upgradeSave60=upgradeSave;upgradeSave=function(s){const had=!!s&&s.chap!==undefined,g0=s&&s.gv,r=_upgradeSave60(s);if(r&&g0===undefined&&!r.gv)r.gv=0;return r&&chap35(r,had)};
 chap35(S,S.chap!==undefined&&S.t>0);if(S.t<1&&S.chap===undefined)S.chap=-1;
 
@@ -106,4 +121,4 @@ $('bMenu').onclick=()=>{_menu60();const g=$('mGuide');if(!g)return;g.closest('.r
 TUTS.chapters={n:'Chapters',when:()=>S.chap>=0&&S.mis>=2&&!sel&&moving===null&&chFree(),steps:[
  {text:'Your colony\'s story comes in <b>5 chapters</b>. <b>Goals</b> shows them in groups with progress, and Menu → <b>Chapters</b> lists them all.',at:()=>$('bMis'),btn:'Got it'}]};
 
-window.__SC.ch={GOAL_OLD,CHAPTERS,chNow,chDone,chRange,chCard,chComplete,chaptersPage,goalAt,GOAL_ORDER};
+window.__SC.ch={GOAL_OLD,GOAL_ORDER3,goalMap,CHAPTERS,chNow,chDone,chRange,chCard,chComplete,chaptersPage,goalAt,GOAL_ORDER};

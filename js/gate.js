@@ -42,44 +42,62 @@ GOALS.push(['Place the Warp Gate on Luna',()=>count('gate')>0,{cr:10000,mi:1500}
  ['Open the Warp Gate (Ignition)',()=>gateIsOpen(),{cr:100000}],
  ['Colonize Proxima b',()=>S.pl[PROX].col,{cr:50000,mi:8000}]);
 
-// ---------- deliveries: local beams (Lunar Quartz) and beams from an Orbital Relay on Luna ----------
-const gateNeed=k=>{const G=S.gate;if(!G.on||gateIsOpen())return 0;const n=GATE_STAGES[G.stage].need[k]||0;return Math.max(0,n-(G.got[k]||0))};
-const _craftTakes61=craftTakes;craftTakes=function(g,pi){return g.t==='gate'||_craftTakes61(g,pi)};
-const _roomOf61=roomOf;roomOf=function(g){if(g.t==='gate'){const e=IX[g.id];return e?gateNeed(crystalOf(e.pi)):0}return _roomOf61(g)};
-const _put61=put;put=function(g,a,pi){if(g.t==='gate'){const k=crystalOf(pi);S.gate.got[k]=Math.min(GATE_STAGES[S.gate.stage]?.need[k]||0,(S.gate.got[k]||0)+a);return}_put61(g,a,pi)};
-FEEDABLE.add('gate');
+// ---------- big structures (the Gate here, megaprojects in js/mega.js): a footprint, deliveries by beam ----------
+// BIG[t] = {n: size (n x n), need(k): crystal k still wanted, got(k,a): deliver a, check(): finish a stage when it is all in}.
+// A big structure stands on its bottom-left tile and also covers the tiles to its right and above (no buildings there).
+const BIG={};
+const bigFoot=(t,i)=>{const n=BIG[t].n,L=[];for(let y=0;y<n;y++)for(let x=0;x<n;x++)L.push(i+x-y*MW);return L};
+const bigOn=pi=>{const L=[];if(S.pl[pi])S.pl[pi].grid.forEach((g,i)=>{if(g&&BIG[g.t])L.push({g,i})});return L};
+function bigReserved(pi,i){for(const e of bigOn(pi))if(e.i!==i&&bigFoot(e.g.t,e.i).includes(i))return e.i;return null}
+const bigSize=t=>`${BIG[t].n}×${BIG[t].n}`;
+function bigSpaceWhy(t,pi,i){const p=S.pl[pi],n=BIG[t].n,[x,y]=tileXY(i),sz=bigSize(t),name=B[t].n;
+ if(x+n-1>=p.size||y-(n-1)<0)return`The ${name} needs a ${sz} space: this tile, the ${n-1===1?'one':'tiles'} to its right and the rows above. It doesn't fit here.`;
+ for(const j of bigFoot(t,i)){const[a,b]=tileXY(j);if(p.grid[j]||bigReserved(pi,j)!==null)return`Something already stands in its ${sz} space (this tile, to its right and above).`;
+  if(depKey(pi,a,b))return`Its ${sz} space covers a crystal deposit.`;
+  if(isVent(pi,j))return pi===7?`Lay Platforms under all of its ${sz} space first.`:`Its ${sz} space covers a vent.`}return''}
+// deliveries: local beams (the planet's own crystal) and beams from an Orbital Relay on the same planet (other worlds')
+const _craftTakes61=craftTakes;craftTakes=function(g,pi){return !!BIG[g.t]||_craftTakes61(g,pi)};
+const _roomOf61=roomOf;roomOf=function(g){if(BIG[g.t]){const e=IX[g.id];return e?BIG[g.t].need(crystalOf(e.pi)):0}return _roomOf61(g)};
+const _put61=put;put=function(g,a,pi){if(BIG[g.t]){BIG[g.t].got(crystalOf(pi),a);return}_put61(g,a,pi)};
 const _orbPulse61=orbPulse;
 orbPulse=function(){_orbPulse61();each((g,pi)=>{if(!isOrb(g)||g.dis>0||!g.in)return;
-  for(const bm of outsOf(g.id).filter(b=>!beamProblem(b))){const t=IX[bm.t].g;if(t.t!=='gate')continue;let got=0;
-   for(const k in g.in){const s=Math.min(g.in[k],perPulse(g)-got,gateNeed(k));if(s<=1e-6)continue;g.in[k]-=s;S.gate.got[k]=(S.gate.got[k]||0)+s;got+=s}
+  for(const bm of outsOf(g.id).filter(b=>!beamProblem(b))){const t=IX[bm.t].g,X=BIG[t.t];if(!X)continue;let got=0;
+   for(const k in g.in){const s=Math.min(g.in[k],perPulse(g)-got,X.need(k));if(s<=1e-6)continue;g.in[k]-=s;X.got(k,s);got+=s}
    if(got>0){bm._got=(bm._got||0)+got;bm._t=wt;bm._amt=got;bm._ok=(bm._ok??1)*.8+.2;bm._fl=(bm._fl||0)+got/PULSE*.6}}});
- gateCheck()};
+ for(const t in BIG)BIG[t].check()};
+// beams meet a big structure in the middle of its footprint, not at the top of a tall sprite
+const _spriteTop61=spriteTop;spriteTop=function(e){if(!BIG[e.g.t])return _spriteTop61(e);const[x,y]=tileXY(e.i),n=BIG[e.g.t].n;return{x:x*TS+n*TS/2,y:TOP+(y+1)*TS-Math.min(SPR[e.g.t].height,n*TS)+10}};
+// placing, tapping its other tiles, Proxima b's farms
+const _tileClick61=tileClick;
+tileClick=function(i){const p=P(),g=p.grid[i];
+ if(!g){const a=bigReserved(S.cur,i);if(a!==null){if(sel||moving!==null){sfx('err');toast(`That space belongs to the ${B[p.grid[a].t].n}`);return}return _tileClick61(a)}}
+ if(!g&&sel&&BIG[sel]&&!(B[sel].wonder&&count(sel))){const w=bigSpaceWhy(sel,S.cur,i);if(w){sfx('err');toast(w);return}}
+ if(!g&&S.cur===PROX&&(sel==='farm'||(moving!==null&&p.grid[moving]&&p.grid[moving].t==='farm'))&&proxDay(i)){sfx('err');toast('Too hot for farms on the day side: build them on the night side (right half)');return}
+ return _tileClick61(i)};
+window.__SC.tileClick=tileClick;
+// Layout mode: big structures stay put, and nothing moves onto their space
+const _layoutTap61=layoutTap;
+layoutTap=function(i){const L0=bigOn(S.cur);if(!L0.length)return _layoutTap61(i);for(const e of L0)lsel.delete(e.i);const g=P().grid[i];
+ if(g&&BIG[g.t]){sfx('err');toast(`The ${B[g.t].n} is too big to move`);renderLBar();return}
+ if(!g&&lsel.size){const L=[...lsel].map(j=>tileXY(j)),mx=Math.min(...L.map(a=>a[0])),my=Math.min(...L.map(a=>a[1])),[tx,ty]=tileXY(i);
+  const hit=L.map(([x,y])=>(y+ty-my)*MW+x+tx-mx).find(j=>bigReserved(S.cur,j)!==null);
+  if(hit!==undefined){sfx('err');vibe(30);toast(`That space belongs to the ${B[P().grid[bigReserved(S.cur,hit)].t].n}`);return}}
+ return _layoutTap61(i)};
+
+// ---------- the Gate's deliveries ----------
+const gateNeed=k=>{const G=S.gate;if(!G.on||gateIsOpen())return 0;const n=GATE_STAGES[G.stage].need[k]||0;return Math.max(0,n-(G.got[k]||0))};
+BIG.gate={n:2,need:gateNeed,got:(k,a)=>{S.gate.got[k]=Math.min(GATE_STAGES[S.gate.stage]?.need[k]||0,(S.gate.got[k]||0)+a)},check:()=>gateCheck()};
+FEEDABLE.add('gate');
+for(const k of['circ','hull','cryo'])delete B.gate.cost[k];   // js/craft.js gave the one-piece Gate parts; the stages ask for them now
 function gateCheck(){const G=S.gate;if(!G.on||gateIsOpen())return;const st=GATE_STAGES[G.stage];if(Object.entries(st.need).some(([k,n])=>(G.got[k]||0)<n-1e-6))return;
  G.on=false;G.got={};G.stage++;gateSprite();sfx('goal');vibe([40,30,80]);
  const e=gateAt();if(e){const[x,y]=tileXY(e.i);spawn('gold',x*TS+TS,TOP+y*TS-20,24)}
  if(G.stage<GATE_N)toast(`<b>Warp Gate: ${st.n} complete!</b><br>Stage ${G.stage} of ${GATE_N} done${GATE_STAGES[G.stage].req&&!GATE_STAGES[G.stage].req()?' · '+GATE_STAGES[G.stage].reqTxt():''}`);
  checkProgress();save()}
 const gateAt=()=>{let r=null;S.pl[0].grid.forEach((g,i)=>{if(g&&g.t==='gate')r={g,i}});return r};
-
-// ---------- the 2x2 space: the Gate stands on its bottom-left tile and also covers the tiles right and above ----------
-const gateFoot=i=>[i,i+1,i-MW,i-MW+1];
-function gateReserved(pi,i){if(pi!==0)return null;const e=gateAt();return e&&e.i!==i&&gateFoot(e.i).includes(i)?e.i:null}
-function gateSpaceWhy(i){const p=S.pl[0],[x,y]=tileXY(i);if(x+1>=p.size||y<1)return'The Warp Gate needs a 2×2 space: this tile, the one to its right and the two above them.';
- for(const j of gateFoot(i)){const[a,b]=tileXY(j);if(j!==i&&p.grid[j])return'Something already stands in its 2×2 space (this tile, the one to its right and the two above).';if(depKey(0,a,b))return'Its 2×2 space covers a crystal deposit.';if(typeof isVent==='function'&&isVent(0,j))return'Its 2×2 space covers a vent.'}return''}
-const _tileClick61=tileClick;
-tileClick=function(i){const p=P(),g=p.grid[i];
- if(!g){const a=gateReserved(S.cur,i);if(a!==null){if(sel||moving!==null){sfx('err');toast('That space belongs to the Warp Gate');return}return _tileClick61(a)}}
- if(!g&&sel==='gate'){const w=gateSpaceWhy(i);if(w){sfx('err');toast(w);return}}
- if(!g&&S.cur===PROX&&(sel==='farm'||(moving!==null&&p.grid[moving]&&p.grid[moving].t==='farm'))&&proxDay(i)){sfx('err');toast('Too hot for farms on the day side: build them on the night side (right half)');return}
- return _tileClick61(i)};
-window.__SC.tileClick=tileClick;
-// Layout mode: the Gate stays put, and nothing moves onto its space
-const _layoutTap61=layoutTap;
-layoutTap=function(i){const e=S.cur===0?gateAt():null;if(!e)return _layoutTap61(i);lsel.delete(e.i);const g=P().grid[i];
- if(g&&g.t==='gate'){sfx('err');toast('The Warp Gate is too big to move');renderLBar();return}
- if(!g&&lsel.size){const L=[...lsel].map(j=>tileXY(j)),mx=Math.min(...L.map(a=>a[0])),my=Math.min(...L.map(a=>a[1])),[tx,ty]=tileXY(i);
-  if(L.some(([x,y])=>gateFoot(e.i).includes((y+ty-my)*MW+x+tx-mx))){sfx('err');vibe(30);toast('That space belongs to the Warp Gate');return}}
- return _layoutTap61(i)};
+const gateFoot=i=>bigFoot('gate',i);
+const gateReserved=(pi,i)=>bigReserved(pi,i);
+const gateSpaceWhy=i=>bigSpaceWhy('gate',0,i);
 
 // ---------- the Gate on the map: a 64 px sprite that grows stage by stage ----------
 function gateCanvas(k,on){const W=64,H=86,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),r=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(a,b,w,h)};

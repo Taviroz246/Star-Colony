@@ -13,7 +13,7 @@ for (const [name, viewport, dpr, mobile] of [['phone', { width: 390, height: 844
   await p.goto('http://localhost:8767/index.html'); await p.waitForTimeout(400);
   await p.evaluate(() => { const s = newState(); s.seen = window.GAME_VERSION; s.t = 480; s.nextEv = 1e9; s.music = false; s.sfx = false;
     const g = s.pl[0].grid; g[1 * MW + 1] = { t: 'reactor', l: 1, dis: 0 }; g[3 * MW + 4] = { t: 'farm', l: 1, dis: 0 }; g[4 * MW + 1] = { t: 'lab', l: 1, dis: 0 };
-    window.__SC.S = s; window.__intro.t = 10; document.getElementById('bStart').click() });
+    window.__SC.S = s; window.__SC.chQuiet = true; window.__intro.t = 10; document.getElementById('bStart').click() });
   await p.waitForTimeout(1500);
   await p.evaluate(() => { const m = document.getElementById('modal'); if (m) m.style.display = 'none' });
   // [tile index, dy in tiles from the tile's top edge, expected building]

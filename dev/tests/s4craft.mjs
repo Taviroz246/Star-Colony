@@ -50,8 +50,8 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   const cr = await E(() => { closeModal(); const g = P().grid[1 * MW + 5]; S.cool = 0; tick(.1); return { rec: g.rec, idle: g._idle, prob: g._prob } });
   check(dev, 'Switch to Cryo Cores; without Coolant it shows the badge ("Needs Coolant and Glass")', cr.rec === 'cryo' && /Needs Coolant and Glass/.test(cr.idle) && cr.prob === 'cry', JSON.stringify(cr));
   // ---- parts in costs, Glass for level 3 upgrades ----
-  const pc = await E(() => { const c = B.arc.cost; S.circ = 0; const can0 = canPay(c); S.circ = 10; const can1 = canPay(c); return { circ: c.circ, can0, can1, up: upCost(B.store, 2), up1: upCost(B.store, 1), gate: B.gate.cost.hull } });
-  check(dev, 'Big buildings need parts (Arcology: 8 Circuits); the Warp Gate needs Hull Plates', pc.circ === 8 && !pc.can0 && pc.can1 && pc.gate === 150, JSON.stringify(pc));
+  const pc = await E(() => { const c = B.arc.cost; S.circ = 0; const can0 = canPay(c); S.circ = 10; const can1 = canPay(c); return { circ: c.circ, can0, can1, up: upCost(B.store, 2), up1: upCost(B.store, 1), gate: GATE_STAGES.reduce((a, s) => a + (s.pay.hull || 0), 0), gateB: B.gate.cost.hull || 0 } });
+  check(dev, 'Big buildings need parts (Arcology: 8 Circuits); the Warp Gate\'s stages need Hull Plates (placing it doesn\'t)', pc.circ === 8 && !pc.can0 && pc.can1 && pc.gate === 350 && pc.gateB === 0, JSON.stringify(pc));
   check(dev, 'Storage level 3 also takes Glass (level 2 does not)', pc.up.glass > 0 && !pc.up1.glass, JSON.stringify({ up2: pc.up1, up3: pc.up }));
   // ---- old saves get the new fields ----
   const old = await E(() => { const j = JSON.parse(JSON.stringify(saveData())); for (const k of ['glass', 'alloy', 'cool', 'cer', 'circ', 'hull', 'cryo']) delete j[k]; const s = upgradeSave(j); return ['glass', 'circ', 'hull'].map(k => s[k]) });

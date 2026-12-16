@@ -17,7 +17,7 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
     check('all', 'Data: 9 worlds (Proxima b is planet 8, Starlight Shards, Galactic Hub + Gate); Gate placed from Interplanetary on Luna; 5 stages as data (pay from stock, need by beam); only Ignition has a requirement',
       d.n === 9 && d.px === 'Proxima b/shd/6' && d.gate === '5/luna' && d.st.split(' | ').length === 5 && d.ign, JSON.stringify(d));
     const g = await E(() => { const C = window.__SC.ch, n = GOALS.map(m => m[0]), [a, e] = C.chRange(4); return { len: GOALS.length, old: n.includes('Build the Warp Gate'), end: n[e], after: n.slice(e + 1), start: n[a], keys: C.CHAPTERS[4].goals.every(x => C.goalAt(x) >= a && C.goalAt(x) <= e), hub: n.indexOf('Warp Gate stage 4: Power core') < n.indexOf('Reach the Galactic Hub stage') } });
-    check('all', 'Goals: chapter 5 = Gate placed and stages 1-4 before the Galactic Hub, ends with "Open the Warp Gate (Ignition)"; then "Colonize Proxima b"', !g.old && g.end === 'Open the Warp Gate (Ignition)' && g.after.join() === 'Colonize Proxima b' && g.keys && g.hub && g.len === 63, JSON.stringify(g));
+    check('all', 'Goals: chapter 5 = Gate placed and stages 1-4 before the Galactic Hub, ends with "Open the Warp Gate (Ignition)"; then "Colonize Proxima b"', !g.old && g.end === 'Open the Warp Gate (Ignition)' && g.after[0] === 'Colonize Proxima b' && g.keys && g.hub && g.len === 67, JSON.stringify(g));
     check('all', 'Chapter 5 text: the Gate and stages 1-4 now, Ignition needs the Galactic Hub', await E(() => /first four stages now/.test(window.__SC.ch.CHAPTERS[4].intro) && /Galactic Hub/.test(window.__SC.ch.CHAPTERS[4].intro)));
     const dep = await E(() => { const L = [...DEPOS[8]].map(k => k.split(',').map(Number)), o = mapOff(6); return { all: L.every(([x]) => x >= MW / 2), start: L.some(([x, y]) => x >= o && x < o + 6 && y >= o && y < o + 6), n: L.length } });
     check('all', 'Starlight Shard deposits only on the night side (right half), one inside the first 6x6 map', dep.all && dep.start && dep.n >= 5, JSON.stringify(dep));
@@ -27,6 +27,11 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
     check('all', 'Older save: gains Proxima b and an empty Gate', old.pl === 9 && old.gate === '{"stage":0,"on":false,"got":{}}' && old.shd === 0, JSON.stringify(old));
   }
   await startWith(p, SETUP);
+  await E(() => { closeModal(); S.cur = 0; renderAll(); S.tut.gate = 0 }); await p.waitForTimeout(3500);
+  const tg = await E(() => ({ id: window.__SC.v35.tut && window.__SC.v35.tut.id, txt: document.getElementById('tutbox') ? document.getElementById('tutbox').textContent : document.body.textContent.match(/Chapter 5: the Warp Gate[^.]*/)?.[0] }));
+  check(dev, 'The Warp Gate guide appears at Interplanetary on Luna before the Gate is placed', tg.id === 'gate', JSON.stringify(tg).slice(0, 160));
+  await p.screenshot({ path: `${out}/g-${dev}-guide.png` });
+  await E(() => tutClose(true)); await p.waitForTimeout(200);
   await E(() => { paused = true; closeModal() }); await p.waitForTimeout(200);
   // placing: needs a free 2x2 space
   const pl = await E(() => { const G = window.__SC.gate, p0 = S.pl[0]; let a = -1; for (let y = 2; y < 10 && a < 0; y++)for (let x = 1; x < 9; x++) { const i = y * MW + x; if (!p0.grid[i] && !G.gateSpaceWhy(i) && G.gateFoot(i).every(j => !p0.grid[j])) { a = i; break } }
@@ -89,7 +94,12 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
     return { isDay: G.proxDay(day), isNight: !G.proxDay(night), farmDay, farmNight, xmDay: p8.grid[sd]._xm, xmNight: p8.grid[sn]._xm, uDay, uNight, feed: FEED[8], rn: RN.shd } });
   check(dev, 'Proxima b: farms refused on the day side, fine at night; solar x2 by day, none at night; night upkeep x2; Shards feed Labs',
     dn.isDay && dn.isNight && !dn.farmDay && dn.farmNight && dn.xmDay >= 2 && dn.xmNight < .01 && dn.uNight > 0 && Math.abs(dn.uNight - 2 * dn.uDay) < 1e-9 && dn.feed === 'lab' && dn.rn === 'Starlight Shards', JSON.stringify(dn));
-  await p.waitForTimeout(1500); await E(() => { closeModal(); const c = document.getElementById('celeb'); if (c) c.click() }); await p.waitForTimeout(800); await E(() => { if (typeof celeb !== 'undefined' && celeb) celebClose() }); await p.waitForTimeout(400);
+  await p.waitForTimeout(1500); await E(() => { closeModal(); const c = document.getElementById('celeb'); if (c) c.click() });
+  await E(() => { if (celeb) celebClose(); closeModal(); S.tut.proxima = 0; S.cur = 8; renderAll() }); await p.waitForTimeout(3500);
+  const tp = await E(() => window.__SC.v35.tut && window.__SC.v35.tut.id);
+  check(dev, 'The Proxima b day/night guide appears on Proxima b', tp === 'proxima', tp);
+  await p.screenshot({ path: `${out}/g-${dev}-proxima-guide.png` });
+  await E(() => tutClose(true)); await p.waitForTimeout(200); await p.waitForTimeout(800); await E(() => { if (typeof celeb !== 'undefined' && celeb) celebClose() }); await p.waitForTimeout(400);
   await p.screenshot({ path: `${out}/g-${dev}-proxima.png` });
   const tabs = await E(() => [...document.querySelectorAll('#planets .pl')].map(e => +e.dataset.p).join() + (THUMB.gate !== gateCanvas(0, false).toDataURL() && THUMB.gate === gateCanvas(5, false).toDataURL() ? '' : ' wrong-icon'));
   check(dev, 'Planet tabs: Proxima b comes last; the Gate icon shows the finished Gate', tabs === '0,1,6,2,3,4,7,5,8', tabs);
