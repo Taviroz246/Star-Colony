@@ -52,6 +52,12 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
     const r1b = await E2(() => ({ ex: S.exR1, done: GOALS[GOALS.findIndex(m => m[0] === 'Explore your first ring')][1]() }));
     check('all', '"Explore your first ring" completes once ring 1 is (90%) clear while exploring', !r1.a && r1.b && r1b.ex === 1 && r1b.done, JSON.stringify([r1, r1b]));
     await E2(() => window.__SC.explore.exitExplore(true));
+    // Stage 7 performance: the decorations are drawn from one cached layer, redrawn when a tile changes
+    const dc = await E2(() => { S.cur = 0; drawWorld(); const k0 = DC.key, c0 = DC.c; drawWorld(); const same = DC.key === k0;
+      const p = P(); let i = -1; for (let j = 0; j < 1600; j++) { const [x, y] = tileXY(j); if (!p.grid[j] && isOpen(0, j) && !isVent(0, j) && !isDepo(0, x, y) && h01(5003 * 0 + lk(j)) < .2) { i = j; break } }
+      const px = () => { const [x, y] = tileXY(i), d = DC.c.getContext('2d').getImageData(x * TS, y * TS, TS, TS).data; let n = 0; for (let k = 3; k < d.length; k += 4) if (d[k]) n++; return n };
+      const before = px(); p.grid[i] = { t: 'solar', l: 1, dis: 0 }; reindex(); drawWorld(); const after = px(), k1 = DC.key; delete p.grid[i]; reindex(); drawWorld(); return { same, redraw: k1 !== k0, before, after, back: px() } });
+    check('all', 'Decorations come from a cached layer; building on a decorated tile redraws it without the decoration, removing it brings it back', dc.same && dc.redraw && dc.before > 0 && dc.after === 0 && dc.back === dc.before, JSON.stringify(dc));
     await c2.close();
     // ---- guides: one at a time, then a pause of play, the rest wait in a queue ----
     const { ctx: c3, p: p3 } = await open(b, url, 'pc'); const E3 = (f, a) => p3.evaluate(f, a);

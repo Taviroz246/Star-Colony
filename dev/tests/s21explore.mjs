@@ -24,7 +24,6 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   const A = () => E(() => { const X = window.__SC.explore, a = X.AST; return a ? { x: a.x, y: a.y, st: a.state, path: a.path.length, ex: X.exploring } : null });
   await startWith(p, SETUP);
   await E(() => { S.cur = 0; renderAll() });
-  await E(() => { window.__tl = []; const f = toast; toast = function (h) { window.__tl.push(String(h).slice(0, 40) + '@' + Math.round(performance.now())); return f(h) } });
   // ---- the button ----
   const bt = await E(() => { const L = [...document.querySelectorAll('#bottom .btn')].map(b => b.id), b = document.getElementById('bExpl'); return { L: L.join(), txt: b.textContent, fits: b.scrollWidth <= b.clientWidth + 1 } });
   check(dev, 'Bottom bar: an Explore button right after Layout; its label fits', /bLay,bExpl/.test(bt.L) && bt.txt === 'Explore' && bt.fits, JSON.stringify(bt));
@@ -67,9 +66,9 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   // ---- locked rings: thick mist ----
   const lk = await E(() => { const a = window.__SC.explore.AST; return [a.x - 3, a.y] });   // ring 2 (locked at Star City)
   await p.waitForTimeout(900);   // the camera settles
-  const lk0 = await A(); await E(() => { document.getElementById('toast').innerHTML = ''; const f = worldTap; window.__wt = []; worldTap = function (x, y) { const [qx, qy] = toCv(x, y); window.__wt.push([Math.floor((qx - view.ox) / view.s / TS), Math.floor(((qy - view.oy) / view.s - TOP) / TS), window.__SC.explore.exploring]); return f(x, y) } }); await tapTile(...lk); await p.waitForTimeout(300);
-  const lk1 = await E(() => ({ tl: window.__tl.join(' | '), now: Math.round(performance.now()), q: typeof toastQ !== 'undefined' ? toastQ.join('|') : '', th: S._thick, t: document.getElementById('toast').textContent, a: window.__SC.explore.AST.path.length, ring: window.__SC.world.ringOf(window.__SC.explore.AST.x - 3, window.__SC.explore.AST.y) }));
-  check(dev, 'A locked ring: "Reach Metropolis to go further", and it doesn\'t walk', /Reach Metropolis to go further/.test(lk1.t) && lk1.a === 0 && lk1.ring === 2, JSON.stringify(lk1) + JSON.stringify(await E(() => window.__wt)) + JSON.stringify(lk));
+  const lk0 = await A(); await E(() => { document.getElementById('toast').innerHTML = ''; }); await tapTile(...lk); await p.waitForTimeout(300);
+  const lk1 = await E(() => ({ t: document.getElementById('toast').textContent, a: window.__SC.explore.AST.path.length, ring: window.__SC.world.ringOf(window.__SC.explore.AST.x - 3, window.__SC.explore.AST.y) }));
+  check(dev, 'A locked ring: "Reach Metropolis to go further", and it doesn\'t walk', /Reach Metropolis to go further/.test(lk1.t) && lk1.a === 0 && lk1.ring === 2, JSON.stringify(lk1));
   await p.waitForTimeout(4200);
   const tu2 = await E(() => window.__SC.v35.tut && window.__SC.v35.tut.id);
   check(dev, 'The "Thick mist" guide appears', tu2 === 'mist', tu2);

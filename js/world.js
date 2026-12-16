@@ -63,6 +63,14 @@ function drawMist(pi,x,y,X,Y){const[ax,ay]=absXY(pi,x,y),a=mistAt(pi,ax,ay);if(a
 // Rebuilt when the planet, its size, its core, the stage's rings or Venus's Platforms change; cleared mist redraws only
 // the tiles that changed (fogDirty, from clearMist). Past it, a flat colour (engine.js drawWorld).
 let GC=null;const fogDirty={};
+// the decorations of the empty open tiles in one layer (n x n tiles), drawn by drawWorld (js/engine.js) instead of tile by
+// tile every frame. Redrawn when buildings, rings, the mist, platforms, found deposits, Io's vents or the planet change.
+let DC=null;
+function decorLayer(pi,p,n){let sig=0;for(let i=0;i<p.grid.length;i++)if(p.grid[i])sig=(sig*31+i+1)|0;
+ const key=[pi,n,p.core,ringsOpen(),platSig(p),p.finds?Object.keys(p.finds).length:0,p.fog||'',pi===3&&trait(3,'calm'),sig].join('|');if(DC&&DC.key===key&&DC.p===p)return DC.c;
+ const c=DC&&DC.c.width===n*TS?DC.c:document.createElement('canvas');c.width=n*TS;c.height=n*TS;const cx=c.getContext('2d'),sv=wx;cx.imageSmoothingEnabled=false;cx.setTransform(1,0,0,1,0,-TOP);
+ wx=cx;try{for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*MW+x;if(p.grid[i]||(p.core!==undefined&&!isOpen(pi,i))||isVent(pi,i)||isDepo(pi,x,y))continue;const v=h01(pi*5003+lk(i));if(v<.2)decor(pi,x*TS,TOP+y*TS,v)}}
+ finally{wx=sv}DC={key,p,c};return c}
 const platSig=p=>{if(!p.plat)return 0;let n=0,s=0;for(const k in p.plat){n++;s+=+k}return n+':'+s};
 function groundCache(pi){const p=S.pl[pi],n=p.size,o=mapOff(n),M=10,x0=-o-M,y0=-o-M,N=MW+2*M,key=[pi,n,p.core,ringsOpen(),platSig(p)].join('|');
  if(GC&&GC.key===key&&GC.p===p){if(GC.fog!==(p.fog||'')){const L=fogDirty[pi];if(L&&L.length)groundDraw(GC,pi,L);else groundDraw(GC,pi,null)}return GC}
