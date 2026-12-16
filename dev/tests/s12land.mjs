@@ -48,6 +48,9 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   await p.screenshot({ path: `${out}/m1-${dev}-result.png` });
   const col = await E(() => { const cr0 = S.cr, rp0 = S.rep, M = window.__SC.mg.st, want = M.rew.cr; document.getElementById('mgOk').click(); return { got: Math.round(S.cr - cr0), want, rep: S.rep - rp0, tier: M.tier, open: !!document.getElementById('mg'), paused, vis: !!S.vis } });
   check(dev, 'Collect: the reward and reputation; the game closes, the colony runs again, the pilot leaves', col.got === col.want && col.rep === col.tier && !col.open && !col.paused && !col.vis, JSON.stringify(col));
+  // best score: saved on Collect, shown on the how-to card; the first scoring round says "New best!"
+  const best = await E(id => { window.__SC.mg.mgOpen(id); const t = document.getElementById('mgC').textContent, b = S.mg[id], shown = t.includes('Best: ' + fmt(b)); document.getElementById('mgX').click(); return { b, shown, gone: !document.getElementById('mg') } }, 'land');
+  check(dev, 'Best score saved and shown on the how-to card ("Best: …"); "New best!" on the first results card', best.b === res.score && best.shown && best.gone && /New best!/.test(res.card), JSON.stringify({ ...best, score: res.score }));
   // keyboard play (PC sizes) or a second touch round; and a crash round with no input: no medal, no penalty
   if (!touch) {
     await E(() => window.__SC.mg.mgOpen('land')); await p.waitForTimeout(300); await p.keyboard.press('Enter'); await p.waitForTimeout(3300);

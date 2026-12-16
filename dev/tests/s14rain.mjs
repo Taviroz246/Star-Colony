@@ -49,6 +49,9 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   await p.screenshot({ path: `${out}/r-${dev}-result.png` });
   const col = await E(() => { const c0 = S.cr, M = window.__SC.mg.st, w = M.rew.cr; document.getElementById('mgOk').click(); return { got: Math.round(S.cr - c0), w, open: !!document.getElementById('mg'), paused } });
   check(dev, 'Collect pays the reward; the colony runs again', col.got === col.w && !col.open && !col.paused, JSON.stringify(col));
+  // best score: saved on Collect, shown on the how-to card; the first scoring round says "New best!"
+  const best = await E(id => { window.__SC.mg.mgOpen(id); const t = document.getElementById('mgC').textContent, b = S.mg[id], shown = t.includes('Best: ' + fmt(b)); document.getElementById('mgX').click(); return { b, shown, gone: !document.getElementById('mg') } }, 'rain');
+  check(dev, 'Best score saved and shown on the how-to card ("Best: …"); "New best!" on the first results card', best.b === res.score && best.shown && best.gone && /New best!/.test(res.card), JSON.stringify({ ...best, score: res.score }));
   // rules: catch / streak / gold / rock / miss
   await E(() => window.__SC.mg.mgOpen('rain')); await p.waitForTimeout(300); await E(() => document.getElementById('mgGo').click()); await p.waitForTimeout(3300);
   const ru = await E(() => { const M = window.__SC.mg.st, C = M.C; M.sp = 99; M.it.length = 0; const s0 = M.score; const drop = (o) => M.it.push({ x: C.x, y: C.y - 4, vx: 0, vy: 1, r: 5, wob: 0, ...o });

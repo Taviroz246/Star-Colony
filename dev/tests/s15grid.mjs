@@ -78,6 +78,9 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   await p.screenshot({ path: `${out}/g-${dev}-result.png` });
   const col = await E(() => { const c0 = S.cr, M = window.__SC.mg.st, w = M.rew.cr || 0; document.getElementById('mgOk').click(); return { got: Math.round(S.cr - c0), w, open: !!document.getElementById('mg'), paused } });
   check(dev, 'Collect pays the reward; the colony runs again', col.got === col.w && !col.open && !col.paused, JSON.stringify(col));
+  // best score: saved on Collect, shown on the how-to card; the first scoring round says "New best!"
+  const best = await E(id => { window.__SC.mg.mgOpen(id); const t = document.getElementById('mgC').textContent, b = S.mg[id], shown = t.includes('Best: ' + fmt(b)); document.getElementById('mgX').click(); return { b, shown, gone: !document.getElementById('mg') } }, 'grid');
+  check(dev, 'Best score saved and shown on the how-to card ("Best: …"); "New best!" on the first results card', best.b === res.score && best.shown && best.gone && /New best!/.test(res.card), JSON.stringify({ ...best, score: res.score }));
   // rules
   await start(p);
   await p.screenshot({ path: `${out}/g-${dev}-play.png` });
@@ -122,7 +125,7 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   // no input: no medal, no penalty
   await E(() => window.__SC.mg.mgOpen('grid')); await p.waitForTimeout(300);
   const nr = await play(p, null);
-  check(dev, 'No input: no medal', nr && nr.tier === 0 && nr.score === 0 && /No medal/.test(nr.card), JSON.stringify(nr).slice(0, 120));
+  check(dev, 'No input: no medal, and no "New best!" for 0 points', nr && nr.tier === 0 && nr.score === 0 && !/New best/.test(nr.card) && /No medal/.test(nr.card), JSON.stringify(nr).slice(0, 120));
   const np = await E(() => { const r = S.rep, c = S.cr; document.getElementById('mgOk').click(); return { rep: S.rep - r, cr: S.cr - c } });
   check(dev, 'A low score costs nothing', np.rep === 0 && np.cr === 0, JSON.stringify(np));
   check(dev, 'No page errors', p.errs.length === 0, p.errs.join(' | '));
