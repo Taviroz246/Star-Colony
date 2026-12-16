@@ -22,7 +22,7 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   // Dev menu
   await E(() => document.getElementById('bMenu').click()); await p.waitForTimeout(700); await E(() => document.getElementById('mDev').click()); await p.waitForTimeout(700);
   const dm = await E(() => ({ play: [...document.querySelectorAll('[data-devplay]')].map(b => b.textContent), vis: [...document.querySelectorAll('[data-devvis]')].map(b => b.textContent) }));
-  check(dev, 'Dev menu: "Play: Safe Landing", "Play: Meteor Defense" and Spawn visitor (4 kinds)', dm.play.join() === 'Play: Safe Landing,Play: Meteor Defense' && dm.vis.length === 4, JSON.stringify(dm));
+  check(dev, 'Dev menu: "Play: Safe Landing", "Play: Meteor Defense" and Spawn visitor (4 kinds)', dm.play.slice(0, 2).join() === 'Play: Safe Landing,Play: Meteor Defense' && dm.vis.length === 4, JSON.stringify(dm));
   await p.screenshot({ path: `${out}/m2-${dev}-devmenu.png` });
   await E(() => { document.getElementById('devOffer').value = 'game'; document.querySelector('[data-devvis="astro"]').click() }); await p.waitForTimeout(300);
   const sv = await E(() => ({ kind: S.vis && S.vis.kind, game: S.vis && S.vis.offer.game }));

@@ -1,6 +1,7 @@
 // ================= STAR COLONY 3.5: mini-games (Stage 5b) =================
-// Visitors sometimes offer a short mini-game instead of a request (the pilot: Safe Landing, from Colony). It opens
-// full screen and pauses the colony: a how-to card with a big Start button, 3-2-1, about 30 seconds of play, then a
+// Visitors sometimes offer a short mini-game instead of a request (pilot: Safe Landing from Colony; astronaut: Meteor
+// Defense from Settlement; trader: Crystal Rain from Star City). It opens full screen and pauses the colony: a
+// how-to card with a big Start button, 3-2-1, about 25-30 seconds of play, then a
 // results card with a medal. Bronze, silver and gold give credits scaled to the stage (gold also a production boost)
 // and reputation. A low score has no penalty; saying "Not now" to a mini-game costs 1 reputation.
 // Phone first: hold anywhere to fire (the whole screen is the button), hold left or right of the craft to steer.
@@ -12,7 +13,11 @@ const GAMES={land:{n:'Safe Landing',by:'pilot',st:1,len:30,tiers:[120,300,480],
  meteor:{n:'Meteor Defense',by:'astro',st:2,len:25,tiers:[250,500,800],
  how:'Meteors are falling on your colony! Blast them before they land.',
  tips:[['Tap a meteor','blasts it (big ones take 2)'],['Quick hits in a row','build a combo'],['3 shields','each meteor that lands costs one']],
- keys:'click a meteor · Space blasts the lowest'}};
+ keys:'click a meteor · Space blasts the lowest'},
+ rain:{n:'Crystal Rain',by:'trader',st:3,len:25,tiers:[200,380,560],
+ how:'Crystals are raining down! Catch them in your collector and dodge the rocks.',
+ tips:[['Hold and drag','moves the collector'],['Catches in a row','build a streak (up to +10 each)'],['3 hull','each rock you catch costs one']],
+ keys:'← → (A D) move · or drag'}};
 const MEDAL=[['No medal','#64748b'],['Bronze','#cd7f32'],['Silver','#cbd5e1'],['Gold','#ffd447']];
 const gameFor=kind=>Object.keys(GAMES).find(g=>GAMES[g].by===kind&&S.stage>=GAMES[g].st);
 const mgReward=tier=>{if(!tier)return{};const base=150*(S.stage+1);const r={cr:base*tier,rep:tier};if(tier===3)r.boost='prod';return r};
@@ -150,6 +155,51 @@ GAMEFN.meteor={
   if(M.state==='count')mgText(x,String(Math.ceil(M.t)),W/2,H/2-30,'#ffd447',5);
 },
  hud(M){return{l:'Shields '+'♥'.repeat(Math.max(0,M.shields))+'♡'.repeat(3-Math.max(0,M.shields))}}};
+
+// ---------- 3. Crystal Rain ----------
+// The collector glides toward the held finger / mouse (fast but not instant), or moves with ← → / A D.
+// A crystal is 10 points + a streak bonus (+1 per catch in a row, max +10), a gold crystal 40; a caught rock costs
+// 1 of 3 hull and the streak, and a missed crystal ends the streak. Rocks have a red light so they read at a glance.
+GAMEFN.rain={
+ init(M){M.stars=[...Array(36)].map(()=>[Math.random()*M.W,Math.random()*M.H*.8,Math.random()]);M.gy=M.H-28;M.it=[];M.sp=.3;M.hull=3;M.streak=0;M.best=0;M.age=0;M.shake=0;M.hurt=0;M.pops=[];
+  M.C={x:M.W/2,w:28,y:M.gy-6,tilt:0};M.col=(typeof CRYCOL!=='undefined'&&CRYCOL[typeof crystalOf==='function'?crystalOf(S.cur):'lq'])||['#ffffff','#e8ecff','#b6bfe8']},
+ spawn(M){const rock=Math.random()<Math.min(.4,.24+M.age*.006),gold=!rock&&M.age>4&&Math.random()<.07,x=10+Math.random()*(M.W-20);
+  if(!rock)M.nc=(M.nc||0)+1;M.it.push({x,y:-8,vx:(Math.random()-.5)*10,vy:(rock?62:52)*(1+M.age/45)*(.85+Math.random()*.3),r:rock?6:5,rock,gold,wob:Math.random()*6})},
+ step(M,dt){M.age+=dt;M.sp-=dt;if(M.sp<=0){this.spawn(M);M.sp=Math.max(.34,.62-M.age*.011)*(.75+Math.random()*.5)}
+  const C=M.C,lim=C.w/2+2;let v=0;if(M.keys.l)v=-165;else if(M.keys.r)v=165;else if(M.hold&&M.hx!==null){const d=M.hx-C.x;v=Math.abs(d)<1?0:Math.sign(d)*Math.min(260,Math.abs(d)*14)}
+  C.x=Math.max(lim,Math.min(M.W-lim,C.x+v*dt));C.tilt+=((v/165)-C.tilt)*Math.min(1,dt*10);
+  for(const m of[...M.it]){m.x+=m.vx*dt;m.y+=m.vy*dt;if(m.x<6||m.x>M.W-6)m.vx=-m.vx;
+   if(m.y>=C.y-5&&m.y<=C.y+5&&Math.abs(m.x-C.x)<=C.w/2+m.r*.6){M.it.splice(M.it.indexOf(m),1);this.grab(M,m);continue}
+   if(m.y>=M.gy+2){M.it.splice(M.it.indexOf(m),1);if(!m.rock){M.streak=0;mgBurst(M,m.x,M.gy,5,[M.col[1],M.col[2]],20,40)}else mgBurst(M,m.x,M.gy,6,['#6b6f7e','#9a8f86'],25,50)}}
+  for(const p of M.pops)p.t-=dt;M.pops=M.pops.filter(p=>p.t>0);M.shake=Math.max(0,M.shake-dt);M.hurt=Math.max(0,M.hurt-dt)},
+ grab(M,m){const C=M.C;if(m.rock){M.hull--;M.streak=0;M.shake=.35;M.hurt=.5;mgBurst(M,m.x,C.y,22,['#ff3b3b','#ff7a3d','#9a8f86','#ffffff'],60,60);M.pops.push({x:m.x,y:C.y-6,t:.7,s:'Ouch',c:'#ff6b6b'});
+   tone(100,.3,'sawtooth',.14);vibe([50,30,50]);if(M.hull<=0){M.endNote='Three rocks smashed the collector';M.left=Math.min(M.left,.01)}return}
+  M.got=(M.got||0)+1;M.streak++;M.best=Math.max(M.best,M.streak);const pts=(m.gold?40:10)+Math.min(10,M.streak-1);M.score+=pts;
+  M.pops.push({x:m.x,y:C.y-6,t:.7,s:'+'+pts,c:m.gold?'#ffd447':'#7dffb0'});mgBurst(M,m.x,C.y-3,m.gold?16:8,m.gold?['#ffd447','#fff6a6','#ffffff']:M.col,35,40);
+  tone(m.gold?1100:600+Math.min(12,M.streak)*45,.07,'square',.09);if(m.gold)tone(1500,.12,'square',.08,.06);vibe(10)},
+ next(M){},
+ draw(M){const x=M.x,W=M.W,H=M.H,pd=PLANETS[S.cur]||PLANETS[0],sx=M.shake?Math.round((Math.random()-.5)*4):0;x.save();x.translate(sx,0);
+  x.fillStyle='#070b1c';x.fillRect(-4,0,W+8,H);for(const[a,b,c]of M.stars){x.fillStyle=c>.8?'#ffffff':'#7f8ab8';x.fillRect(Math.round(a),Math.round(b),1,1)}
+  x.fillStyle=pd.col;x.beginPath();x.arc(W-14,30,13,0,7);x.fill();x.fillStyle='rgba(7,11,28,.6)';x.beginPath();x.arc(W-9,34,13,0,7);x.fill();
+  x.fillStyle=pd.t.cliff[1];x.fillRect(-4,M.gy,W+8,H-M.gy);x.fillStyle=pd.t.a;x.fillRect(-4,M.gy,W+8,3);x.fillStyle=pd.t.sp[1];for(let k=0;k<W;k+=11)x.fillRect(k+(k*7)%5,M.gy+8+(k*13)%12,3,2);
+  for(const m of M.it){const X=Math.round(m.x),Y=Math.round(m.y);
+   if(m.rock){x.fillStyle='#0b101b';x.beginPath();x.arc(X,Y,m.r+1,0,7);x.fill();x.fillStyle='#5c5f6e';x.beginPath();x.arc(X,Y,m.r,0,7);x.fill();x.fillStyle='#7d8091';x.fillRect(X-3,Y-3,3,2);
+    x.fillStyle='#3a3c47';x.fillRect(X+1,Y+1,3,2);x.fillStyle='#ff6b6b';x.fillRect(X-1,Y-m.r-4,2,2);continue}
+   const c=m.gold?['#fff6a6','#ffd447','#a07a10']:M.col,r=m.r,h=Math.round(r*1.4);x.globalAlpha=.16+.08*Math.sin(performance.now()/200+m.wob);x.fillStyle=c[1];x.beginPath();x.arc(X,Y,r+3,0,7);x.fill();x.globalAlpha=1;
+   x.fillStyle='#0b101b';x.beginPath();x.moveTo(X,Y-h-1);x.lineTo(X+r+1,Y);x.lineTo(X,Y+h+1);x.lineTo(X-r-1,Y);x.fill();
+   x.fillStyle=c[2];x.beginPath();x.moveTo(X,Y-h);x.lineTo(X+r,Y);x.lineTo(X,Y+h);x.lineTo(X-r,Y);x.fill();
+   x.fillStyle=c[1];x.beginPath();x.moveTo(X,Y-h);x.lineTo(X,Y+h);x.lineTo(X-r,Y);x.fill();x.fillStyle=c[0];x.fillRect(X-2,Y-3,1,3);
+   if(Math.sin(performance.now()/120+m.wob)>.7){x.fillStyle='#ffffff';x.fillRect(X+1,Y-h+1,1,1)}}
+  const C=M.C,cx=Math.round(C.x),cy=Math.round(C.y),hw=C.w/2,t=Math.round(C.tilt*2);
+  x.fillStyle='#0b101b';x.fillRect(cx-hw-1,cy-5,C.w+2,9);x.fillStyle=M.hurt&&Math.floor(M.hurt*12)%2?'#ff6b6b':'#e8edf6';x.fillRect(cx-hw,cy-4,C.w,7);
+  x.fillStyle='#9aa6bd';x.fillRect(cx-hw,cy+1,C.w,2);x.fillStyle='#ffd447';x.fillRect(cx-hw,cy-4,2,3);x.fillRect(cx+hw-2,cy-4,2,3);x.fillStyle='#38bdf8';x.fillRect(cx-hw+3,cy-3,C.w-6,1);
+  for(let k=0;k<Math.min(6,M.streak);k++){x.fillStyle=M.col[k%2];x.fillRect(cx-hw+4+k*4,cy-2,3,2)}
+  x.fillStyle='#4d5772';x.fillRect(cx-hw+3-t,cy+4,4,2);x.fillRect(cx+hw-7-t,cy+4,4,2);
+  if(M.state==='fly'&&Math.random()<.7)M.fx.push({x:cx+(Math.random()-.5)*C.w*.6,y:cy+6,vx:0,vy:22,life:.2,c:Math.random()<.5?'#7dd3fc':'#38bdf8'});
+  mgFx(M);for(const p of M.pops)mgText(x,p.s,p.x,Math.round(p.y-20+p.t*12),p.c,1);
+  if(M.streak>=3&&M.state==='fly')mgText(x,'Streak '+M.streak,W/2,14,'#7dffb0',1);x.restore();
+  if(M.state==='count')mgText(x,String(Math.ceil(M.t)),W/2,H/2-30,'#ffd447',5)},
+ hud(M){return{l:'Hull '+'♥'.repeat(Math.max(0,M.hull))+'♡'.repeat(3-Math.max(0,M.hull))}}};
 
 // ---------- Goals line for a game offer; the first mini-game guide ----------
 window.__SC.vis.visWindow=visWindow;
