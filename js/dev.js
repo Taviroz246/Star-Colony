@@ -128,6 +128,10 @@ function devInterplanetary(){const s=devMetropolis();
 // the Warp Gate placed on Luna: k stages done, the next one started with some of its crystals in
 function devGate(s,k,got){const p=s.pl[0];for(let y=1;y<p.size;y++)for(let x=0;x+1<p.size;x++){const i=y*MW+x;if(bigSpaceWhy('gate',0,i))continue;p.grid[i]={t:'gate',l:1,dis:0};
   s.gate={stage:k,on:true,got:got||{}};return i}return null}
+// Io from the open-world start, with the astronaut beside the farthest explored deposit nobody has built on
+function devFarBuild(){const s=devOpen(),S0=S;S=s;try{s.cur=3;const F=window.__SC.rare.finds(3).L.filter(f=>f.k==='d'&&f.r===2&&!s.pl[3].grid[f.i]);let best=F[0],bd=-1;
+ for(const f of F){const[x,y]=tileXY(f.i),d=Math.abs(x-MW/2)+Math.abs(y-MW/2);if(d>bd){bd=d;best=f}}
+ if(best){const[x,y]=tileXY(best.i);s.pl[3].astro={x:x-1,y};s.labFar=best.i}return s}finally{S=S0}}
 // two Orbital Relays: Europa's (fed by its Ice Harvester) linked to Luna's, which is full of Rare Metals nothing there takes
 function devOrbJam(s){const S0=S;S=s;try{const lu=devPut(0,'orb',3),eu=devPut(2,'orb',1),h=s.pl[2].grid.findIndex(g=>g&&g.t==='ice');let id=Math.max(0,...s.pl.flatMap(p=>p.grid.filter(Boolean).map(g=>g.id||0)))+1;
  const L=s.pl[0].grid[lu],E=s.pl[2].grid[eu];L.id=id++;E.id=id++;L.in={rm:90};E.buf=30;s.olinks=[{f:E.id,t:L.id}];if(h>=0){const H=s.pl[2].grid[h];if(!H.id)H.id=id++;s.beams.push({f:H.id,t:E.id})}return{lu,eu,h}}finally{S=S0}}
@@ -141,6 +145,7 @@ const LABS={
  ch4:['Chapters','Chapter 4 start (Metropolis)','The chapter 4 card "Living Worlds"; Venus and Gaia can be colonized; Orbital Relay, districts, Planet Boost',()=>labCard(3)(devMetropolis())],
  ch5:['Chapters','Chapter 5 start (Interplanetary)','The chapter 5 card "Beyond"; the Warp Gate and the Space Elevator can be placed on Luna',()=>labCard(4)(devInterplanetary())],
  open:['World','Open world (Metropolis)','Explore (E): the astronaut walks, mist clears; rare deposits mined; a Merger on Luna; the Luna boost is on',()=>devOpen()],
+ farbuild:['World','Build where you explored','On Io the astronaut stands far out in the explored ring, next to a rare deposit (Explore is on). Press Explore to leave: the camera stays with the astronaut. Then pick Crystal Extractor and build it on the deposit right there',()=>devFarBuild(),()=>{enterExplore()}],
  venus:['World','Venus platforms','On Venus: tap Platform, press and drag over the clouds (a cost label follows); buildings stand only on Platforms; upkeep is doubled',()=>{const s=devInterplanetary();s.cur=7;s.cr=60000;return s}],
  merge:['Beams','Merger with a too-weak beam','The Merger on Luna has a badge "output beam too weak"; tap its beam, Upgrade it: more gets through and the badge goes',()=>{const s=devStarCity();s.lq=300;const p=s.pl[0],ok=(x,y)=>x>=0&&y>=0&&x<p.size&&y<p.size&&!p.grid[y*MW+x]&&!isDepo(0,x,y);   // a free spot with 5 free tiles around it
    const m=(()=>{for(let i=0;i<MW*MW;i++){const[x,y]=tileXY(i);if(ok(x,y)&&[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]].filter(([a,b])=>ok(x+a,y+b)).length>=5)return i}})();if(m===undefined)return s;
