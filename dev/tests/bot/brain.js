@@ -174,7 +174,7 @@ function bigStage(t){const at=bigAt(t);if(at===null)return bigPlace(t);const gat
  // deliveries: Lunar Quartz from a Storage on Luna; other crystals by Orbital Relay to Luna's relay, beamed in
  reindex();const g=S.pl[0].grid[at],ins=S.beams.filter(b=>b.t===g.id).map(b=>IX[b.f]&&IX[b.f].g.t);
  for(const k in st.need){if((o.got[k]||0)>=st.need[k])continue;
-  if(k==='lq'){if(gate&&S.lq>=20&&window.__SC.gate.gateTake()){closeModal();did('take Lunar Quartz from Storage into the Gate');return true}
+  if(k==='lq'){if(S.lq>=20&&(gate?window.__SC.gate.gateTake():window.__SC.mega.megaTake(t))){closeModal();did('take Lunar Quartz from Storage into the '+B[t].n);return true}
    if(!ins.includes('store')){const fp=bigFoot(t,at);let ok=false;for(const j of blds(0,'store')){const s=S.pl[0].grid[j];if(S.beams.some(b=>b.t===s.id)&&fp.some(q=>tdist(q,j)<=4)){if(outsOf(s.id).length>=linkCap(s)&&!upgrade(0,j))continue;if(link(0,j,at)){ok=true;break}}}
     if(!ok){const d=spot(0,{dep:true});if(d!==null){const m=build(minerFor(0),0,{at:d});if(m!==null){const s=build('store',0,{near:at,max:3.5});if(s!==null){link(0,m,s);link(0,s,at)}}}}return true}
    if(P0.beamUp){const b=S.beams.find(b=>b.t===g.id&&IX[b.f]&&IX[b.f].g.t==='store'&&(b.tier||1)<3);if(b&&canPay(tierCost(b,0))&&beamUp(b)){did('upgrade the Gate beam');return true}}continue}
@@ -238,7 +238,7 @@ function look(){acts=0;keep=0;const{c,L}=wants();const has=k=>L.some(x=>x[0]===k
  for(const pi of col())if(pi&&more()&&blds(pi,'store').length<1+Math.floor(S.stage/2)&&spare({cr:3000})&&chainAdv(pi))return;
  if(S.stage>=3&&Math.random()<.3)fabSet();
  // exploring when a new ring has opened
- if(S.stage>=3&&explore())return;
+ if(S.stage>=2&&explore())return;
  if((S.rates.mi||0)<Math.max(2,S.stage*4)&&minerals())return;
  if(S.stage>=1&&(S.rates.rs||0)<S.stage*2&&spare(costOf('lab'))&&put(S.stage>=4?'qins':S.stage>=3?'uni':'lab')!==null)return;
  if(income())return;

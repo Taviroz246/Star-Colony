@@ -50,7 +50,7 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   const nd = await E(() => { S.pop = 100; S.fo = S.ox = 500; const c = S._c || calc(); tick(.1); return { mul: needMul(), use: +(-S.rates.fo).toFixed(2) } });
   check(dev, 'Colonists need 30% more food and oxygen at Star City', Math.abs(nd.mul - 1.3) < 1e-9, JSON.stringify(nd));
   // ---- stage parts ----
-  const sp = await E(() => { S.circ = 10; S.pop = 2000; S.rs = 1200; checkProgress(); const a = S.stage; const reqs = stageReqs(4).map(r => r.label + ':' + r.ok); return { a, reqs } });
+  const sp = await E(() => { S.circ = 10; S.pop = 2300; S.rs = 41000; checkProgress(); const a = S.stage; const reqs = stageReqs(4).map(r => r.label + ':' + r.ok); return { a, reqs } });
   check(dev, 'Metropolis also needs 50 Circuits (shown as a requirement)', sp.a === 3 && sp.reqs.includes('Circuits:false'), JSON.stringify(sp));
   await E(() => { const i = GOALS.findIndex(m => m[0] === 'Reach the Metropolis stage'); S.mis = i; renderRes(); stageHelp(4) }); await p.waitForTimeout(400);
   await p.screenshot({ path: `${out}/f-${dev}-stage-parts.png` });

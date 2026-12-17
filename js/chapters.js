@@ -13,7 +13,7 @@ const CHAPTERS=[
  {n:'First Light',w:[0],end:2,intro:'Your lander has touched down on Luna. Find the crystal deposits, mine them and beam the crystals home.',
   sys:'Crystal Extractors, Storage and beams',goals:['Build a Crystal Extractor on a deposit','Build a Storage near your Extractor','Have 3 beams running','Reach the Settlement stage']},
  {n:'Red & Ice',w:[1,2,6],end:3,intro:'Luna is thriving. Reach out to red Mars, icy Europa and the asteroid Ceres, and link it all with beams.',
-  sys:'Beam networks, Relay Towers and Splitters, each world\'s own crystal, visitors',goals:['Colonize Mars','Colonize Ceres','Colonize Europa','Build a Relay Tower and a Splitter','Build a Merger','Help a visitor','Reach the Star City stage']},
+  sys:'Beam networks, Relay Towers and Splitters, each world\'s own crystal, visitors, exploring the first ring',goals:['Colonize Mars','Colonize Ceres','Colonize Europa','Build a Relay Tower and a Splitter','Build a Merger','Help a visitor','Reach the Star City stage']},
  {n:'Fire & Forge',w:[3,4],end:4,intro:'Volcanic Io and hazy Titan bring heat and fuel. Refine crystals into materials, build parts, and shield your colony from disasters.',
   sys:'Crafting (Refinery, Fabricator, parts), disasters and the Shield Generator',goals:['Explore your first ring','Build a Refinery on Mars and make Alloy','Make 8 Circuits in a Fabricator','Colonize Io','Colonize Titan','Build a Shield Generator','Reach the Metropolis stage']},
  {n:'Living Worlds',w:[7,5],end:5,intro:'Float a city over the acid clouds of Venus, grow green Gaia, and make your worlds help each other.',

@@ -151,6 +151,6 @@ TUTS.explore={n:'Exploring',when:()=>exploring&&!!AST&&!arrive&&AST.state!=='hid
  {text:'You can\'t build while exploring, but your colony keeps running. Tap <b>Explore</b> again (or press Esc) to go back to building. The astronaut waits where you leave it.',at:()=>$('bExpl'),btn:'Got it'}]};
 TUTS.mist={n:'Thick mist',when:()=>exploring&&!!S._thick&&performance.now()-thickT>2600,   // after the "Reach X" toast has been read
  steps:[
- {text:'This mist is too thick to cross yet. The rings around your colony open as it grows: <b>Star City</b>, <b>Metropolis</b>, <b>Interplanetary</b> and the <b>Galactic Hub</b>.',at:()=>null,btn:'Got it'}]};
+ {text:'This mist is too thick to cross yet. The rings around your colony open as it grows: <b>Settlement</b>, <b>Metropolis</b>, <b>Interplanetary</b> and the <b>Galactic Hub</b>.',at:()=>null,btn:'Got it'}]};
 
 window.__SC.explore={AST_SPEED,ARR_T,walkable,pathTo,enterExplore,exitExplore,walkTo,landSpot,astFor,get exploring(){return exploring},get AST(){return AST},get arrive(){return arrive},keysHeld};

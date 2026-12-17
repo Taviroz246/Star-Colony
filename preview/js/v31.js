@@ -97,11 +97,14 @@ function resInfo(k){const c=S._c||calc(),w=c.jobs?Math.min(1,S.pop/c.jobs):1,r=c
  let extraMake='',extraUse='';
  if(k==='fo'||k==='ox')extraUse+=`<div>${ic('pop')}Colonists (${fmt(S.pop)})<span class="v neg">−${(S.pop*.04*needMul()).toFixed(1)}/s</span></div>`;
  if(k==='cr'&&S._upk)extraUse+=`<div>${ic('cr')}Upkeep (big buildings)${S._broke?' · running at half speed':''}<span class="v neg">−${S._upk.toFixed(1)}/s</span></div>`;
- if(k==='cr')extraMake+=`<div>${ic('pop')}Colonist taxes<span class="v pos">+${(S.pop*.03*(S.hap/60)).toFixed(1)}/s</span></div>`;
+ if(k==='cr')extraMake+=`<div>${ic('pop')}Colonist taxes<span class="v pos">+${(S.pop*.03*(S.hap/60)*crMul()).toFixed(1)}/s</span></div>`;
  if(k==='lq')extraMake+=`<div>${ic('ext')}Mined on Luna, beamed into Storage<span class="v">${fmt(S.lq)} stored</span></div>`+`<div>${img('market')}Sell at a Trade Hub<span class="v">3 credits each</span></div>`;
  else if(UNI.includes(k)){const pi=PLANETS.findIndex(p=>p.u===k);if(S.pl[pi].col)extraMake+=`<div>${ic('rocket')}Shipped home by Cargo Ports<span class="v pos">${S.ship[pi]?'up to '+rate(S.ship[pi]):'none built'}</span></div><div>${ic(k)}In Storage on ${PLANETS[pi].n}<span class="v">${fmt(S.pl[pi].stock)}</span></div>`}
  if(k==='hap'){if(S.pl[5].col)extraMake+=`<div>${ic('hap')}Gaia's garden world<span class="v pos">+${10+(trait(5,'kind')?5:0)}</span></div>`;if(hapBoost())extraMake+=`<div>${ic('star')}Galactic Beacon<span class="v pos">+${hapBoost()}</span></div>`;
-  const un=c.jobs<S.pop;if(un)extraUse+=`<div>${ic('jobs')}Not enough jobs<span class="v neg">unhappy</span></div>`;if(S._r<1)extraUse+=`<div>${ic('en')}Energy shortage<span class="v neg">−15</span></div>`;if(S._short)extraUse+=`<div>${ic('fire')}Food or oxygen shortage<span class="v neg">−30</span></div>`}
+  // the causes in points (js/engine.js hapTerms), so the player sees what pulls it down
+  const H=hapTerms(c,r,S.fo<=0||S.ox<=0);extraMake+=`<div>${ic('hap')}Buildings above, together<span class="v pos">+${Math.round(H.bonus)}</span></div>`;
+  if(H.u>=.5)extraUse+=`<div>${ic('jobs')}Not enough jobs (${Math.round(H.un*100)}% out of work)<span class="v neg">−${Math.round(H.u)}</span></div>`;if(H.p)extraUse+=`<div>${ic('en')}Energy shortage<span class="v neg">−15</span></div>`;if(H.sh)extraUse+=`<div>${ic('fire')}Food or oxygen shortage<span class="v neg">−30</span></div>`;if(H.cw)extraUse+=`<div>${ic('pop')}Crowded: housing full<span class="v neg">−5</span></div>`;
+  extraUse+=`<div style="color:#9aa6d6">Heading for ${Math.round(H.target)}% (55 to start)</div>`}
  const M=Object.values(make).sort((a,b)=>b.v-a.v),U=Object.values(use).sort((a,b)=>b.v-a.v);
  let net='';if(k==='en'){const e=c.enP-c.enC;net=`${e>=0?'+':''}${fmt(e)} spare energy`}else if(k==='pop')net=`${fmt(S.pop)} of ${fmt(c.cap)} housing used`;else if(k==='hap')net=`${Math.round(S.hap)}% happiness`;else net=rate((S.rates||{})[k]||0)+' overall';
  const bad=k==='en'?c.enP<c.enC:k==='hap'?S.hap<50:k==='pop'?false:((S.rates||{})[k]||0)<0;

@@ -56,7 +56,7 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   check(dev, 'Colony stage: the normal stage celebration', cs && /Stage 2 of 7/.test(cs), cs);
   await p.waitForTimeout(800); await E(() => document.getElementById('celeb').click()); await p.waitForTimeout(300);
   // the stage that ends chapter 1: chapter-complete celebration, then the Chapter 2 card
-  await E(() => { S.pop = 160; S.rs = 50; checkProgress() }); await p.waitForTimeout(500);
+  await E(() => { S.pop = 260; S.rs = 2600; checkProgress() }); await p.waitForTimeout(500);
   const cc = await E(() => document.getElementById('celeb') && { sub: document.querySelector('#celeb .csub').textContent, cards: document.querySelector('#celeb .ccards').textContent, chap: document.querySelector('#celeb .cbox').classList.contains('chap') });
   check(dev, 'Settlement: "Chapter 1 of 5 complete" with its numbers, Settlement reached, and Mars, Europa and Ceres can be colonized',
     cc && /Chapter 1 of 5 complete/.test(cc.sub) && /in this chapter/.test(cc.cards) && /beams running/.test(cc.cards) && /Settlement reached/.test(cc.cards) && /Mars can be colonized/.test(cc.cards) && /Europa can be colonized/.test(cc.cards) && /Ceres can be colonized/.test(cc.cards) && cc.chap, JSON.stringify(cc).slice(0, 200));

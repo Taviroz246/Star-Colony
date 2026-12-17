@@ -10,7 +10,7 @@
 // The move from the 20-wide grid (SAVE_V 3, js/engine.js) keeps a copy of the old save: Menu -> Map backup.
 
 const CORE=MW0;                                                                 // the paid map grows to 20x20
-const RINGS=[{size:26,st:3},{size:32,st:4},{size:36,st:5},{size:40,st:6}];      // Star City, Metropolis, Interplanetary, Galactic Hub
+const RINGS=[{size:26,st:2},{size:32,st:4},{size:36,st:5},{size:40,st:6}];      // Settlement (was Star City; Boss, 17 Dec 2026: new deposits sooner), Metropolis, Interplanetary, Galactic Hub
 const absXY=(pi,x,y)=>{const o=mapOff(S.pl[pi].size);return[x+o,y+o]};
 // the smallest centred square (size) that holds an absolute tile, and the ring it is in (0 = inside the 20x20 core)
 const sqOf=(ax,ay)=>2*Math.max(ax<MW/2?MW/2-ax:ax-MW/2+1,ay<MW/2?MW/2-ay:ay-MW/2+1);

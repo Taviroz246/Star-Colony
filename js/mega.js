@@ -138,10 +138,13 @@ function megaWindow(t){const M=MEGAS[t],m=S.mp[t],k=m.stage,st=M.stages[k],e=meg
  else if(!m.on)body+=`<div class="sec">Stage ${k+1} · ${st.n}</div><p class="gcost">Start it: ${costHtml(st.pay)}</p><p class="gcost" style="font-size:13px">Then beam in: ${Object.entries(st.need).map(([c,n])=>`${ic(c)}${fmt(n)} ${RN[c]}`).join(' · ')}</p><div class="row2"><button class="btn g" id="mStart">Start stage ${k+1}</button></div>`;
  else body+=`<div class="sec">Stage ${k+1} · ${st.n} · supply lines</div>`+Object.entries(st.need).map(([c,n])=>{const got=m.got[c]||0,src=PLANETS.findIndex(p=>p.u===c);
   return`<div class="gneed"><span>${ic(c)}<b>${RN[c]}</b><span class="v">${fmt(got)} / ${fmt(n)}</span></span><div class="chbar"><i style="width:${Math.min(100,100*got/n)}%"></i></div>
-  <span class="rw">${src===M.pi?`Beam it in from a Storage on ${M.where}.`:`Mined on ${PLANETS[src].n}: beam it into an Orbital Relay there, link it to an Orbital Relay on ${M.where}, and beam from that relay into the ${M.n}.`}</span></div>`}).join('')
+  <span class="rw">${c==='lq'&&got<n&&S.lq>=1?`Beam it in, or take it from Luna's Storages now.</span><div class="row2"><button class="btn g" data-take="${t}">Take ${fmt(Math.min(Math.floor(S.lq),n-got))} from Storage</button></div><span>`:src===M.pi?`Beam it in from a Storage on ${M.where}.`:`Mined on ${PLANETS[src].n}: beam it into an Orbital Relay there, link it to an Orbital Relay on ${M.where}, and beam from that relay into the ${M.n}.`}</span></div>`}).join('')
   +`<p style="font-size:12px;color:#94A3B8">${beams?`${beams} beam${beams>1?'s':''} into the ${M.n}.`:`No beams in yet: tap a Storage or an Orbital Relay on ${M.where}, then Beam, then the ${M.n}.`} Beam deliveries keep running while you're away (up to 2 hours); starting the next stage waits for you.</p>`;
  modal(`<h2>${img(t)}<span>${M.n}<br><span style="font-size:12px;color:#94A3B8;font-weight:600">Megaproject · ${k>=MEGA_N?'Complete':`Stage ${k+1} of ${MEGA_N}${m.on?' · building':''}`}</span></span></h2>${rows}${body}<div class="row2"><button class="btn" data-close>Close</button></div>`);
+ const tk=document.querySelector('[data-take]');if(tk)tk.onclick=()=>megaTake(t);
  const b=$('mStart');if(b)b.onclick=()=>{if(!canPay(st.pay)){sfx('err');toast('Not enough resources');return}pay(st.pay);m.on=true;m.got={};megaSprite(t);sfx('up');vibe(30);renderRes();save();megaWindow(t)}}
+// Lunar Quartz straight from Luna's Storages, like the Warp Gate (Boss, 17 Dec 2026)
+function megaTake(t){const a=Math.min(Math.floor(S.lq),megaNeed(t,'lq'));if(a<1){sfx('err');return 0}S.lq-=a;lunaSync();BIG[t].got('lq',a);sfx('coin');megaCheck(t);renderRes();save();megaWindow(t);return a}
 const _openTile62=openTile;openTile=function(i){const g=P().grid[i];if(g&&MEGAS[g.t])return megaWindow(g.t);return _openTile62(i)};
 
 // ---------- Goals: Star Rank, then the megaprojects (each row takes you there) ----------
@@ -165,4 +168,4 @@ TUTS.mega={n:'Megaprojects',when:()=>{const e=megaHere();return !!e&&!S.mp[e.g.t
  {text:'This is a <b>megaproject</b>: a giant structure built in 5 stages. Tap it to start a stage: you pay credits and parts, then beam in the crystals it asks for.',at:()=>{const e=megaHere();return e?e.i:null},btn:'Got it'},
  {text:'Every stage adds new pieces and a lasting bonus. Other worlds\' crystals come by Orbital Relay to a relay on this planet, then by beam. Goals lists all four megaprojects.',at:()=>$q('#bMis'),btn:'Got it'}]};
 
-window.__SC.mega={MEGAS,MEGA_N,mpS,megaAt,megaNeed,megaCheck,megaWindow,megaCanvas,megaSprite,megaHere,get S(){return S.mp}};
+window.__SC.mega={megaTake,MEGAS,MEGA_N,mpS,megaAt,megaNeed,megaCheck,megaWindow,megaCanvas,megaSprite,megaHere,get S(){return S.mp}};

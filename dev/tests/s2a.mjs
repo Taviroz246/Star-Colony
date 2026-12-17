@@ -61,8 +61,8 @@ for (const dev of (process.env.DEVS || 'phone,pc').split(',')) {
   const before = await E(() => ({ moved: S.net.moved, cr: S.cr, dep: { ...P().dep } }));
   await p.reload(); await p.waitForTimeout(600);
   const pend = await E(() => { const R = window.__SC.auto.awayPending; return R && { sec: R.sec, mined: +R.mined.toFixed(1), moved: +R.moved.toFixed(1), arrived: +R.arrived.toFixed(1), sold: +R.sold.toFixed(0), lost: +R.lost.toFixed(1), capped: R.capped } });
-  // two extractors (levels 2 and 1: 0.72 + 0.4 /s) for an hour, limited by two deposits (300 each + refill 0.05/s * 3600)
-  const maxMined = 2 * (300 + .05 * 3600);
+  // two extractors (levels 2 and 1: 0.72 + 0.4 /s) for an hour, limited by two deposits (300 each + refill 0.08/s x the level multiplier: 1.8 and 1)
+  const maxMined = (300 + .08 * 1.8 * 3600) + (300 + .08 * 3600);
   check(dev, '1 h away: report with sensible numbers', pend && pend.sec >= 3597 && pend.mined > 300 && pend.mined <= maxMined + 1 && pend.arrived <= pend.mined + 12 && pend.arrived >= pend.mined * .95 && pend.sold > 0 && !pend.capped, JSON.stringify(pend) + ` (most possible ${maxMined})`);
   await E(() => { window.__intro.t = 10; document.getElementById('bStart').click() }); await p.waitForTimeout(800);
   await E(() => { const m = document.getElementById('modal'); if (m && !/While you were away/.test(m.textContent)) m.style.display = 'none' }); await p.waitForTimeout(2600);

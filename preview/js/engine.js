@@ -307,6 +307,12 @@ const RISE={hab:.03,solar:.03,stall:.03},RISE_DEF=.06;
 function costOf(t,pi=S.cur){const d=B[t],n=count(t),f=d.wonder?1:1+(RISE[t]??RISE_DEF)*n,o={};for(const k in d.cost)o[k]=Math.ceil(d.cost[k]*f*(k==='mi'&&pi===6?.8:1));return o}   // Ceres: low gravity, -20% minerals
 // colonists need 10% more food and oxygen per stage
 const needMul=()=>1+.1*S.stage;
+// credit income (buildings and colonist taxes) is 25% lower through Star City (chapters 1-3), so credits don't pile up early
+const crMul=()=>S.stage<4?.75:1;
+// happiness: 55 + building bonus (fades as the colony grows) - unemployment - energy shortage - food/oxygen shortage
+// - crowding (full housing: only when nothing else is wrong). One place for the tick and the Happiness window.
+function hapTerms(c,r,short){const un=c.jobs<S.pop?(S.pop-c.jobs)/Math.max(1,S.pop):0,bonus=c.hapB*(30/(30+S.pop*.03)),u=un*25,p=r<1?15:0,sh=short?30:0,
+  cw=c.cap>0&&S.pop>c.cap*.98&&un<.02&&!p&&!sh?5:0;return{bonus,un,u,p,sh,cw,target:Math.max(0,Math.min(100,55+bonus-u-p-sh-cw))}}
 const upCost=(d,l)=>{const o={};for(const k in d.cost)if(k==='cr'||k==='mi')o[k]=Math.round(d.cost[k]*1.6*l);if(d.upq){o.lq=d.upq*l;if(l>=2)o.glass=Math.round(d.upq/2)}return o};
 function toast(h){const d=document.createElement('div');d.className='toast';d.innerHTML=h;$('toast').appendChild(d);while($('toast').children.length>2)$('toast').firstChild.remove();setTimeout(()=>d.remove(),2900)}
 // Click guard: a tap on the map opens a window on pointerup, and the browser then delivers that same tap's click into
@@ -336,15 +342,14 @@ function tick(dt){
  each((g,pi)=>{if(g.dis>0)return;const d=B[g.t];if(!d.p)return;
   for(const k in d.p)if(d.p[k]<0&&S[k]<1)return;
   const m=LM[g.l]*w*(d.en<0?r:1)*pmod(pi,g.t)*prodBoost()*(g._fed?FED_BONUS:1)*(g._slow?.5:1)*(g._xm||1)*(g._adj||1);
-  for(const k in d.p){const v=d.p[k];if(v<0){R[k]+=v*LM[g.l];continue}const q=v*m*kmod(pi,k)*dt;if(UNI.includes(k))S.pl[pi].stock+=q;else R[k]+=q/dt}});
+  for(const k in d.p){const v=d.p[k];if(v<0){R[k]+=v*LM[g.l];continue}const q=v*m*kmod(pi,k)*dt*(k==='cr'?crMul():1);if(UNI.includes(k))S.pl[pi].stock+=q;else R[k]+=q/dt}});
  // shipping: Cargo Ports move what is in a planet's Storages home (js/v35.js)
  shipCrystals(R,dt);
- R.ox-=S.pop*.04*needMul();R.fo-=S.pop*.04*needMul();R.cr+=S.pop*.03*(S.hap/60);
+ R.ox-=S.pop*.04*needMul();R.fo-=S.pop*.04*needMul();R.cr+=S.pop*.03*(S.hap/60)*crMul();
  for(const k in R)S[k]+=R[k]*dt;
  const store=200+S.pop*3;S.fo=Math.min(S.fo,store);S.ox=Math.min(S.ox,store);
  const short=S.fo<=0||S.ox<=0;for(const k of['fo','ox','mi','rm','ice','mag','he','bio','grav','sulf'])S[k]=Math.max(0,S[k]);
- const unemp=c.jobs<S.pop?(S.pop-c.jobs)/Math.max(1,S.pop):0,crowd=c.cap>0&&S.pop>c.cap*.98?5:0;
- let tg=55+c.hapB*(30/(30+S.pop*.03))-unemp*25-(r<1?15:0)-(short?30:0)-crowd;tg=Math.max(0,Math.min(100,tg));
+ const tg=hapTerms(c,r,short).target;
  S.hap+=(tg-S.hap)*Math.min(1,dt*.15);
  if(short)S.pop-=S.pop*.02*dt;
  else if(S.pop<c.cap&&S.hap>=35)S.pop+=(.2+S.pop*.009)*(S.hap/70)*dt;

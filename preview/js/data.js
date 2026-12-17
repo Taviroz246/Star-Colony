@@ -115,10 +115,10 @@ const B={
 };
 const LM=[0,1,1.8,2.8];
 const STAGES=[
- {n:'Outpost',pop:0,rs:0},{n:'Colony',pop:40,rs:0},{n:'Settlement',pop:150,rs:40},{n:'Star City',pop:500,rs:200},
- {n:'Metropolis',pop:1800,rs:1000,parts:{circ:50}},{n:'Interplanetary',pop:5000,rs:3000,pl:3,parts:{circ:150,hull:50}},{n:'Galactic Hub',pop:12000,rs:9500,pl:6,parts:{circ:300,hull:200,cryo:200}}
+ {n:'Outpost',pop:0,rs:0},{n:'Colony',pop:40,rs:0},{n:'Settlement',pop:250,rs:2500},{n:'Star City',pop:700,rs:12000},
+ {n:'Metropolis',pop:2200,rs:40000,parts:{circ:50}},{n:'Interplanetary',pop:5000,rs:3000,pl:3,parts:{circ:150,hull:50}},{n:'Galactic Hub',pop:12000,rs:9500,pl:6,parts:{circ:300,hull:200,cryo:200}}
 ];
-const EXP=[{size:8,cr:400,st:0},{size:10,cr:2500,st:2},{size:12,cr:8000,st:3},{size:14,cr:20000,st:4},{size:16,cr:50000,st:5},{size:20,cr:120000,st:6}];
+const EXP=[{size:8,cr:400,st:0},{size:10,cr:2500,st:1},{size:12,cr:8000,st:3},{size:14,cr:20000,st:4},{size:16,cr:50000,st:5},{size:20,cr:120000,st:6}];
 const MINING=new Set(['mine','drill','harv','quant','rmx']);
 
 // ================= PIXEL ART =================

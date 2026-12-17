@@ -13,12 +13,12 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   const E = (f, a) => p.evaluate(f, a);
   await E(() => { paused = true; S.pop = 82; S.rs = 31; tick(.1); S.pop = 82; S.rs = 31; renderRes() });
   const ban = await E(() => ({ goal: document.getElementById('goal').textContent, next: document.getElementById('stnext').textContent }));
-  check(dev, 'Goal banner lists each requirement with progress', /Colonists 82 \/ 150/.test(ban.goal) && /Research 31 \/ 40/.test(ban.goal), ban.goal);
-  check(dev, 'Stage bar uses full words', ban.next === 'Next: Settlement · 150 colonists, 40 research', ban.next);
+  check(dev, 'Goal banner lists each requirement with progress', /Colonists 82 \/ 250/.test(ban.goal) && /Research 31 \/ 2,500/.test(ban.goal), ban.goal);
+  check(dev, 'Stage bar uses full words', ban.next === 'Next: Settlement · 250 colonists, 2,500 research', ban.next);
   await p.screenshot({ path: `${out}/g2-${dev}-banner.png` });
-  await E(() => { S.rs = 45; renderRes() });
+  await E(() => { S.rs = 2600; renderRes() });
   const ok = await E(() => ({ t: document.getElementById('goal').textContent, okN: document.querySelectorAll('#goal .req.ok').length }));
-  check(dev, 'A met requirement shows ✓', /✓ Research 40 \/ 40/.test(ok.t) && ok.okN === 1, ok.t);
+  check(dev, 'A met requirement shows ✓', /✓ Research 2,500 \/ 2,500/.test(ok.t) && ok.okN === 1, ok.t);
   await E(() => { S.rs = 31; renderRes() });
   const words = await E(() => { const t = document.body.innerText; return (t.match(/\b(pop|rs)\b/g) || []) });
   check(dev, 'No "pop" or "rs" anywhere on screen', words.length === 0, JSON.stringify(words));
@@ -33,7 +33,7 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   await E(() => { sel = null; renderBuild() });
   // the Goals list shows the requirements on the current stage goal
   await E(() => document.getElementById('bMis').click()); await p.waitForTimeout(400);
-  check(dev, 'Goals list: the current stage goal shows its requirements', await E(() => /Colonists 82 \/ 150/.test((document.querySelector('.ml.cur') || {}).textContent || '')));
+  check(dev, 'Goals list: the current stage goal shows its requirements', await E(() => /Colonists 82 \/ 250/.test((document.querySelector('.ml.cur') || {}).textContent || '')));
   await E(() => closeModal()); await p.waitForTimeout(300);
   // the Scan button says research
   const scan = await E(() => { S.stage = 2; showColonize(1); const t = (document.getElementById('cS') || {}).textContent || ''; closeModal(); S.stage = 1; return t });

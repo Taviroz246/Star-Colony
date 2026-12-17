@@ -78,8 +78,8 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   await startWith(p, SETUP);
   // ---- the mist and the rings around the colony ----
   const W = window => 0;
-  const mi = await E(() => { const w = window.__SC.world, A = (x, y) => { const [ax, ay] = w.absXY(0, x, y); return w.mistAt(0, ax, ay) }; const r = { in: A(3, 3), core: A(-2, 3), r1: A(-5, 3), out: A(-20, 3), ring: w.ringOf(...w.absXY(0, -5, 3)), rings: w.ringsOpen() };
-    S.stage = 3; r.r1b = A(-5, 3); r.r2 = A(-12, 3); r.rings3 = w.ringsOpen(); S.stage = 2; return r });
+  const mi = await E(() => { S.stage = 1; const w = window.__SC.world, A = (x, y) => { const [ax, ay] = w.absXY(0, x, y); return w.mistAt(0, ax, ay) }; const r = { in: A(3, 3), core: A(-2, 3), r1: A(-5, 3), out: A(-20, 3), ring: w.ringOf(...w.absXY(0, -5, 3)), rings: w.ringsOpen() };
+    S.stage = 2; r.r1b = A(-5, 3); r.r2 = A(-12, 3); r.rings3 = w.ringsOpen(); S.stage = 2; return r });
   check(dev, 'Mist: none on the map; light where Expand will reach (the 20×20 centre); thick on a locked ring; lighter once its stage is reached; nothing past the 40×40 world',
     mi.in === 0 && mi.core > 0 && mi.core < .5 && mi.r1 > .8 && mi.ring === 1 && mi.out === -1 && mi.r1b > .5 && mi.r1b < .7 && mi.r2 > .8 && mi.rings === 0 && mi.rings3 === 1, JSON.stringify(mi));
   await E(() => { paused = true; S.cur = 0; view.ready = false; renderAll(); view.z = zoomSteps()[0]; clampView() }); await p.waitForTimeout(400);
@@ -89,11 +89,11 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
     w.openWorld(0); const h2 = p.grid.findIndex(g => g && g.t === 'hab'), [x2, y2] = tileXY(h2); return { size: p.size, core: p.core, same: JSON.stringify(w.absXY(0, x2, y2)) === JSON.stringify(a0), id: p.grid[h2].id === id, again: w.openWorld(0) } });
   check(dev, 'Opening a world: the grid becomes 40×40, the paid map (12) is its core, buildings stay at the same world spot; only once', ow.size === 40 && ow.core === 12 && ow.same && ow.id && !ow.again, JSON.stringify(ow));
   const T = (x, y) => y * 40 + x;   // world tiles once opened (local = absolute)
-  const bl = await E(([a, b2, c]) => { const w = window.__SC.world, r = { core: w.isOpen(0, a), unpaid: w.isOpen(0, b2), ring: w.isOpen(0, c), why: [w.shutWhy(0, b2), w.shutWhy(0, c)] };
+  const bl = await E(([a, b2, c]) => { S.stage = 1; const w = window.__SC.world, r = { core: w.isOpen(0, a), unpaid: w.isOpen(0, b2), ring: w.isOpen(0, c), why: [w.shutWhy(0, b2), w.shutWhy(0, c)] };
     const try1 = t => { sel = 'solar'; const n0 = S.pl[0].grid.filter(Boolean).length; window.__SC.tileClick(t); sel = null; return S.pl[0].grid.filter(Boolean).length > n0 };
-    r.placeUnpaid = try1(b2); r.placeRing = try1(c); S.stage = 3; r.clr = w.clearMist(0, ...w.absXY(0, ...tileXY(c)), 2); r.ringNow = w.isOpen(0, c); r.placeRing2 = try1(c); r.clrLocked = w.clearMist(0, 1, 1, 2); S.stage = 2; return r },
+    r.placeUnpaid = try1(b2); r.placeRing = try1(c); S.stage = 2; r.clr = w.clearMist(0, ...w.absXY(0, ...tileXY(c)), 2); r.ringNow = w.isOpen(0, c); r.placeRing2 = try1(c); r.clrLocked = w.clearMist(0, 1, 1, 2); S.stage = 2; return r },
     [T(20, 20), T(27, 20), T(8, 20)]);
-  check(dev, 'Building: open in the core; refused where Expand hasn\'t reached ("Expand the map") and in a locked ring ("reach Star City")', bl.core && !bl.unpaid && !bl.ring && !bl.placeUnpaid && !bl.placeRing && /Expand/.test(bl.why[0]) && /Star City/.test(bl.why[1]), JSON.stringify(bl));
+  check(dev, 'Building: open in the core; refused where Expand hasn\'t reached ("Expand the map") and in a locked ring ("reach Settlement")', bl.core && !bl.unpaid && !bl.ring && !bl.placeUnpaid && !bl.placeRing && /Expand/.test(bl.why[0]) && /Settlement/.test(bl.why[1]), JSON.stringify(bl));
   check(dev, 'Clearing the mist in an unlocked ring opens it for building; a locked ring can\'t be cleared', bl.clr > 5 && bl.ringNow && bl.placeRing2 && bl.clrLocked === 0, JSON.stringify(bl));
   const ex = await E(t => { const w = window.__SC.world, p = S.pl[0]; S.cr = 1e6; S.stage = 4; modalAt = -1e9; document.getElementById('bExp').click(); modalAt = -1e9; const y = document.getElementById('xY'); if (y) y.click(); S.stage = 2; return { core: p.core, size: p.size, open: w.isOpen(0, t) } }, T(26, 20));
   check(dev, 'Expand after opening grows the core (12 → 14) and keeps the grid at 40', ex.core === 14 && ex.size === 40 && ex.open, JSON.stringify(ex));
