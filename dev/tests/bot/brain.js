@@ -152,6 +152,16 @@ function fab(rec){const L=[];col().forEach(pi=>blds(pi,'fab').forEach(i=>L.push(
 function boost(){for(let pi=0;pi<9;pi++){const k=window.__SC.rare.RARE[pi],L=window.__SC.rare.pbL(pi);if(L<3&&(S[k]||0)>=window.__SC.rare.PB_COST[L]){if(window.__SC.rare.pbBuy(pi)){did(`planet boost ${PLANETS[pi].n} ${L+1}`);return true}}}return false}
 // Orbital Relays: one on Luna takes in, one on each supplying world sends (fed from a Storage there)
 function feedOrb(pi,o){const d=spot(pi,{dep:true,near:o,max:3.9});if(d!==null){const m=build(minerFor(pi),pi,{at:d});if(m!==null)return link(pi,m,o)}return feed(pi,o)}
+// a beam from a (an Orbital Relay) to b; out of range: move the relay next to b (as a player would in Layout; its
+// orbital links stay, beams it can no longer reach go); a full relay drops a beam that isn't to b
+function bridge(pi,a,b){const p=S.pl[pi],ga=p.grid[a];if(outsOf(ga.id).length>=linkCap(ga)&&!upgrade(pi,a)){const o=S.beams.find(x=>x.f===ga.id&&x.t!==p.grid[b].id);if(o)S.beams.splice(S.beams.indexOf(o),1)}
+ if(link(pi,a,b))return true;const rg=rangeOf(ga);let best=null,bd=1e9;
+ for(let j=0;j<MW*MW;j++){if(!free(pi,j,false))continue;const d=tdist(j,b);if(d<=rg&&d<bd){bd=d;best=j}}
+ if(best===null){let bc=1e18;for(let j=0;j<MW*MW;j++){const g=p.grid[j];if(!g||j===a||j===b||tdist(j,b)>rg)continue;if(B[g.t].wonder||BIG[g.t]||g.t==='orb'||S.beams.some(x=>x.f===g.id||x.t===g.id))continue;const c=B[g.t].cost.cr||0;if(c<bc){bc=c;best=j}}
+  if(best===null)return false;did(`pull down a ${B[p.grid[best].t].n} on ${PLANETS[pi].n} to make room`);p.grid[best]=null}
+ p.grid[best]=ga;p.grid[a]=null;reindex();
+ S.beams=S.beams.filter(x=>{const A=IX[x.f],E=IX[x.t];return !(A&&E&&A.pi===pi&&E.pi===pi&&(x.f===ga.id||x.t===ga.id)&&tdist(A.i,E.i)>rangeOf(A.g)+.01)});
+ did(`move the ${B[ga.t].n} on ${PLANETS[pi].n} next to the ${B[p.grid[b].t].n}`);return link(pi,best,b)}
 function orbOn(pi){return blds(pi,'orb')[0]}
 function orbLink(src){const dst=0;let a=orbOn(dst);if(a===undefined){a=build('orb',dst);if(a===null)return false}
  const L=src!==undefined?[src]:col().filter(pi=>pi&&pi!==dst&&pi!==8);for(const pi of L){let o=orbOn(pi);if(o===undefined){o=direct(pi,'orb');if(o===null)o=build('orb',pi);if(o===null)return false}
@@ -170,9 +180,9 @@ function bigPlace(t){if(bigAt(t)!==null||!canBuild(t,0)||!afford(t,0))return fal
  // no free spot: clear a 3x3 of cheap one-tile buildings (Habitats, Solar, stalls, Storage without beams), as a player would
  {const CHEAP=new Set(['hab','solar','stall','o2','farm','park']);let best=null;
   for(let y=n-1;y<p.size;y++)for(let x=0;x+n-1<p.size;x++){const i=y*MW+x;const ft=bigFoot(t,i);let ok=true,k=0;
-   for(const j of ft){const g=p.grid[j];if(!g){if(!free(0,j,false)){ok=false;break}continue}if(!CHEAP.has(g.t)||S.beams.some(b=>b.f===g.id||b.t===g.id)){ok=false;break}k++}
+   for(const j of ft){const g=p.grid[j];if(!g){if(!free(0,j,false)){ok=false;break}continue}if(B[g.t].wonder||BIG[g.t]||g.t==='orb'||g.t==='gate'||S.beams.some(b=>b.f===g.id||b.t===g.id)){ok=false;break}k+=(CHEAP.has(g.t)?1:3)*(1+(B[g.t].cost.cr||0)/1e4)}
    if(ok&&(!best||k<best[1]))best=[i,k]}
-  if(best){const ft=bigFoot(t,best[0]),old=ft.map(j=>p.grid[j]);for(const j of ft)p.grid[j]=null;if(!bigSpaceWhy(t,0,best[0])&&build(t,0,{at:best[0]})!==null){did(`clear ${best[1]} small buildings for the ${B[t].n}`);return true}ft.forEach((j,q)=>p.grid[j]=old[q])}}
+  if(best){const ft=bigFoot(t,best[0]),old=ft.map(j=>p.grid[j]);for(const j of ft)p.grid[j]=null;if(!bigSpaceWhy(t,0,best[0])&&build(t,0,{at:best[0]})!==null){did(`clear room for the ${B[t].n}`);return true}ft.forEach((j,q)=>p.grid[j]=old[q])}}
  stuck.bigPlace=(stuck.bigPlace||0)+1;if((p.core!==undefined||expCost(0)!==null)&&expand(0))return true;return explore()}
 function bigStage(t){const at=bigAt(t);if(at===null)return bigPlace(t);const gate=t==='gate',o=gate?S.gate:S.mp[t],ST=gate?GATE_STAGES:MEGAS[t].stages;
  if(o.stage>=ST.length)return false;const st=ST[o.stage];
@@ -186,12 +196,12 @@ function bigStage(t){const at=bigAt(t);if(at===null)return bigPlace(t);const gat
    if(P0.beamUp){const b=S.beams.find(b=>b.t===g.id&&IX[b.f]&&IX[b.f].g.t==='store'&&(b.tier||1)<3);if(b&&canPay(tierCost(b,0))&&beamUp(b)){did('upgrade the Gate beam');return true}}continue}
   const src=PLANETS.findIndex(p=>p.u===k);if(src<0||!S.pl[src].col)continue;
   let a=orbOn(0);if(a===undefined){a=build('orb',0,{near:at,max:3.9});if(a===null)return false}
-  if(!S.beams.some(b=>b.f===S.pl[0].grid[a].id&&b.t===g.id))link(0,a,at);
+  if(!S.beams.some(b=>b.f===S.pl[0].grid[a].id&&b.t===g.id)){if(bridge(0,a,at))return true;stuck.bigLink=(stuck.bigLink||0)+1;return false}
   reindex();const so=orbOn(src);if(so===undefined||!S.olinks.some(q=>q.f===S.pl[src].grid[so].id))return orbLink(src);
   const nIn=S.beams.filter(b=>b.t===S.pl[src].grid[so].id).length;if(!nIn)return feedOrb(src,so);
   {const og=S.pl[src].grid[so],la=S.pl[0].grid[a];if(og.l<3&&upgrade(src,so))return true;if(la.l<3&&upgrade(0,a))return true
    for(const bm of S.beams.filter(b=>b.t===og.id)){const e=IX[bm.f];if(e&&e.pi===src&&e.g.l<3&&upgrade(src,e.i)){did(`upgrade the ${B[e.g.t].n} feeding the ${PLANETS[src].n} relay`);return true}}}
-  if(nIn<3&&st.need[k]-(o.got[k]||0)>150&&S.t-(o._fed||0)>120){o._fed=S.t;if(feedOrb(src,so)){did(`more supply for the ${B[t].n}: another feeder on ${PLANETS[src].n}`);return true}}}
+  if(nIn<3&&st.need[k]-(o.got[k]||0)>150&&S.t-(o._fed||0)>120){o._fed=S.t;const dd=spot(src,{dep:true,near:so,max:3.9}),mm=dd===null?null:build(minerFor(src),src,{at:dd});if(mm!==null&&link(src,mm,so)){did(`more supply for the ${B[t].n}: another feeder on ${PLANETS[src].n}`);return true}}}
  return false}
 // ---------- what to aim at next ----------
 // parts the current goal's building needs ("Build a Shield Generator": 10 Hull Plates)
@@ -290,5 +300,5 @@ const bigProg=()=>{const L=[];if(S.gate&&S.gate.on){const st=GATE_STAGES[S.gate.
  const nx=STAGES[S.stage+1],prog=nx?Math.min(1,...[[S.pop,nx.pop],[S.rs,nx.rs],[colonized(),nx.pl||0],...Object.entries(nx.parts||{}).map(([k,v])=>[S[k],v])].filter(a=>a[1]>0).map(a=>a[0]/a[1])):bigProg();
  return{prog,t:S.t,play,stage:S.stage,ch:CH().chNow(),won:S.won,mis:S.mis,goal:GOALS[S.mis]?GOALS[S.mis][0]:'-',pop:Math.round(S.pop),hap:Math.round(S.hap),cr:Math.round(S.cr),stuck:Object.keys(stuck).length?stuck:null}};
 BOT.dbg={freeN,homeFor,expCost,expand,look,wants,spot,put,build,canBuild,afford,chain,grow};
-BOT.report=()=>({perf:BOT.perf,ms,snaps,log:log.slice(-400),stuck,games,goalsDone:S.mis});
+BOT.report=()=>({gate:S.gate,orbs:S.pl.map((pl,pi)=>pl.grid.map((g,i)=>g&&g.t==='orb'?{pi,l:g.l,ins:S.beams.filter(b=>b.t===g.id).map(b=>IX[b.f]&&IX[b.f].g.t+IX[b.f].g.l)}:null).filter(Boolean)).flat(),olinks:S.olinks,perf:BOT.perf,ms,snaps,log:log.slice(-400),stuck,games,goalsDone:S.mis});
 window.BOT=BOT})();
