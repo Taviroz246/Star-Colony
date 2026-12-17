@@ -42,7 +42,9 @@ function build(t,pi,opt={}){if(!canBuild(t,pi)||!afford(t,pi))return null;const 
  const g=S.pl[pi].grid[i];if(!g||g.t!==t)return null;reindex();did(`build ${B[t].n} on ${PLANETS[pi].n}`);return i}
 function link(pi,a,b){reindex();const A={g:S.pl[pi].grid[a],pi,i:a},E={g:S.pl[pi].grid[b],pi,i:b};if(!A.g||!E.g)return false;
  if(outsOf(A.g.id).length>=linkCap(A.g))return false;if(beamOk(A,E,true)!==true)return false;S.beams.push({f:A.g.id,t:E.g.id});checkProgress();did(`beam ${B[A.g.t].n} -> ${B[E.g.t].n} on ${PLANETS[pi].n}`);return true}
-function upgrade(pi,i){const g=S.pl[pi].grid[i],d=B[g.t];if(d.wonder||g.l>=3||g.dmg||g.ruin)return false;const uc=upCost(d,g.l);if(!canPay(uc))return false;pay(uc);if(uc.lq)lunaSync();g.l++;checkProgress();did(`upgrade ${d.n} to ${g.l} on ${PLANETS[pi].n}`);return true}
+// while the Warp Gate or a megaproject stage still needs Lunar Quartz, upgrades that cost quartz wait (it goes to the structure)
+function lqHeld(){const n=(S.gate&&S.gate.on&&GATE_STAGES[S.gate.stage]?Math.max(0,(GATE_STAGES[S.gate.stage].need.lq||0)-(S.gate.got.lq||0)):0)+Object.keys(S.mp||{}).reduce((a,t)=>a+(typeof megaNeed==='function'?megaNeed(t,'lq'):0),0);return n>0}
+function upgrade(pi,i){const g=S.pl[pi].grid[i],d=B[g.t];if(d.wonder||g.l>=3||g.dmg||g.ruin)return false;const uc=upCost(d,g.l);if(!canPay(uc))return false;if(uc.lq&&!MINING.has(g.t)&&lqHeld())return false;pay(uc);if(uc.lq)lunaSync();g.l++;checkProgress();did(`upgrade ${d.n} to ${g.l} on ${PLANETS[pi].n}`);return true}
 function expand(pi){const p=S.pl[pi],e=EXP.find(x=>x.size>(p.core!==undefined?p.core:p.size));if(!e||S.stage<e.st)return false;const cost=Math.round(e.cr*PLANETS[pi].fac);if(S.cr<cost){saveUp(cost);return false}
  S.cr-=cost;if(p.core!==undefined)p.core=e.size;else expandEven(pi,e.size);checkProgress();did(`expand ${PLANETS[pi].n} to ${e.size}`);return true}
 const expCost=pi=>{const p=S.pl[pi],e=EXP.find(x=>x.size>(p.core!==undefined?p.core:p.size));return!e||S.stage<e.st?null:Math.round(e.cr*PLANETS[pi].fac)};
@@ -162,6 +164,15 @@ function bridge(pi,a,b){const p=S.pl[pi],ga=p.grid[a];if(outsOf(ga.id).length>=l
  p.grid[best]=ga;p.grid[a]=null;reindex();
  S.beams=S.beams.filter(x=>{const A=IX[x.f],E=IX[x.t];return !(A&&E&&A.pi===pi&&E.pi===pi&&(x.f===ga.id||x.t===ga.id)&&tdist(A.i,E.i)>rangeOf(A.g)+.01)});
  did(`move the ${B[ga.t].n} on ${PLANETS[pi].n} next to the ${B[p.grid[b].t].n}`);return link(pi,best,b)}
+// a receiving Orbital Relay holds what other worlds send in one shared buffer: crystals none of its beams' buildings
+// take fill it and block the rest. As a player would: unlink those worlds, and beam what is stuck into a building that uses it
+function unclog(pi,a,extra=[]){reindex();const lg=S.pl[pi].grid[a],want=new Set(extra);for(const bm of S.beams.filter(b=>b.f===lg.id)){const e=IX[bm.t];if(e)for(const q of feedsOf(e.g.t))want.add(q)}
+ let did1=false;S.olinks=S.olinks.filter(o=>{if(o.t!==lg.id)return true;const e=IX[o.f],k=e&&crystalOf(e.pi);if(!e||want.has(k))return true;did(`unlink ${PLANETS[e.pi].n} from the ${PLANETS[pi].n} relay (nothing there takes ${RN[k]})`);did1=true;return false});
+ for(const k in (lg.in||{})){if(want.has(k)||lg.in[k]<1)continue;const p=S.pl[pi];let best=null,bd=1e9;
+  for(let j=0;j<MW*MW;j++){const g=p.grid[j];if(!g||!FEEDABLE.has(g.t)||!feedsOf(g.t).includes(k))continue;const d=tdist(a,j);if(d<=rangeOf(lg)&&d<bd){bd=d;best=j}}
+  if(best!==null){if(outsOf(lg.id).length>=linkCap(lg)&&!upgrade(pi,a))continue;if(link(pi,a,best))return true}
+  stuck.orbClog=(stuck.orbClog||0)+1}
+ return did1}
 function orbOn(pi){return blds(pi,'orb')[0]}
 function orbLink(src){const dst=0;let a=orbOn(dst);if(a===undefined){a=build('orb',dst);if(a===null)return false}
  const L=src!==undefined?[src]:col().filter(pi=>pi&&pi!==dst&&pi!==8);for(const pi of L){let o=orbOn(pi);if(o===undefined){o=direct(pi,'orb');if(o===null)o=build('orb',pi);if(o===null)return false}
@@ -197,6 +208,7 @@ function bigStage(t){const at=bigAt(t);if(at===null)return bigPlace(t);const gat
   const src=PLANETS.findIndex(p=>p.u===k);if(src<0||!S.pl[src].col)continue;
   let a=orbOn(0);if(a===undefined){a=build('orb',0,{near:at,max:3.9});if(a===null)return false}
   if(!S.beams.some(b=>b.f===S.pl[0].grid[a].id&&b.t===g.id)){if(bridge(0,a,at))return true;stuck.bigLink=(stuck.bigLink||0)+1;return false}
+  if(unclog(0,a,Object.keys(st.need)))return true;
   reindex();const so=orbOn(src);if(so===undefined||!S.olinks.some(q=>q.f===S.pl[src].grid[so].id))return orbLink(src);
   const nIn=S.beams.filter(b=>b.t===S.pl[src].grid[so].id).length;if(!nIn)return feedOrb(src,so);
   {const og=S.pl[src].grid[so],la=S.pl[0].grid[a];if(og.l<3&&upgrade(src,so))return true;if(la.l<3&&upgrade(0,a))return true
@@ -300,5 +312,5 @@ const bigProg=()=>{const L=[];if(S.gate&&S.gate.on){const st=GATE_STAGES[S.gate.
  const nx=STAGES[S.stage+1],prog=nx?Math.min(1,...[[S.pop,nx.pop],[S.rs,nx.rs],[colonized(),nx.pl||0],...Object.entries(nx.parts||{}).map(([k,v])=>[S[k],v])].filter(a=>a[1]>0).map(a=>a[0]/a[1])):bigProg();
  return{prog,t:S.t,play,stage:S.stage,ch:CH().chNow(),won:S.won,mis:S.mis,goal:GOALS[S.mis]?GOALS[S.mis][0]:'-',pop:Math.round(S.pop),hap:Math.round(S.hap),cr:Math.round(S.cr),stuck:Object.keys(stuck).length?stuck:null}};
 BOT.dbg={freeN,homeFor,expCost,expand,look,wants,spot,put,build,canBuild,afford,chain,grow};
-BOT.report=()=>({gate:S.gate,orbs:S.pl.map((pl,pi)=>pl.grid.map((g,i)=>g&&g.t==='orb'?{pi,l:g.l,ins:S.beams.filter(b=>b.t===g.id).map(b=>IX[b.f]&&IX[b.f].g.t+IX[b.f].g.l)}:null).filter(Boolean)).flat(),olinks:S.olinks,perf:BOT.perf,ms,snaps,log:log.slice(-400),stuck,games,goalsDone:S.mis});
+BOT.report=()=>({gate:S.gate,mp:S.mp,lq:S.lq,orbs:S.pl.map((pl,pi)=>pl.grid.map((g,i)=>g&&g.t==='orb'?{pi,l:g.l,ins:S.beams.filter(b=>b.t===g.id).map(b=>IX[b.f]&&IX[b.f].g.t+IX[b.f].g.l)}:null).filter(Boolean)).flat(),olinks:S.olinks,perf:BOT.perf,ms,snaps,log:log.slice(-400),stuck,games,goalsDone:S.mis});
 window.BOT=BOT})();

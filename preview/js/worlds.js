@@ -110,7 +110,7 @@ beamOk=function(a,e,quiet){if(isOrb(a.g)&&e.pi===a.pi&&e.g.id!==a.g.id){const wh
 // every beam pulse: relays send crystals up to their linked relay, and beam what they received into buildings
 function orbPulse(){reindex();S.olinks=S.olinks.filter(o=>IX[o.f]&&IX[o.t]&&IX[o.f].pi!==IX[o.t].pi);
  for(const o of S.olinks){const a=IX[o.f],b=IX[o.t];if(a.g.dis>0||b.g.dis>0)continue;const k=crystalOf(a.pi),n=olinksOf(o.f).length;
-  const amt=Math.min(a.g.buf||0,ORB_RATE(a.g)*PULSE/n,ORB_CAP(b.g)-inSum(b.g));if(amt<=1e-6)continue;
+  const amt=Math.min(a.g.buf||0,ORB_RATE(a.g)*PULSE/n,ORB_CAP(b.g)-((b.g.in||{})[k]||0));if(amt<=1e-6)continue;   // room per crystal: one that nothing here takes can't block the others (17 Dec 2026)
   a.g.buf-=amt;b.g.in=b.g.in||{};b.g.in[k]=(b.g.in[k]||0)+amt;a.g._up=wt;b.g._down=wt;S.net.orb=(S.net.orb||0)+amt}
  each((g,pi)=>{if(!isOrb(g)||g.dis>0||!g.in)return;const outs=outsOf(g.id).filter(b=>!beamProblem(b));
   for(const bm of outs){const t=IX[bm.t].g;bm._got=0;for(const k of feedsOf(t.t)){const have=g.in[k]||0;if(have<=1e-6)continue;
@@ -122,7 +122,7 @@ const _pulse44=pulse;pulse=function(){_pulse44();orbPulse()};
 // the relay's own problems: nothing linked, nothing to send
 const _mineTick44=mineTick;
 mineTick=function(dt,w,r){_mineTick44(dt,w,r);each((g,pi)=>{if(!isOrb(g)||g.dis>0)return;const out=olinksOf(g.id).length,inc=S.olinks.some(o=>o.t===g.id);
-  if(!out&&!inc)g._idle='Not linked to another world';else if(inc&&g.in&&inSum(g)>=ORB_CAP(g)-.5&&!outsOf(g.id).length)g._idle='Full: beam its crystals into a building';
+  if(!out&&!inc)g._idle='Not linked to another world';else if(inc&&g.in&&Object.values(g.in).some(v=>v>=ORB_CAP(g)-.5)&&!outsOf(g.id).length)g._idle='Full: beam its crystals into a building';
   else if(out&&(g.buf||0)<.01&&!S.beams.some(b=>b.t===g.id))g._idle='Beam crystals into it to send them'});
  if(typeof probScan==='function')probScan()};
 // light going up / coming down above a relay that just sent or received

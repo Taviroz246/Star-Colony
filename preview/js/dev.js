@@ -128,6 +128,9 @@ function devInterplanetary(){const s=devMetropolis();
 // the Warp Gate placed on Luna: k stages done, the next one started with some of its crystals in
 function devGate(s,k,got){const p=s.pl[0];for(let y=1;y<p.size;y++)for(let x=0;x+1<p.size;x++){const i=y*MW+x;if(bigSpaceWhy('gate',0,i))continue;p.grid[i]={t:'gate',l:1,dis:0};
   s.gate={stage:k,on:true,got:got||{}};return i}return null}
+// two Orbital Relays: Europa's (fed by its Ice Harvester) linked to Luna's, which is full of Rare Metals nothing there takes
+function devOrbJam(s){const S0=S;S=s;try{const lu=devPut(0,'orb',3),eu=devPut(2,'orb',1),h=s.pl[2].grid.findIndex(g=>g&&g.t==='ice');let id=Math.max(0,...s.pl.flatMap(p=>p.grid.filter(Boolean).map(g=>g.id||0)))+1;
+ const L=s.pl[0].grid[lu],E=s.pl[2].grid[eu];L.id=id++;E.id=id++;L.in={rm:90};E.buf=30;s.olinks=[{f:E.id,t:L.id}];if(h>=0){const H=s.pl[2].grid[h];if(!H.id)H.id=id++;s.beams.push({f:H.id,t:E.id})}return{lu,eu,h}}finally{S=S0}}
 // a megaproject placed on Luna with its first stage under way
 function devMega(s,t){const p=s.pl[0];for(let y=2;y<p.size;y++)for(let x=0;x+2<p.size;x++){const i=y*MW+x;if(bigSpaceWhy(t,0,i))continue;p.grid[i]={t,l:1,dis:0};s.mp=s.mp||{};s.mp[t]={stage:0,on:true,got:{}};return i}return null}
 const labCard=c=>s=>{s.chap=c-1;s.tut=s.tut||{};s.tut.chapters=1;return s};
@@ -159,6 +162,7 @@ const LABS={
  fresh:['Balance','Fresh start (pacing test)','A new game in the lab save, for timing real play. The lab bar shows the minutes of play to Settlement and Star City (time away or paused doesn\'t count). To carry on another day, open index.html?lab=1&dev=1: the lab save is kept until you open another scenario',()=>{const s=newState();s.seen=window.GAME_VERSION;S=s;return s}],
  tf:['Terraforming','Terraform Mars','A Metropolis colony with 40 M credits, on Mars. Tap Mars\'s i (on its tab): "Terraforming · stage 0/3" and a button "Terraform stage 1 · 2M · 10 min". Tap it: 2 M credits go, "Stage 1 under way · done in 10 min" with a bar',()=>{const s=devMetropolis();s.cr=4e7;s.cur=1;return s}],
  tfdone:['Terraforming','Terraforming finishes','Mars at stage 2 of 3, with stage 3 finishing 20 s after the game starts. The Mars ground is already greener; after 20 s a toast "Mars terraformed: stage 3/3", the ground greener still, and Mars\'s i says dust storms and meteor showers are 75% weaker',()=>{const s=devMetropolis();s.cur=1;s.tf={1:{k:2,end:0}};return s},()=>{S.tf[1].end=Date.now()+20000;planetInfo(1)}],
+ orbjam:['Mining','Orbital Relay with a stuck crystal','Interplanetary: Luna\'s Orbital Relay is full of Rare Metals (90) that nothing on Luna uses, and Europa\'s relay (fed by its Ice Harvester) is linked to it. Tap the Luna relay: Cryo Ice still arrives (before: a full relay blocked every other crystal)',()=>{const s=devInterplanetary();devOrbJam(s);return s}],
  skip:['Saves','Goals skipped by an update (older save)','Goals: the 6b goals before "Colonize Venus" show "SKIPPED" (grey, not ✓); build a Merger and its row turns ✓',()=>{const s=devMetropolis();s.gv=4;s.mis=GOAL_ORDER4.indexOf('Colonize Venus');delete s.gskip;s.pl[0].grid.forEach((g,i)=>{if(g&&g.t==='merge')s.pl[0].grid[i]=null});return s}]};
 // a 3.1 colony as the 3.1 game saved it (format 1)
 function lab31(){const pl=[0,1,2,3,4,5].map(i=>({grid:new Array(400).fill(null),size:i?6:12,col:i<2,stock:0,scan:null}));pl[0].grid[42]={t:'hab',l:3,dis:0};pl[0].grid[43]={t:'reactor',l:2,dis:0};pl[1].grid[42]={t:'hab',l:1,dis:0};
