@@ -8,7 +8,7 @@ const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? +args[
 const sopt = k => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : '' };
 const JS = sopt('js');   // --js file: code run in the page before the bot starts (to try balance changes without editing the game)
 const profs = args.slice(2).filter((a, i, A) => !a.startsWith('--') && !(i > 0 && A[i - 1].startsWith('--')));
-const HOURS = opt('hours', 30), SEED = opt('seed', 7), DT = opt('dt', .5), STALL = opt('stall', 1);   // --stall N: stop after N h of play with no goal done
+const HOURS = opt('hours', 30), SEED = opt('seed', 7), DT = opt('dt', .5), STALL = opt('stall', 1), FROM = sopt('from') || '';   // --from 'js expression': start from that state (e.g. a dev save) instead of a new game   // --stall N: stop after N h of play with no goal done
 fs.mkdirSync(OUT, { recursive: true });
 const brain = fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1')), 'bot', 'brain.js'), 'utf8');
 const { srv, url } = await serve(G); const b = await browser();
@@ -16,7 +16,7 @@ const h = s => (s / 3600).toFixed(2);
 for (const prof of profs.length ? profs : ['active', 'casual']) {
   const { ctx, p } = await open(b, url, 'pc');
   await p.addScriptTag({ content: brain }); if (JS) await p.addScriptTag({ content: fs.readFileSync(JS, 'utf8') });
-  await p.evaluate(([n, s, d]) => { BOT.dt = d; BOT.init(n, s) }, [prof, SEED, DT]);
+  await p.evaluate(([n, s, d, f]) => { BOT.dt = d; BOT.init(n, s, f ? new Function('return ' + f) : undefined) }, [prof, SEED, DT, FROM]);
   const t0 = Date.now(); let r, lastMis = -1, lastAt = 0, lastProg = 0, lastStage = -1, stalled = false;
   for (;;) {
     r = await p.evaluate(() => BOT.run(900));

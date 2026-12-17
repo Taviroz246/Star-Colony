@@ -188,8 +188,10 @@ function bigStage(t){const at=bigAt(t);if(at===null)return bigPlace(t);const gat
   let a=orbOn(0);if(a===undefined){a=build('orb',0,{near:at,max:3.9});if(a===null)return false}
   if(!S.beams.some(b=>b.f===S.pl[0].grid[a].id&&b.t===g.id))link(0,a,at);
   reindex();const so=orbOn(src);if(so===undefined||!S.olinks.some(q=>q.f===S.pl[src].grid[so].id))return orbLink(src);
-  if(!S.beams.some(b=>b.t===S.pl[src].grid[so].id))return feedOrb(src,so);
-  if(P0.upg){const og=S.pl[src].grid[so];if(og.l<3&&upgrade(src,so))return true}}
+  const nIn=S.beams.filter(b=>b.t===S.pl[src].grid[so].id).length;if(!nIn)return feedOrb(src,so);
+  {const og=S.pl[src].grid[so],la=S.pl[0].grid[a];if(og.l<3&&upgrade(src,so))return true;if(la.l<3&&upgrade(0,a))return true
+   for(const bm of S.beams.filter(b=>b.t===og.id)){const e=IX[bm.f];if(e&&e.pi===src&&e.g.l<3&&upgrade(src,e.i)){did(`upgrade the ${B[e.g.t].n} feeding the ${PLANETS[src].n} relay`);return true}}}
+  if(nIn<3&&st.need[k]-(o.got[k]||0)>150&&S.t-(o._fed||0)>120){o._fed=S.t;if(feedOrb(src,so)){did(`more supply for the ${B[t].n}: another feeder on ${PLANETS[src].n}`);return true}}}
  return false}
 // ---------- what to aim at next ----------
 // parts the current goal's building needs ("Build a Shield Generator": 10 Hull Plates)
@@ -283,7 +285,9 @@ BOT.run=sec=>{const end=S.t+sec;while(S.t<end&&!S.won){let t0=now();for(let k=0,
   mark();BOT.perf.other+=now()-t0;
   if(P0.sess&&sessT>=P0.sess){sessT=0;const R=window.__SC.auto.offlineRun(P0.away);S.t+=P0.away;S.nextEv=S.t+60;window.__SC.auto.awayPending=null;say(`away ${P0.away/3600}h${R?'':' (nothing automated)'}`);for(const q of S.reqs)q.left=Math.max(q.left,1)}}
  // prog: the next stage's slowest requirement, as a share (0-1)
- const nx=STAGES[S.stage+1],prog=nx?Math.min(1,...[[S.pop,nx.pop],[S.rs,nx.rs],[colonized(),nx.pl||0],...Object.entries(nx.parts||{}).map(([k,v])=>[S[k],v])].filter(a=>a[1]>0).map(a=>a[0]/a[1])):1;
+const bigProg=()=>{const L=[];if(S.gate&&S.gate.on){const st=GATE_STAGES[S.gate.stage];if(st)L.push([S.gate.got,st.need])}for(const t in (S.mp||{})){const m=S.mp[t];if(m.on&&MEGAS[t].stages[m.stage])L.push([m.got,MEGAS[t].stages[m.stage].need])}
+  if(!L.length)return 0;return Math.max(...L.map(([g,n])=>{let a=0,b=0;for(const k in n){a+=Math.min(n[k],g[k]||0);b+=n[k]}return b?a/b:0}))};
+ const nx=STAGES[S.stage+1],prog=nx?Math.min(1,...[[S.pop,nx.pop],[S.rs,nx.rs],[colonized(),nx.pl||0],...Object.entries(nx.parts||{}).map(([k,v])=>[S[k],v])].filter(a=>a[1]>0).map(a=>a[0]/a[1])):bigProg();
  return{prog,t:S.t,play,stage:S.stage,ch:CH().chNow(),won:S.won,mis:S.mis,goal:GOALS[S.mis]?GOALS[S.mis][0]:'-',pop:Math.round(S.pop),hap:Math.round(S.hap),cr:Math.round(S.cr),stuck:Object.keys(stuck).length?stuck:null}};
 BOT.dbg={freeN,homeFor,expCost,expand,look,wants,spot,put,build,canBuild,afford,chain,grow};
 BOT.report=()=>({perf:BOT.perf,ms,snaps,log:log.slice(-400),stuck,games,goalsDone:S.mis});
