@@ -77,18 +77,19 @@ const DEV_SAVES={star:['Star City start','Mars + Europa colonized, crystal chain
  dz:['Mid-disaster','The Star City colony, with a meteor shower about to hit Luna',devStarCity],
  open:['Open world start','Metropolis with Luna, Mars and Io explored (rings 1–2), rare deposits mined, rare minerals in stock, a Luna boost, a Merger and upgraded beams',devOpen]};
 function devLoad(k){save=()=>{};                                        // the running game must not save over anything now
- const s=DEV_SAVES[k][2]();reindex();s.when=Date.now();s.v=SAVE_V;
+ const s=DEV_SAVES[k][2]();reindex();s.when=Date.now();s.v=SAVE_V;s.nextEv=s.t+300;   // the builders set nextEv before the clock: no random event in the first minutes
  if(k==='dz'){s.tut=Object.fromEntries(Object.keys(TUTS).map(q=>[q,1]));delete s.tut.disaster}
  localStorage.setItem(DEV_KEY,saveJSON(s));localStorage.removeItem(DEV_KEY+'_backup');
  if(k==='dz')sessionStorage.setItem(DEV_FLAG,'1');else sessionStorage.removeItem(DEV_FLAG);
  if(IN_PREVIEW)location.reload();else location.href='preview/'+(location.search.includes('dev=1')?'?dev=1':'')}
-function devPage(){modal(`<h2>${ic('gear')} Dev: jump saves</h2><p style="font-size:13px">Loads a ready-made colony into the <b>preview</b> save${IN_PREVIEW?'':' and opens the preview build'}. Your real save is never touched.</p>
+function devPage(){modal(`<h2>${ic('gear')} Dev: jump saves</h2>
+ <div class="row2"><button class="btn g" id="devLab">${ic('target')}Test Lab: ready-made scenarios</button></div><p style="font-size:13px">Loads a ready-made colony into the <b>preview</b> save${IN_PREVIEW?'':' and opens the preview build'}. Your real save is never touched.</p>
  <div class="brk">${Object.entries(DEV_SAVES).map(([k,[n,d]])=>`<div class="tap" data-dev="${k}"><span><b>${n}</b><br><span style="font-size:12px;color:#94A3B8">${d}</span></span><span class="v">Load</span></div>`).join('')}</div>
  ${typeof GAMES!=='undefined'?`<div class="sec">Mini-games</div><div class="row2 devrow">${Object.keys(GAMES).map(g=>`<button class="btn g" data-devplay="${g}">${ic('play')}Play: ${GAMES[g].n}</button>`).join('')}</div>`:''}
  ${typeof VK!=='undefined'?`<div class="sec">Spawn visitor</div><div class="row2 devrow">${Object.keys(VK).map(k=>`<button class="btn" data-devvis="${k}">${VK[k].n}</button>`).join('')}</div>
  <div class="row2"><label style="font-size:13px;display:flex;gap:8px;align-items:center"><span>Offer:</span><select id="devOffer" style="font-size:13px"><option value="req">a request</option><option value="game">a mini-game (if that visitor has one)</option></select></label></div>`:''}
  <div class="row2"><button class="btn" data-close>Close</button></div>`);
- document.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>devLoad(b.dataset.dev));
+ document.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>devLoad(b.dataset.dev));$('devLab').onclick=labPage;
  document.querySelectorAll('[data-devplay]').forEach(b=>b.onclick=()=>{closeModal();mgOpen(b.dataset.devplay)});
  document.querySelectorAll('[data-devvis]').forEach(b=>b.onclick=()=>{const k=b.dataset.devvis,want=$('devOffer').value;closeModal();devVisitor(k,want)})}
 // a visitor of the chosen kind, now (replacing any waiting one); the request falls back to a small one if nothing fits
@@ -103,4 +104,75 @@ if(DEV&&IN_PREVIEW&&sessionStorage.getItem(DEV_FLAG)){sessionStorage.removeItem(
  const iv=setInterval(()=>{if(typeof started==='undefined'||!started)return;clearInterval(iv);let best=null,bn=-1;
   S.pl[0].grid.forEach((g,i)=>{if(!g)return;const n=around(0,i,1).filter(j=>S.pl[0].grid[j]).length;if(n>bn){bn=n;best=i}});
   S.cur=0;renderAll();S._dz={k:'meteor',pi:0,c:best,tiles:around(0,best,1),at:S.t+10};const[x,y]=tileXY(best);view.cx=x*TS+TS/2;view.cy=TOP+y*TS;clampView();dzBanner()},200)}
-window.__SC.dev={DEV,IN_PREVIEW,DEV_SAVES,devLoad,devStarCity,devMetropolis};
+
+// ================= Test Lab =================
+// Ready-made scenarios that jump straight into a situation, each with a one-line "what to check". A scenario is built
+// here (on a throwaway state, nothing is saved from this page), written into the LAB save (sclab_save: js/engine.js
+// switches every save key with ?lab=1) and opened at index.html?lab=1. Your own save (starcolony_save) and the preview
+// save are never read or written by a scenario. A bar at the top names the scenario and what to check; Leave goes back.
+// Adding a feature or a balance change: add its scenario to LABS (id: [group, name, what to check, build, after start]).
+const LAB_CUR='sclab_cur',LAB_GO='sclab_go';
+function devSettlement(){const s=newState();S=s;
+ Object.assign(s,{seen:window.GAME_VERSION,stage:2,t:1500,cr:2500,mi:400,fo:300,ox:300,rs:60,music:false,nextEv:s.t+400,mis:devGoal('Reach the Settlement stage')+1});
+ s.tut=Object.fromEntries(Object.keys(TUTS).map(k=>[k,1]));s.pl[0].size=8;devChain(0,'ext',1,false);devChain(0,'ext',1,false);
+ for(const[pi,t,l]of[[0,'lab',2],[0,'mine',2],[0,'drill',1],[0,'park',1],[0,'market',1],[0,'stall',2],[0,'stall',2]])devPut(pi,t,l);devBalance(160);s.t=1500;return s}
+function devInterplanetary(){const s=devMetropolis();
+ Object.assign(s,{stage:5,t:14000,cr:150000,mi:30000,rs:3200,glass:150,alloy:150,cool:100,cer:100,circ:120,hull:80,cryo:60,he:300,sulf:200,bio:150,grav:300,nextEv:s.t+400,mis:devGoal('Reach the Interplanetary stage')});
+ for(const pi of[0,1,2,3])s.pl[pi].size=Math.max(s.pl[pi].size,12);
+ for(const[pi,sz,tr]of[[4,8,'seas'],[5,8,'lush'],[6,8,'dense'],[7,12,'still']]){s.pl[pi].col=true;s.pl[pi].size=sz;s.pl[pi].scan=tr;if(pi!==7)s.pl[pi].grid[START]={t:'hab',l:1,dis:0}}
+ // Venus: a block of Platforms with a Habitat on one
+ for(let y=1;y<6;y++)for(let x=1;x<6;x++)s.pl[7].plat[y*MW+x]=1;s.pl[7].grid[2*MW+2]={t:'hab',l:1,dis:0};
+ for(const[pi,t,l]of[[0,'spire',3],[0,'spire',3],[1,'spire',3],[2,'spire',2],[0,'terra',2],[2,'terra',2],[0,'gex',1],[0,'qins',2],[3,'reactor',3],[3,'reactor',3]])if(B[t])devPut(pi,t,l);
+ devChain(4,'ext',2,false);devChain(5,'ext',2,false);devChain(6,'ext',2,false);for(const pi of[4,5,6])devPut(pi,'cargo',2);
+ s.tut=Object.fromEntries(Object.keys(TUTS).map(k=>[k,1]));devBalance(5200);s.t=14000;return s}
+// the Warp Gate placed on Luna: k stages done, the next one started with some of its crystals in
+function devGate(s,k,got){const p=s.pl[0];for(let y=1;y<p.size;y++)for(let x=0;x+1<p.size;x++){const i=y*MW+x;if(bigSpaceWhy('gate',0,i))continue;p.grid[i]={t:'gate',l:1,dis:0};
+  s.gate={stage:k,on:true,got:got||{}};return i}return null}
+const labCard=c=>s=>{s.chap=c-1;s.tut=s.tut||{};s.tut.chapters=1;return s};
+const LABS={
+ ch1:['Chapters','Chapter 1 start (new game)','Welcome window, then the chapter 1 card "First Light"; the first guides lead to an O2 Generator and a Hydro Farm',()=>{const s=newState();s.seen=window.GAME_VERSION;S=s;return s}],
+ ch2:['Chapters','Chapter 2 start (Settlement)','The chapter 2 card "Red & Ice" shows; Mars, Europa and Ceres can be scanned and colonized; Relay, Splitter, Merger in the build bar',()=>labCard(1)(devSettlement())],
+ ch3:['Chapters','Chapter 3 start (Star City)','The chapter 3 card "Fire & Forge"; Explore opens ring 1; Refinery and Fabricator can be built',()=>labCard(2)(devStarCity())],
+ ch4:['Chapters','Chapter 4 start (Metropolis)','The chapter 4 card "Living Worlds"; Venus and Gaia can be colonized; Orbital Relay, districts, Planet Boost',()=>labCard(3)(devMetropolis())],
+ ch5:['Chapters','Chapter 5 start (Interplanetary)','The chapter 5 card "Beyond"; the Warp Gate and the Space Elevator can be placed on Luna',()=>labCard(4)(devInterplanetary())],
+ open:['World','Open world (Metropolis)','Explore (E): the astronaut walks, mist clears; rare deposits mined; a Merger on Luna; the Luna boost is on',()=>devOpen()],
+ venus:['World','Venus platforms','On Venus: tap Platform, press and drag over the clouds (a cost label follows); buildings stand only on Platforms; upkeep is doubled',()=>{const s=devInterplanetary();s.cur=7;s.cr=60000;return s}],
+ merge:['Beams','Merger with a too-weak beam','The Merger on Luna has a badge "output beam too weak"; tap its beam, Upgrade it: more gets through and the badge goes',()=>{const s=devStarCity();s.lq=300;const p=s.pl[0],ok=(x,y)=>x>=0&&y>=0&&x<p.size&&y<p.size&&!p.grid[y*MW+x]&&!isDepo(0,x,y);   // a free spot with 5 free tiles around it
+   const m=(()=>{for(let i=0;i<MW*MW;i++){const[x,y]=tileXY(i);if(ok(x,y)&&[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]].filter(([a,b])=>ok(x+a,y+b)).length>=5)return i}})();if(m===undefined)return s;
+   s.pl[0].grid[m]={t:'merge',l:1,dis:0};const ins=[];for(let k=0;k<4;k++){const j=devNear(0,m);if(j===undefined)break;s.pl[0].grid[j]={t:'store',l:3,dis:0,st:300};ins.push(j)}const o=devNear(0,m);
+   if(o!==undefined)s.pl[0].grid[o]={t:'store',l:3,dis:0,st:0};reindex();for(const j of ins)s.beams.push({f:s.pl[0].grid[j].id,t:s.pl[0].grid[m].id});if(o!==undefined)s.beams.push({f:s.pl[0].grid[m].id,t:s.pl[0].grid[o].id});return s}],
+ dz:['Events','A disaster about to hit','About 10 s after you start: a red zone on Luna\'s busiest spot and a countdown; move buildings off it, or repair them after (badges)',()=>devStarCity(),()=>labDisaster()],
+ vis:['Events','A visitor with a request','A trader arrives (Goals shows "!"): tap them, Accept; the request shows in Track and pays out when you have the amount',()=>devStarCity(),()=>devVisitor('trader','req')],
+ ...Object.fromEntries((typeof GAMES!=='undefined'?Object.keys(GAMES):[]).map(g=>['mg_'+g,['Mini-games','Mini-game: '+GAMES[g].n,'It opens straight away: intro card, countdown, play, results with a medal and the reward',()=>GAMES[g].st>=3?devMetropolis():devStarCity(),()=>mgOpen(g)]])),
+ gate:['Warp Gate','The Warp Gate at stage 4','The Gate on Luna shows 3 of 5 stages done and Power core under way (some He-3 and Magma in); tap it for its window: Ignition needs the Galactic Hub',()=>{const s=devInterplanetary();devGate(s,3,{he:400,mag:300});return s}],
+ away:['Saves','A fresh "While you were away" report','Tap to begin: the "While you were away" window (1 h 30 min away) lists what the chains mined and made; then the away guide',()=>{const s=devStarCity();s.tut=Object.fromEntries(Object.keys(TUTS).map(k=>[k,1]));s.tut.away=0;s._away=5400;return s}],
+ arch:['Saves','A 3.1 save being archived','A new game starts (Welcome); Menu → 3.1 archive shows the old colony (stage, colonists, time) with Copy code / Download',()=>{const s=newState();s.seen=window.GAME_VERSION;S=s;s._v31=1;return s}],
+ skip:['Saves','Goals skipped by an update (older save)','Goals: the 6b goals before "Colonize Venus" show "SKIPPED" (grey, not ✓); build a Merger and its row turns ✓',()=>{const s=devMetropolis();s.gv=4;s.mis=GOAL_ORDER4.indexOf('Colonize Venus');delete s.gskip;s.pl[0].grid.forEach((g,i)=>{if(g&&g.t==='merge')s.pl[0].grid[i]=null});return s}]};
+// a 3.1 colony as the 3.1 game saved it (format 1)
+function lab31(){const pl=[0,1,2,3,4,5].map(i=>({grid:new Array(400).fill(null),size:i?6:12,col:i<2,stock:0,scan:null}));pl[0].grid[42]={t:'hab',l:3,dis:0};pl[0].grid[43]={t:'reactor',l:2,dis:0};pl[1].grid[42]={t:'hab',l:1,dis:0};
+ return{v:1,ver:'3.1.2',cr:42000,mi:5100,fo:900,ox:900,rs:2100,pop:1650,hap:71,pl,cur:0,stage:3,mis:24,t:5*3600+1200,when:Date.now()-86400000,rank:0,mega:{},won:false}}
+function labLoad(k){if(started&&!LAB)save();save=()=>{};   // keep the real colony as it is now, then nothing more is saved from this page
+ const L=LABS[k],s=L[3]();reindex();s.v=SAVE_V;if(!/^ch/.test(k)){s.chap=window.__SC.ch.chNow();if(k!=='away')s.tut=Object.fromEntries(Object.keys(TUTS).map(q=>[q,1]))}   // only the chapter scenarios show a chapter card
+s.nextEv=s.t+300;s.vNext=k==='vis'?0:s.t+150;   // no random event or visitor in the first minutes
+s.when=Date.now()-(s._away||0)*1000;const v31=s._v31;delete s._away;delete s._v31;
+ for(const q of['sclab_save','sclab_save_backup','sclab_save_31','sclab_save_v2map'])localStorage.removeItem(q);
+ localStorage.setItem('sclab_save',v31?JSON.stringify(lab31()):saveJSON(s));
+ localStorage.setItem(LAB_CUR,k);sessionStorage.setItem(LAB_GO,k);
+ location.href=location.pathname.replace(/[^/]*$/,'')+'index.html?lab=1'+(new URLSearchParams(location.search).get('dev')==='1'?'&dev=1':'')}
+function labPage(){const G={};for(const[k,v]of Object.entries(LABS))(G[v[0]]=G[v[0]]||[]).push([k,v]);
+ modal(`<h2>${ic('target')} Test Lab</h2><p style="font-size:13px">Each scenario opens in the lab's own save. Your real save is never touched; Leave (top bar) goes back to it.</p>
+ ${Object.entries(G).map(([g,L])=>`<div class="sec">${g}</div><div class="brk">${L.map(([k,v])=>`<div class="tap" data-lab="${k}"><span><b>${v[1]}</b><br><span style="font-size:12px;color:#94A3B8">Check: ${v[2]}</span></span><span class="v">Open</span></div>`).join('')}</div>`).join('')}
+ <div class="row2">${LAB_ON?'<button class="btn red" id="labLeave">Leave the lab</button>':''}<button class="btn" data-close>Close</button></div>`);
+ document.querySelectorAll('[data-lab]').forEach(b=>b.onclick=()=>labLoad(b.dataset.lab));const lv=$('labLeave');if(lv)lv.onclick=labLeave}
+function labLeave(){save=()=>{};location.href=location.pathname+(new URLSearchParams(location.search).get('dev')==='1'?'?dev=1':'')}
+// the disaster scenario: once the game has started, a meteor shower warning hits Luna's busiest spot in 10 s
+function labDisaster(){let best=null,bn=-1;S.pl[0].grid.forEach((g,i)=>{if(!g)return;const n=around(0,i,1).filter(j=>S.pl[0].grid[j]).length;if(n>bn){bn=n;best=i}});
+ S.cur=0;renderAll();S._dz={k:'meteor',pi:0,c:best,tiles:around(0,best,1),at:S.t+10};const[x,y]=tileXY(best);view.cx=x*TS+TS/2;view.cy=TOP+y*TS;clampView();dzBanner()}
+// in the lab: the bar on top, and the scenario's start action once the game runs
+const LAB_ON=LAB&&DEV;   // LAB: ?lab=1 (js/engine.js)
+if(LAB_ON){const k=localStorage.getItem(LAB_CUR),L=LABS[k];
+ const bar=document.createElement('div');bar.id='labbar';bar.innerHTML=`<b>TEST LAB</b><span class="lt">${L?`${L[1]} · <i>${L[2]}</i>`:'Lab save'}</span><button id="labS">Scenarios</button><button id="labL">Leave</button><button id="labX" aria-label="Fold">–</button>`;
+ document.body.appendChild(bar);$('labS').onclick=labPage;$('labL').onclick=labLeave;$('labX').onclick=()=>bar.classList.toggle('fold');
+ const go=sessionStorage.getItem(LAB_GO);sessionStorage.removeItem(LAB_GO);
+ if(go&&LABS[go]&&LABS[go][4]){const iv=setInterval(()=>{if(typeof started==='undefined'||!started)return;clearInterval(iv);setTimeout(()=>{closeModal();LABS[go][4]()},600)},200)}}
+window.__SC.dev={DEV,IN_PREVIEW,DEV_SAVES,devLoad,devStarCity,devMetropolis,devSettlement,devInterplanetary,LABS,labLoad,labPage,LAB_ON,lab31};

@@ -7,7 +7,8 @@
 //   Share; when the game is free again, the next chapter's title card shows its worlds, what is new and its key goals.
 // - Menu -> Chapters lists all five; tap a reached chapter to see its card again.
 // Saved: S.chap (the last chapter whose card was shown; -1 before the first), S.chs[c] = {t} (when chapter c began),
-// S.vhelp (visitors helped: a request delivered or a mini-game medal), S.gv 3 (the goal order below).
+// S.vhelp (visitors helped: a request delivered or a mini-game medal), S.gv 3 (the goal order below), S.gskip (names
+// of goals that a newer goal list put before an older save's place: shown as "skipped", not done; see goalSkipped).
 const CHAPTERS=[
  {n:'First Light',w:[0],end:2,intro:'Your lander has touched down on Luna. Find the crystal deposits, mine them and beam the crystals home.',
   sys:'Crystal Extractors, Storage and beams',goals:['Build a Crystal Extractor on a deposit','Build a Storage near your Extractor','Have 3 beams running','Reach the Settlement stage']},
@@ -59,7 +60,7 @@ const GOAL_ORDER4=[...GOAL_OLD.slice(0,GOAL_OLD.indexOf('Reach the Settlement st
 // version 5 (Stage 6b): the Merger and beam tiers in chapter 2 (Settlement), exploring and wrecks in chapter 3 (Star City:
 // the first ring opens), a planet boost at the start of chapter 4 (by then the first rings have given enough)
 const GOAL_ORDER=GOAL_ORDER4.flatMap(n=>n==='Build a Relay Tower and a Splitter'?[n,'Build a Merger','Upgrade a beam']:n==='Reach the Star City stage'?[n,'Explore your first ring','Search a wreck']:n==='Reach the Metropolis stage'?[n,'Buy a Planet Boost']:[n]);
-const GOAL_DROP=['Build the Dyson Ring'],GOAL_V=5;   // dropped goals (the Dyson Ring became the Dyson Swarm megaproject); goal-list version
+const GOAL_DROP=['Build the Dyson Ring'],GOAL_V=5,G6B=['Build a Merger','Upgrade a beam','Explore your first ring','Search a wreck','Buy a Planet Boost'];   // dropped goals (the Dyson Ring became the Dyson Swarm megaproject); goal-list version
 
 {const by=Object.fromEntries(GOALS.map(m=>[m[0],m])),miss=GOAL_OLD.filter(n=>!GOAL_ORDER.includes(n)&&!GOAL_DROP.includes(n));
  if(miss.length)console.warn('chapters: goals not placed',miss);
@@ -75,14 +76,23 @@ const chNow=()=>{let c=0;while(c<CHAPTERS.length-1&&chDone(c))c++;return c};
 const chWorlds=c=>CHAPTERS[c].wl||CHAPTERS[c].w.map(i=>PLANETS[i].n).join(', ');
 
 // ---------- save fields ----------
-function chap35(s,had){if(s.vhelp===undefined)s.vhelp=0;if(!Array.isArray(s.chs))s.chs=[];
- if((s.gv||0)<3){s.mis=GOAL_OLD[s.mis]===undefined?GOALS.length:goalMap(GOAL_OLD,s.mis);s.gv=GOAL_V}
- if(s.gv===3){s.mis=goalMap(GOAL_ORDER3,s.mis);s.gv=GOAL_V}   // goalMap gives today's place directly
- if(s.gv===4){s.mis=goalMap(GOAL_ORDER4,s.mis);s.gv=GOAL_V}
+function chap35(s,had,sk){if(s.vhelp===undefined)s.vhelp=0;if(!Array.isArray(s.chs))s.chs=[];
+ // goals that the newer list puts before the save's place were never done there: remember them as skipped
+ let mv=false;const skip=old=>{mv=true;const o=new Set(old);s.gskip=[...new Set([...(s.gskip||[]),...GOALS.slice(0,s.mis).map(m=>m[0]).filter(n=>!o.has(n))])]};
+ if((s.gv||0)<3){const done=GOAL_OLD.slice(0,s.mis);s.mis=GOAL_OLD[s.mis]===undefined?GOALS.length:goalMap(GOAL_OLD,s.mis);s.gv=GOAL_V;skip(done)}
+ if(s.gv===3){const done=GOAL_ORDER3.slice(0,s.mis);s.mis=goalMap(GOAL_ORDER3,s.mis);s.gv=GOAL_V;skip(done)}   // goalMap gives today's place directly
+ if(s.gv===4){const done=GOAL_ORDER4.slice(0,s.mis);s.mis=goalMap(GOAL_ORDER4,s.mis);s.gv=GOAL_V;skip(done)}
+ // saves already moved to list 5 before skips were recorded (Stage 6b preview saves): the 6b goals before their place
+ // that still aren't done count as skipped (once)
+ if(!mv&&(sk===false||!Array.isArray(s.gskip))){const S0=S;S=s;try{s.gskip=G6B.filter(n=>{const i=goalAt(n);return i>=0&&i<s.mis&&!GOALS[i][1]()})}catch(e){s.gskip=[]}S=S0}
  // saves from before chapters: show the current chapter's card once (no celebration for what is already done)
  if(!had||s.chap===undefined){const S0=S;S=s;const c=chNow();S=S0;s.chap=c-1;s.chs[c]=s.chs[c]||{t:s.t}}return s}
-const _newState60=newState;newState=function(){const s=_newState60();s.gv=GOAL_V;s.chap=-1;s.chs=[{t:0}];s.vhelp=0;return s};
-const _upgradeSave60=upgradeSave;upgradeSave=function(s){const had=!!s&&s.chap!==undefined,g0=s&&s.gv,r=_upgradeSave60(s);if(r&&g0===undefined&&!r.gv)r.gv=0;return r&&chap35(r,had)};
+const _newState60=newState;newState=function(){const s=_newState60();s.gv=GOAL_V;s.chap=-1;s.chs=[{t:0}];s.vhelp=0;s.gskip=[];return s};
+// a goal before the current one that was skipped by a goal-list change and still isn't done (done later: it shows ✓)
+const goalSkipped=i=>i<S.mis&&Array.isArray(S.gskip)&&S.gskip.includes(GOALS[i][0])&&(()=>{try{return!GOALS[i][1]()}catch(e){return true}})();
+const SKIP_TIP='Skipped: this goal came with an update, after your colony had passed this point';
+// sk: the save had its skipped goals worked out (upgradeSave fills missing fields from newState, so ask before it runs)
+const _upgradeSave60=upgradeSave;upgradeSave=function(s){const had=!!s&&s.chap!==undefined,g0=s&&s.gv,sk=!!s&&Array.isArray(s.gskip),r=_upgradeSave60(s);if(r&&g0===undefined&&!r.gv)r.gv=0;return r&&chap35(r,had,sk)};
 chap35(S,S.chap!==undefined&&S.t>0);if(S.t<1&&S.chap===undefined)S.chap=-1;
 
 // ---------- visitors helped (a "Help a visitor" goal) ----------
@@ -104,7 +114,7 @@ function chComplete(c,k){const h=CHAPTERS[c],bs=k!=null?Object.keys(B).filter(t=
 function chCard(c,again){const h=CHAPTERS[c],[a,b]=chRange(c),ks=h.goals.map(n=>[n,goalAt(n)]).filter(([,i])=>i>=0);
  modal(`<h2>${ic('star')}<span>Chapter ${c+1} · ${h.n}<br><span style="font-size:12px;color:#94A3B8;font-weight:600">${chWorlds(c)}</span></span></h2>
  <p>${h.intro}</p><div class="sec">New in this chapter</div><p style="font-size:13px">${h.sys}</p>
- <div class="sec">Key goals · ${Math.max(0,Math.min(S.mis,b+1)-a)} of ${b-a+1} chapter goals done</div><div class="brk chg">${ks.map(([n,i])=>`<div><span class="k">${i<S.mis?'✓':'·'}</span><span>${n}</span></div>`).join('')}</div>
+ <div class="sec">Key goals · ${Math.max(0,Math.min(S.mis,b+1)-a)} of ${b-a+1} chapter goals done</div><div class="brk chg">${ks.map(([n,i])=>goalSkipped(i)?`<div class="skip" title="${SKIP_TIP}"><span class="k">–</span><span>${n} <span class="skt">skipped</span></span></div>`:`<div><span class="k">${i<S.mis?'✓':'·'}</span><span>${n}</span></div>`).join('')}</div>
  <div class="row2"><button class="btn g" data-close>${again?'Close':'Let\'s go!'}</button></div>`);
  if(!again){S.chap=c;S.chs[c]=S.chs[c]||{t:S.t};save()}}
 const chFree=()=>started&&!celeb&&!MG&&$('modal').style.display!=='flex'&&!(window.__SC.v35&&window.__SC.v35.tut)&&!window.__SC.auto.awayPending&&!document.getElementById('intro');
@@ -114,6 +124,8 @@ const c=chNow();if(c>S.chap)chCard(c)},1000);
 // ---------- Goals: chapter groups with progress ----------
 const _mis60=$('bMis').onclick;
 $('bMis').onclick=()=>{_mis60();const L=[...document.querySelectorAll('#mbox .ml')];if(L.length!==GOALS.length)return;
+ L.forEach((el,i)=>{if(!goalSkipped(i))return;el.classList.remove('done');el.classList.add('skip');el.title=SKIP_TIP;const k=el.querySelector('.k');if(k)k.textContent='–';
+  const n=el.querySelector('span:last-child');if(n)n.insertAdjacentHTML('afterbegin','<span class="skt">skipped</span> ')});
  CHAPTERS.forEach((h,c)=>{const[a,b]=chRange(c),d=Math.max(0,Math.min(S.mis,b+1)-a),n=b-a+1,st=d>=n?'done':c===chNow()?'cur':'';
   if(c===CHAPTERS.length-1&&L[b+1])L[b+1].insertAdjacentHTML('beforebegin',`<div class="chhd${S.won?' cur':''}"><span><b>After the Gate</b><span class="rw">Proxima b, Star Ranks and megaprojects</span></span></div>`);
   L[a].insertAdjacentHTML('beforebegin',`<div class="chhd ${st}"><span><b>Chapter ${c+1} · ${h.n}</b><span class="rw">${chWorlds(c)}</span></span><span class="v">${d}/${n}</span><div class="chbar"><i style="width:${Math.round(100*d/n)}%"></i></div></div>`)})};
@@ -131,4 +143,4 @@ $('bMenu').onclick=()=>{_menu60();const g=$('mGuide');if(!g)return;g.closest('.r
 TUTS.chapters={n:'Chapters',when:()=>S.chap>=0&&S.mis>=2&&!sel&&moving===null&&chFree(),steps:[
  {text:'Your colony\'s story comes in <b>5 chapters</b>. <b>Goals</b> shows them in groups with progress, and Menu → <b>Chapters</b> lists them all.',at:()=>$('bMis'),btn:'Got it'}]};
 
-window.__SC.ch={GOAL_OLD,GOAL_ORDER3,goalMap,CHAPTERS,chNow,chDone,chRange,chCard,chComplete,chaptersPage,goalAt,GOAL_ORDER};
+window.__SC.ch={goalSkipped,G6B,GOAL_OLD,GOAL_ORDER3,goalMap,CHAPTERS,chNow,chDone,chRange,chCard,chComplete,chaptersPage,goalAt,GOAL_ORDER};

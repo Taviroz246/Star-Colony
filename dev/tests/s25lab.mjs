@@ -1,0 +1,59 @@
+// Stage 7 Test Lab (js/dev.js): every scenario opens in the lab's own save, starts without page errors, shows its bar
+// and does what its "check" line says (the parts a script can see); the real save and the preview save are never touched.
+// Usage: DEVS=phone,pc node s25lab.mjs <gameDir> <outDir>
+import { serve, browser, open } from './s2lib.mjs';
+const [root, out] = process.argv.slice(2); const { srv, url } = await serve(root); const b = await browser(); let fails = 0;
+const check = (dev, name, ok, info = '') => { if (!ok) fails++; console.log(dev.padEnd(6), ok ? 'ok  ' : 'FAIL', name, info) };
+
+const keys = () => Object.fromEntries(Object.keys(localStorage).filter(k => !k.startsWith('sclab')).map(k => [k, localStorage.getItem(k)]));
+const devs = (process.env.DEVS || 'phone,pc').split(',');
+for (const dev of devs) {
+  const { ctx, p } = await open(b, url, dev);
+  // a "real" save and a preview save that must survive everything below
+  const [REAL, PREV] = await p.evaluate(() => { const r = newState(), v = newState(); r.marker = 'my real colony'; r.t = 999; r.cr = 12345; v.marker = 'preview'; return [saveJSON(r), saveJSON(v)] });
+  await p.evaluate(([r, v]) => { localStorage.setItem('starcolony_save', r); localStorage.setItem('starcolony_save_backup', r); localStorage.setItem('starcolony35p_save', v) }, [REAL, PREV]);
+  await p.evaluate(() => { save = () => {} });          // this page started before the saves were put in: it must not save over them
+  let before = null;
+  const ids = await p.evaluate(() => Object.keys(window.__SC.dev.LABS));
+  const list = dev === devs[0] ? ids : ['ch1', 'gate', 'merge', 'away'];        // all on the first size, a sample on the others
+  // the Dev menu has the Test Lab button and lists every scenario with its check line
+  await p.goto(url); await p.waitForTimeout(500);
+  await p.evaluate(() => { window.__intro.t = 10; document.getElementById('bStart').click() }); await p.waitForTimeout(900);
+  const menu = await p.evaluate(() => { closeModal(); document.getElementById('bMenu').click(); modalAt = -1e9; const d = document.getElementById('mDev'); if (!d) return { dev: false }; d.click(); modalAt = -1e9; const l = document.getElementById('devLab'); if (!l) return { dev: true, lab: false }; l.click();
+    return { dev: true, lab: true, rows: document.querySelectorAll('[data-lab]').length, checks: [...document.querySelectorAll('[data-lab]')].every(r => /Check: \S/.test(r.textContent)) } });
+  check(dev, 'Menu → Dev → Test Lab lists every scenario, each with a "Check:" line', menu.lab && menu.rows === ids.length && menu.checks, JSON.stringify(menu));
+  await p.screenshot({ path: `${out}/${dev}-lab-list.png` });
+  for (const id of list) {
+    p.errs.length = 0;
+    await p.evaluate(id => window.__SC.dev.labLoad(id), id); await p.waitForURL(/lab=1/); await p.waitForTimeout(600);
+    if (!before) before = await p.evaluate(keys);      // opening the lab from a running game keeps that game as it was (one save); after that nothing may change
+    const pre = await p.evaluate(() => ({ bar: !!document.getElementById('labbar'), key: SAVE_KEY, arch: ARCH_KEY }));
+    await p.evaluate(() => { window.__intro.t = 10; document.getElementById('bStart').click() }); await p.waitForTimeout(id === 'merge' ? 7500 : 2600);
+    const st = await p.evaluate(() => ({ t: S.t, stage: S.stage, cur: S.cur, modal: document.getElementById('modal').style.display === 'flex' ? document.querySelector('#mbox h2')?.textContent : '', mg: !!window.__SC.mg.st, dz: !!S._dz, vis: !!S.vis, gate: S.gate && S.gate.stage, gon: S.gate && S.gate.on,
+      weak: (() => { let w = false; S.pl[0].grid.forEach(g => { if (g && g.t === 'merge' && g._weak) w = true }); return w })(), arch: !!localStorage.getItem('sclab_save_31'), skipped: window.__SC.ch.goalSkipped ? GOALS.filter((m, i) => window.__SC.ch.goalSkipped(i)).length : -1, chap: S.chap, ch: window.__SC.ch.chNow() }));
+    await p.screenshot({ path: `${out}/${dev}-${id}.png` });
+    const want = { ch1: st.modal && /Welcome|What's new/i.test(st.modal), ch2: st.stage === 2, ch3: st.stage === 3, ch4: st.stage === 4, ch5: st.stage === 5, open: S => true, venus: st.cur === 7, merge: st.weak, dz: true, vis: st.vis, gate: st.gate === 3 && st.gon,
+      away: /While you were away/.test(st.modal || ''), arch: st.arch && st.t < 5, skip: st.skipped === 5 }[id];
+    const chOk = !/^ch[2-5]$/.test(id) || st.chap >= st.ch - 1;
+    const mgOk = !id.startsWith('mg_') || st.mg;
+    check(dev, `Lab "${id}": opens in the lab save with its bar, no page errors${want !== undefined ? ', its situation is set up' : ''}`, pre.bar && pre.key === 'sclab_save' && pre.arch === 'sclab_save_31' && (want === undefined || !!want) && chOk && mgOk && p.errs.length === 0, JSON.stringify({ pre, st, errs: p.errs.slice(0, 3) }));
+    if (id === 'dz') { await p.waitForTimeout(1500); check(dev, 'Lab "dz": the disaster warning is running', await p.evaluate(() => !!S._dz && S._dz.at > S.t), '') }
+    if (id.startsWith('mg_')) await p.evaluate(() => window.__SC.mg.mgEnd && window.__SC.mg.mgEnd(true));
+    if (/^ch[2-5]$/.test(id)) { await p.evaluate(() => closeModal()); await p.waitForTimeout(2200); const c = await p.evaluate(() => document.querySelector('#mbox h2')?.textContent || ''); check(dev, `Lab "${id}": the chapter card shows`, /Chapter \d/.test(c), c) }
+  }
+  // Leave: back to the normal game, which loads the real save; nothing outside the lab changed
+  await p.evaluate(() => document.getElementById('labL').click()); await p.waitForTimeout(900);
+  const back = await p.evaluate(() => ({ url: location.search, bar: !!document.getElementById('labbar'), key: SAVE_KEY }));
+  const after = await p.evaluate(keys);
+  check(dev, 'Leave goes back to the normal game (real save key, no lab bar)', !/lab=1/.test(back.url) && !back.bar && back.key === 'starcolony_save', JSON.stringify(back));
+  const same = JSON.parse(after.starcolony_save).marker === 'my real colony' && after.starcolony_save === before.starcolony_save && after.starcolony_save_backup === before.starcolony_save_backup && after.starcolony35p_save === PREV && Object.keys(after).every(k => k in before) && Object.keys(before).every(k => k in after);
+  check(dev, 'The real save, its backup and the preview save are exactly as before (no other keys added)', same, JSON.stringify(Object.keys(after).map(k => [k, after[k] === before[k], (after[k] || '').length])));
+  const real = await p.evaluate(() => ({ marker: S.marker, cr: S.cr }));
+  check(dev, 'Back in the normal game, the real colony is the one loaded', real.marker === 'my real colony' && Math.abs(real.cr - JSON.parse(before.starcolony_save).cr) < 1e-6, JSON.stringify(real));
+  await ctx.close();
+}
+// never on the live site: ?lab=1 there uses the normal keys and shows no lab
+{ const { ctx, p } = await open(b, url, 'pc'); const r = await p.evaluate(() => { const h = 'taviroz246.github.io', q = '?lab=1&dev=1';
+    const lab = /[?&]lab=1(&|$)/.test(q) && (/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(h) || (/[?&]dev=1(&|$)/.test(q) && !/github\.io$/.test(h))); return lab });
+  check('all', 'On github.io, ?lab=1&dev=1 does not switch to the lab (same rule as engine.js)', r === false); await ctx.close() }
+await b.close(); srv.close(); console.log(fails ? `${fails} FAIL` : 'all ok'); process.exit(fails ? 1 : 0);

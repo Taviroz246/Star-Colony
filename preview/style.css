@@ -436,3 +436,11 @@ body.exploring #build{opacity:.35;pointer-events:none;filter:grayscale(.6)}body.
 .pl .pbb{background:#7dd3fc;color:#04202e;font-size:9px;line-height:15px;min-width:15px;margin-left:4px}
 #pbBuy.ready{box-shadow:0 0 0 2px rgba(125,211,252,.55),0 0 12px rgba(125,211,252,.35)}
 .btier{font-size:11px;color:#9aa6d6;margin-left:auto;margin-right:4px;white-space:nowrap}.btier.t2{color:#7dd3fc}.btier.t3{color:#fff3a6}
+
+/* goals skipped by a goal-list change (js/chapters.js goalSkipped) */
+.ml.skip{opacity:.6}.ml.skip .k,.chg .skip .k{color:#94A3B8}.skt{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#cbd5e1;background:rgba(148,163,184,.18);border:1px solid rgba(148,163,184,.4);border-radius:4px;padding:0 4px;vertical-align:1px}
+/* Test Lab bar (dev only, js/dev.js) */
+#labbar{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:6px;max-width:min(96vw,760px);padding:3px 6px;background:rgba(20,8,40,.92);border:1px solid #c084fc;border-top:0;border-radius:0 0 8px 8px;font:600 11px/1.3 system-ui,sans-serif;color:#f3e8ff}
+#labbar b{color:#e9d5ff;letter-spacing:.06em;flex:none}#labbar .lt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}#labbar i{color:#cbd5e1;font-style:normal;font-weight:500}
+#labbar button{flex:none;font:700 11px system-ui,sans-serif;color:#f3e8ff;background:#3b1a63;border:1px solid #a855f7;border-radius:5px;padding:2px 7px;cursor:pointer}
+#labbar.fold .lt,#labbar.fold #labS,#labbar.fold #labL{display:none}

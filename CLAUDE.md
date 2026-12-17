@@ -26,7 +26,7 @@ Boss usually writes in Indonesian or casual English; reply in his language.
 - `js/districts.js` Stage 4: districts (2x2 of one kind, founded by tap; saved as g.dst)
 - `js/visitors.js` Stage 5: visitors, timed requests (timers run only in tick, not offline), reputation, specialists, boosts
 - `js/minigames.js` Stage 5: mini-game frame (offer, overlay, countdown, results, rewards) and the games (GAMES / GAMEFN)
-- `js/dev.js` dev-only jump saves (Menu → Dev on localhost or ?dev=1, never on github.io); they write only the preview save `starcolony35p_save`
+- `js/dev.js` dev-only jump saves (Menu → Dev on localhost or ?dev=1, never on github.io); they write only the preview save `starcolony35p_save`; the Test Lab (Menu → Dev → Test Lab) opens ready-made scenarios in its own save (`?lab=1` → `sclab_*` keys). Every new feature or balance change gets a Test Lab scenario
 - `js/intro.js` opening scene, tap-to-begin, intro music
 - `js/status.js` maintenance / update notices read from `status.json`
 - `feedback.html` player feedback form (answers go out via WhatsApp)
@@ -38,7 +38,7 @@ Boss usually writes in Indonesian or casual English; reply in his language.
 2. **Phone and PC.** Every feature must work on phone and in the PC layout (≥1000 px wide, landscape). Test at 390×844, 1366×768, 1920×1080, 1280×600, and tap accuracy with a canvas taller than the window (iPhone toolbar case). Map taps must go through `toCv()`.
 3. **Releasing.** While working, set `"maintenance": true` in `status.json` (players see a notice). To release: bump `VERSION` in `sw.js` and list every new file in its `FILES`, set `window.GAME_VERSION` in `index.html`, then set `status.json` to `{"maintenance": false, "version": "<new>"}`. Open games show "Update now" within a minute.
 4. **Ask before pushing** anything that changes the live game.
-5. Tests are in `dev/tests/` (`bash dev/tests/run-all.sh`; see the Progress section of docs/3.5-plan.md). Test with Playwright (headless Chromium) before every release: no page errors, features work, screenshots look right. Test hooks: `window.__SC` and `window.__intro`.
+5. Tests are in `dev/tests/`. During work run only the related suites (`bash dev/tests/run-all.sh s24wrap s25lab`); the full suite (`bash dev/tests/run-all.sh`, `JOBS=3` for parallel) only before a merge or release, and tell Boss when (see the Progress section of docs/3.5-plan.md). Test with Playwright (headless Chromium) before every release: no page errors, features work, screenshots look right. Test hooks: `window.__SC` and `window.__intro`.
 
 ## Run locally
 `python -m http.server 8765` (or `npx serve`) in this folder, then open http://localhost:8765/. Opening `index.html` directly from disk won't register the service worker.

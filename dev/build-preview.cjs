@@ -9,8 +9,7 @@ const VER=(fs.readFileSync(path.join(root,'index.html'),'utf8').match(/GAME_VERS
 fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(path.join(out,'js'),{recursive:true});
 for(const f of FILES){let t=fs.readFileSync(path.join(root,f));
  if(f==='js/engine.js'){t=t.toString();const n=t.length;
-  t=t.replace("'starcolony_save_backup'","'starcolony35p_save_backup'").replace("SAVE_KEY='starcolony_save'","SAVE_KEY='starcolony35p_save'")
-   .replace("ARCH_KEY='starcolony_save_31'","ARCH_KEY='starcolony35p_save_31'").replace("'starcolony_save_broken_'","'starcolony35p_save_broken_'").replace("MAP_BAK='starcolony_save_v2map'","MAP_BAK='starcolony35p_save_v2map'");
+  t=t.replace(/'starcolony_save/g,"'starcolony35p_save");   // every save key (the Test Lab's sclab_ keys come from these)
   if(/'starcolony_save/.test(t))throw new Error('engine.js still uses a live save key');}
  if(f==='index.html')t=t.toString().replace('<title>Star Colony</title>','<title>Star Colony 3.5 Preview</title>').replace('content="Star Colony">','content="SC 3.5 Preview">');
  if(f==='manifest.json'){const m=JSON.parse(t);m.name='Star Colony 3.5 Preview';m.short_name='SC Preview';m.id='./';m.start_url='./';m.scope='./';t=JSON.stringify(m,null,1)}

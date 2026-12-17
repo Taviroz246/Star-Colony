@@ -45,6 +45,19 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
     const mv = await E2(() => { const ch = window.__SC.ch, L4 = GOAL_ORDER4; const out = [];
       for (const n of ['Colonize Europa', 'Build a Refinery on Mars and make Alloy', 'Colonize Venus', 'Open the Warp Gate (Ignition)']) { const s = JSON.parse(saveJSON(S)); s.gv = 4; s.mis = L4.indexOf(n); const u = upgradeSave(s); out.push([n, GOALS[u.mis][0], u.gv]) } return out });
     check('all', 'Saves on the older goal list keep their current goal (and skip the new ones before it)', mv.every(([a, b, v]) => a === b && v === 5), JSON.stringify(mv));
+    // the new goals before that place show as "skipped" (not ✓), in Goals and on the chapter card; one done later shows ✓
+    const sk = await E2(() => { const s = JSON.parse(saveJSON(S)); s.gv = 4; s.mis = GOAL_ORDER4.indexOf('Colonize Venus'); delete s.gskip; s.exR1 = 0; s.wrecks = 0; s.pb = s.pb.map(() => 0); s.net.btier = 0;
+      S.pl.forEach(p => p.grid.forEach((g, i) => { if (g && g.t === 'merge') p.grid[i] = null })); S = upgradeSave(s); reindex(); closeModal(); document.getElementById('bMis').click();
+      const rows = [...document.querySelectorAll('#mbox .ml')], at = n => GOALS.findIndex(m => m[0] === n), row = n => rows[at(n)];
+      const r = n => ({ k: row(n).querySelector('.k').textContent, skip: row(n).classList.contains('skip'), tag: /skipped/.test(row(n).textContent) });
+      const a = { gskip: S.gskip.slice().sort().join(), merger: r('Build a Merger'), boost: r('Buy a Planet Boost'), relay: r('Build a Relay Tower and a Splitter') };
+      closeModal(); window.__SC.ch.chCard(1, true); a.card = [...document.querySelectorAll('#mbox .chg > div')].map(d => d.textContent).find(t => /Merger/.test(t)); closeModal();
+      // a Merger built later: done, so ✓
+      P().grid[0] = { t: 'merge', l: 1, dis: 0 }; reindex(); document.getElementById('bMis').click(); const rows2 = [...document.querySelectorAll('#mbox .ml')]; a.later = rows2[at('Build a Merger')].querySelector('.k').textContent; closeModal(); P().grid[0] = null; reindex();
+      // a new game skips nothing; a save already on list 5 (6b preview) gets its skips once
+      a.fresh = newState().gskip.length + upgradeSave(newState()).gskip.length; const s5 = JSON.parse(saveJSON(S)); delete s5.gskip; a.v5 = upgradeSave(s5).gskip.length; return a });
+    check('all', 'New goals before an older save\'s place show "skipped" (not ✓) in Goals and on the chapter card; done later they show ✓; a new game skips none',
+      sk.gskip.split(',').length === 5 && sk.merger.skip && sk.merger.tag && sk.merger.k === '–' && sk.boost.skip && !sk.relay.skip && sk.relay.k === '✓' && /skipped/.test(sk.card || '') && sk.later === '✓' && sk.fresh === 0 && sk.v5 === 5, JSON.stringify(sk));
     // the first ring: explored once 90% of it is clear of mist
     const r1 = await E2(() => { const R = window.__SC.rare, w = window.__SC.world; S.cur = 0; window.__SC.world.openWorld(0); renderAll(); const a = R.ringCleared(0, 1);
       for (let y = 0; y < 40; y++) for (let x = 0; x < 40; x++) if (w.ringOf(x, y) === 1) w.clearMist(0, x, y, 0); window.__SC.explore.enterExplore(); return { a, b: R.ringCleared(0, 1) } });

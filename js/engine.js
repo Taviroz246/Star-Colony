@@ -9,11 +9,15 @@ function newState(){
 }
 // ---- save system (3.1+): versioned, migrated on load, with a backup copy ----
 // SAVE_V goes up whenever the save format changes; add a step to MIGRATE for each new version.
-const SAVE_KEY='starcolony_save',SAVE_BAK='starcolony_save_backup',SAVE_V=3;
+// Test Lab (js/dev.js): with ?lab=1, only on localhost (or ?dev=1 away from the live site), every save key is the lab's
+// own (sclab_...), so a test scenario can never touch a player's save.
+const LAB=/[?&]lab=1(&|$)/.test(location.search)&&(/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(location.hostname)||(/[?&]dev=1(&|$)/.test(location.search)&&!/github\.io$/.test(location.hostname)));
+const LABK=k=>LAB?k.replace('starcolony','sclab'):k;
+const SAVE_KEY=LABK('starcolony_save'),SAVE_BAK=LABK('starcolony_save_backup'),SAVE_V=3;
 // Stage 6b: before a format-2 save (20-wide grid) is moved to the 40-wide grid, a copy is kept here (Menu -> Backups)
-const MAP_BAK='starcolony_save_v2map';
+const MAP_BAK=LABK('starcolony_save_v2map');
 // 3.5 is a fresh start: a 3.1 save (format 1) is copied here on first open and a new colony begins. Never deleted.
-const ARCH_KEY='starcolony_save_31';
+const ARCH_KEY=LABK('starcolony_save_31');
 const MIGRATE={
  // 1: 3.1. 2: 3.5 (beams, deposits, tutorials). Format-1 saves are archived, not migrated (3.5 is a fresh start).
  // 3: Stage 6b, the grid goes from 20 to 40 tiles wide. Tile numbers are re-counted (same x, y), Venus Platforms too,
@@ -38,7 +42,7 @@ let loadNote='';
 function load(){for(const key of[SAVE_KEY,SAVE_BAK]){try{const t=localStorage.getItem(key);if(!t)continue;const raw=JSON.parse(t);
   if((raw.v||1)<2){if(!localStorage.getItem(ARCH_KEY))localStorage.setItem(ARCH_KEY,t);continue}   // 3.1 colony: archive it, start fresh
   if(raw.v===2&&key===SAVE_KEY&&!localStorage.getItem(MAP_BAK))try{localStorage.setItem(MAP_BAK,t)}catch(e){}   // keep the 20-wide save before it moves
-  const s=upgradeSave(raw);if(key===SAVE_BAK)loadNote='Your save had a problem, so the backup copy from a minute earlier was loaded.';return s}catch(e){try{localStorage.setItem('starcolony_save_broken_'+Date.now(),localStorage.getItem(key)||'')}catch(_){}}}return null}
+  const s=upgradeSave(raw);if(key===SAVE_BAK)loadNote='Your save had a problem, so the backup copy from a minute earlier was loaded.';return s}catch(e){try{localStorage.setItem(LABK('starcolony_save_broken_')+Date.now(),localStorage.getItem(key)||'')}catch(_){}}}return null}
 const P=()=>S.pl[S.cur],PD=()=>PLANETS[S.cur];
 const tileXY=i=>[i%MW,Math.floor(i/MW)];
 const each=f=>S.pl.forEach((p,pi)=>{if(p.col)p.grid.forEach((g,i)=>{if(g)f(g,pi,i)})});
