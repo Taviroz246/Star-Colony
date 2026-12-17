@@ -173,7 +173,7 @@ function worldTap(cxp,cyp){sfx('click');const n=P().size,[qx,qy]=toCv(cxp,cyp);c
  if(ty<0)return;tileClick(ty*MW+tx)}
 
 // ================= WORLD RENDER =================
-let popAt={},parts=[],walkers=[],wKey='',meteors=[],rockets=[],wt=0,shipT={};
+let popAt={},parts=[],walkers=[],wKey='',meteors=[],rockets=[],wt=0,shipT={},booms=[],shakeT=0;   // booms: meteor impacts (flash, ring, scorch); shakeT: camera shake left (s)
 function screenOf(i){const r=wc.getBoundingClientRect(),[x,y]=tileXY(i);return{x:r.left+(view.ox+(x*TS+TS/2)*view.s)*r.width/wc.width,y:r.top+(view.oy+(TOP+y*TS)*view.s)*r.height/wc.height}}
 function floatAt(i,txt,col){const p=screenOf(i),d=document.createElement('div');d.className='float';d.textContent=txt;if(col)d.style.color=col;d.style.left=Math.max(70,Math.min(innerWidth-70,p.x))+'px';d.style.top=Math.max(40,p.y)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}
 const nightAmt=()=>{const ph=(S.t%240)/240;return Math.max(0,Math.min(1,(-Math.cos(ph*Math.PI*2)-.15)/.85))};
@@ -243,7 +243,7 @@ function groundTile(pi,p,n,x,y,live){const inside=x>=0&&x<n&&y>=0&&y<n,X=x*TS,Y=
 function drawWorld(){
  const p=P(),pi=S.cur,n=p.size;if(!view.ready)resetView();clampView();
  wx.setTransform(1,0,0,1,0,0);wx.clearRect(0,0,wc.width,wc.height);wx.imageSmoothingEnabled=false;
- wx.setTransform(view.s,0,0,view.s,view.ox,view.oy);
+ const sh=shakeT>0?shakeT/.35*3*U*view.s:0;wx.setTransform(view.s,0,0,view.s,view.ox+Math.round(Math.sin(wt*97)*sh),view.oy+Math.round(Math.cos(wt*83)*sh));   // a short shake when a meteor lands
  // visible tile range
  const X0=Math.floor(-view.ox/view.s/TS)-1,X1=Math.ceil((wc.width-view.ox)/view.s/TS)+1,Y0=Math.floor((-view.oy/view.s-TOP)/TS)-2,Y1=Math.ceil(((wc.height-view.oy)/view.s-TOP)/TS)+2;
  const x0=Math.max(0,X0),x1=Math.min(n,X1),y0=Math.max(0,Y0),y1=Math.min(n,Y1);
@@ -272,7 +272,12 @@ function drawWorld(){
  drawV35(pi);
  for(const rk of rockets)if(rk.pi===pi)drawRocket(rk);
  drawParts();
- for(const m of meteors){const k=Math.min(1,m.t/m.dur),x=m.x0+(m.x1-m.x0)*k,y=m.y0+(m.y1-m.y0)*k;R_(Math.round(x),Math.round(y),2*U,2*U,'#ffd447');for(let s=1;s<6;s++)R_(Math.round(x-(m.x1-m.x0)*.02*s),Math.round(y-(m.y1-m.y0)*.02*s),U,U,'rgba(255,122,61,.8)')}
+ // meteors: a glowing head and a long fading trail; impacts: a scorch mark that fades, a white flash and a ring
+ for(const b of booms){const a=Math.min(1,b.t/2.5)*.55;R_(Math.round(b.x-7*U),Math.round(b.y-3*U),14*U,6*U,`rgba(30,22,18,${a.toFixed(3)})`);R_(Math.round(b.x-4*U),Math.round(b.y-2*U),8*U,4*U,`rgba(20,14,12,${a.toFixed(3)})`);
+  const e=6-b.t;if(e<.45){const r=(4+e/.45*14)*U,al=(1-e/.45);wx.strokeStyle=`rgba(255,214,120,${al.toFixed(3)})`;wx.lineWidth=U;wx.beginPath();wx.ellipse(b.x,b.y,r,r*.55,0,0,Math.PI*2);wx.stroke();if(e<.15)R_(Math.round(b.x-8*U),Math.round(b.y-8*U),16*U,16*U,`rgba(255,250,220,${((1-e/.15)*.7).toFixed(3)})`)}}
+ for(const m of meteors){const k=Math.min(1,m.t/m.dur),x=m.x0+(m.x1-m.x0)*k,y=m.y0+(m.y1-m.y0)*k,dx=(m.x1-m.x0)*.018,dy=(m.y1-m.y0)*.018;
+  for(let s=12;s>=1;s--)R_(Math.round(x-dx*s),Math.round(y-dy*s),(s<5?2:1)*U,(s<5?2:1)*U,`rgba(255,${Math.round(200-s*10)},61,${(.9-s*.065).toFixed(3)})`);
+  R_(Math.round(x-3*U),Math.round(y-3*U),7*U,7*U,'rgba(255,190,90,.35)');R_(Math.round(x-U),Math.round(y-U),4*U,4*U,'#ffd447');R_(Math.round(x),Math.round(y),2*U,2*U,'#fffbe8')}
  const nt=nightAmt();
  if(nt>0){R_(-view.ox/view.s-2,-view.oy/view.s-2,wc.width/view.s+4,wc.height/view.s+4,`rgba(8,12,42,${(nt*.5).toFixed(3)})`);
   for(const i of bldList()){const g=p.grid[i];if(g.dis>0||g._dim)continue;const sp=SPR[g.t],[tx,ty]=tileXY(i),dx=tx*TS,dy=TOP+ty*TS+TS-sp.height;
@@ -285,7 +290,8 @@ function worldTick(dt){wt+=dt;const sdt=paused?0:dt*speed;syncWalkers();stepWalk
  // cargo rocket launches (visual)
  if(!paused){const p=P();if(p.col&&PD().u)bldList().forEach(i=>{const g=p.grid[i];if(g.t!=='cargo'||g.dis>0||p.stock<.3)return;shipT[i]=(shipT[i]||Math.random()*3)-sdt;if(shipT[i]<=0){shipT[i]=4/LM[g.l];const[x,y]=tileXY(i);const land=(g.cn=(g.cn||0)+1)%3===0;rockets.push({pi:S.cur,x:x*TS+TS/2,y:TOP+y*TS+TS-8*U,t:0,dur:1.8,land});if(!land)spawn('smoke',x*TS+TS/2+U,TOP+y*TS+TS-6*U,3);else rockets[rockets.length-1].cb=()=>spawn('smoke',x*TS+TS/2+U,TOP+y*TS+TS-6*U,4);if(Math.random()<.3)sfx('whoosh')}})}
  if(!paused){const p=P();if(p.col)bldList().forEach(i=>{const g=p.grid[i];if(g.t!=='port'||g.dis>0)return;const key='p'+i;shipT[key]=(shipT[key]===undefined?2+Math.random()*4:shipT[key])-sdt;if(shipT[key]>0)return;const[x,y]=tileXY(i),land=(g.pn=(g.pn||0)+1)%2===0;shipT[key]=6/LM[g.l]+Math.random()*3;const bx=x*TS+7*U,by=TOP+y*TS+TS-10*U;rockets.push({pi:S.cur,x:bx,y:by,t:0,dur:land?2.4:2,land,big:1,cb:land?()=>{spawn('steam',bx+U,by+2*U,6);for(let k=0;k<3;k++)walkers.push({k:'w',x:bx+(k-1)*3*U,y:by+9*U,tx:bx+(k-1)*12*U,ty:by+14*U,wait:k*.4,ph:k,c:SUITS[k*2%SUITS.length],sp:6*U,tmp:6});if(Math.random()<.4)sfx('good')}:null});if(!land){spawn('steam',bx+U,by+6*U,5);if(Math.random()<.3)sfx('whoosh')}})}
- for(const m of meteors)m.t+=dt;const done=meteors.filter(m=>m.t>=m.dur);meteors=meteors.filter(m=>m.t<m.dur);for(const m of done){spawn('fire',m.x1,m.y1,14);spawn('stone',m.x1,m.y1,6);sfx('boom');m.cb&&m.cb()}
+ for(const m of meteors)m.t+=dt;const done=meteors.filter(m=>m.t>=m.dur);meteors=meteors.filter(m=>m.t<m.dur);for(const m of done){spawn('fire',m.x1,m.y1,22);spawn('stone',m.x1,m.y1,12);booms.push({x:m.x1,y:m.y1,t:6});shakeT=.35;sfx('boom');m.cb&&m.cb()}
+ for(const b of booms)b.t-=dt;booms=booms.filter(b=>b.t>0);if(shakeT>0)shakeT=Math.max(0,shakeT-dt);
  drawWorld();
  document.getElementById('clock').textContent=nightAmt()>.3?'Night':'Day';
  wc.style.cursor=drag&&drag.moved?'grabbing':(sel||moving!==null)?'crosshair':'grab';
@@ -365,7 +371,7 @@ function tick(dt){
 // ================= EVENTS =================
 function pickB(pi){const arr=[];each((g,p,i)=>{if((pi===undefined||p===pi)&&!B[g.t].wonder)arr.push({g,p,i})});return arr.length?arr[Math.floor(Math.random()*arr.length)]:null}
 function alarmFx(){sfx('alarm');vibe([80,60,80]);$('gridwrap').classList.add('alarm');setTimeout(()=>$('gridwrap').classList.remove('alarm'),1900)}
-function meteorAt(pi,i,cb){if(pi!==S.cur){cb&&cb();return}const[x,y]=tileXY(i),tx=x*TS+TS/2,ty=TOP+y*TS+TS/2;meteors.push({x0:tx-40*U,y0:ty-60*U,x1:tx,y1:ty,t:0,dur:.9,cb})}
+function meteorAt(pi,i,cb){if(pi!==S.cur){cb&&cb();return}const[x,y]=tileXY(i),tx=x*TS+TS/2,ty=TOP+y*TS+TS/2;meteors.push({x0:tx-70*U,y0:ty-110*U,x1:tx,y1:ty,t:0,dur:1.1,cb})}
 const EVENTS=[
  {w:3,f:()=>{const o=pickB();if(!o)return 0;sfx('alarm');meteorAt(o.p,o.i,()=>{o.g.dis=40;$('gridwrap').classList.add('alarm');setTimeout(()=>$('gridwrap').classList.remove('alarm'),1900);vibe([80,60,80])});toast(`<b>Meteor strike${o.p!==S.cur?' on '+PLANETS[o.p].n:''}!</b><br>${B[o.g.t].n} is offline for 40s`);return 1}},
  {w:2,f:()=>{S.flare=30;sfx('alarm');toast('<b>Solar flare!</b><br>Solar output halved for 30s');return 1}},

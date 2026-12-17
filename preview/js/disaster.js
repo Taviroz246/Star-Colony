@@ -58,7 +58,8 @@ function disasterStrike(){const z=S._dz;S._dz=null;if(!z)return;const p=S.pl[z.p
   if(z.k!=='ice'&&shieldAt(z.pi,i)){safe++;return}
   if(z.k==='erupt'&&Math.random()<ERUPT_RUIN){g.ruin=1;g.dmg=0;g.hit='erupt';g.dis=Math.max(g.dis,1);ruins++}else{hurt(g,z.k);dmg++}});
  const where=PLANETS[z.pi].n,parts=[];if(dmg)parts.push(`${dmg} building${dmg>1?'s':''} damaged`);if(ruins)parts.push(`${ruins} destroyed (ruins)`);if(safe)parts.push(`${safe} saved by shields`);
- toast(`<b>${DZ[z.k].n} on ${where}!</b><br>${parts.join(' · ')||'No buildings were hit'}${dmg||ruins?'<br><span style="font-size:12px">Tap the badges to repair</span>':''}`);
+ const msg=`<b>${DZ[z.k].n} on ${where}!</b><br>${parts.join(' · ')||'No buildings were hit'}${dmg||ruins?'<br><span style="font-size:12px">Tap the badges to repair</span>':''}`;
+ if(here&&z.k==='meteor')setTimeout(()=>toast(msg),z.tiles.length*120+1300);else toast(msg);   // on screen: after the meteors have landed, so it doesn't cover them
  if(dmg)S._after={pi:z.pi,c:z.c,k:z.k};
  if(typeof probScan==='function')probScan();renderRes();save();dzBanner()}
 

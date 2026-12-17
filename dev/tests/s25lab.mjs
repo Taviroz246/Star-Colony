@@ -59,6 +59,8 @@ for (const dev of devs) {
       check(dev, 'Lab "orbjam": a relay full of one crystal still takes another (Ice arrives while 90 Rare Metals sit there)', r.rm >= 89 && r.ice > 1, JSON.stringify(r)) }
     if (id === 'megalq') { const r = await p.evaluate(() => { const M = window.__SC.mega, lq = S.lq; M.megaWindow('elev'); const b = document.querySelector('[data-take]'), txt = b && b.textContent; modalAt = -1e9; b && b.click(); return { lq, txt, got: S.mp.elev.got.lq || 0, left: S.lq } });
       check(dev, 'Lab "megalq": the Space Elevator\'s "Take from Storage" moves Luna\'s quartz into it', /Take/.test(r.txt || '') && r.got >= 1 && Math.abs(r.got - Math.min(600, Math.floor(r.lq))) < 1 && r.left < r.lq, JSON.stringify(r)) }
+    if (id === 'meteor') { const seen = await p.evaluate(() => new Promise(res => { let m = 0, bo = 0, n = 0; const iv = setInterval(() => { m = Math.max(m, meteors.length); bo = Math.max(bo, booms.length); if (++n > 120 || (bo && n > 20)) { clearInterval(iv); res({ m, bo, dmg: S.pl[0].grid.filter(g => g && g.dmg).length }) } }, 100) }));
+      check(dev, 'Lab "meteor": the shower lands within 12 s, meteors fly and impacts show', seen.m > 0 && seen.bo > 0 && seen.dmg > 0, JSON.stringify(seen)) }
     if (id === 'dz') { await p.waitForTimeout(1500); check(dev, 'Lab "dz": the disaster warning is running', await p.evaluate(() => !!S._dz && S._dz.at > S.t), '') }
     if (id.startsWith('mg_')) await p.evaluate(() => window.__SC.mg.mgEnd && window.__SC.mg.mgEnd(true));
     if (/^ch[2-5]$/.test(id)) { await p.evaluate(() => closeModal()); await p.waitForTimeout(2200); const c = await p.evaluate(() => document.querySelector('#mbox h2')?.textContent || ''); check(dev, `Lab "${id}": the chapter card shows`, /Chapter \d/.test(c), c) }

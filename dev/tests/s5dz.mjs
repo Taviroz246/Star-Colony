@@ -36,6 +36,7 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   const st = await E(() => { const G = P().grid, f = i => G[i] && { t: G[i].t, dmg: !!G[i].dmg, dis: G[i].dis > 0, prob: G[i]._prob, badge: G[i]._badge }; return { lab: f(4 * MW + 5), hab: f(3 * MW + 4), solar: f(5 * MW + 6), moved: f(7 * MW + 7), outside: f(1 * MW + 1), dz: !!S._dz, n: S.dzN, toast: [...document.querySelectorAll('.toast')].map(t => t.textContent).join('|') } });
   check(dev, 'Strike: buildings on the red tiles are damaged and offline, with the damage badge', st.lab.dmg && st.lab.dis && st.lab.prob === 'dmg' && st.lab.badge && st.hab.dmg && st.solar.dmg && !st.dz && st.n === 1, JSON.stringify(st.lab));
   check(dev, 'The moved building and buildings outside the zone are fine', !st.moved.dmg && !st.outside.dmg);
+  await p.waitForTimeout(2800); st.toast = await E(() => [...document.querySelectorAll('.toast')].map(t => t.textContent).join('|'));   // on screen the toast waits until the meteors have landed
   check(dev, 'A toast says what was hit', /Meteor shower on Luna!.*4 buildings damaged/.test(st.toast), st.toast.slice(0, 90));
   await run(60);
   check(dev, 'Damaged buildings stay offline until repaired (60s later)', await E(() => P().grid[4 * MW + 5].dmg && P().grid[4 * MW + 5].dis > 0));
@@ -51,7 +52,7 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   await E(() => { for (const i of [3 * MW + 4, 5 * MW + 6]) window.__SC.dz.fixBuilding(i) });
   // ---- a Shield Generator protects within 3 tiles ----
   const sh = await E(z => { sel = 'shield'; tileClick(4 * MW + 2); sel = null; renderBuild(); tick(.1); S._dz = { k: 'meteor', pi: 0, c: 4 * MW + 5, tiles: z, at: S.t + .05 }; tick(.1); const G = P().grid;
-    return { built: G[4 * MW + 2] && G[4 * MW + 2].t, lab: !!G[4 * MW + 5].dmg, hab: !!G[3 * MW + 4].dmg, solar: !!G[5 * MW + 6].dmg, toast: [...document.querySelectorAll('.toast')].map(t => t.textContent).join('|') } }, zone(4 * MW + 5));
+    return { built: G[4 * MW + 2] && G[4 * MW + 2].t, lab: !!G[4 * MW + 5].dmg, hab: !!G[3 * MW + 4].dmg, solar: !!G[5 * MW + 6].dmg } }, zone(4 * MW + 5)); await p.waitForTimeout(2800); sh.toast = await E(() => [...document.querySelectorAll('.toast')].map(t => t.textContent).join('|'));
   check(dev, 'Shield Generator: buildings within 3 tiles are safe, farther ones are hit', sh.built === 'shield' && !sh.lab && !sh.hab && sh.solar && /3 saved by shields/.test(sh.toast), JSON.stringify(sh).slice(0, 160));
   await E(() => window.__SC.dz.fixBuilding(5 * MW + 6));
   // ---- dust storm on Mars, ice crack on Europa ----
