@@ -108,7 +108,7 @@ if(DEV&&IN_PREVIEW&&sessionStorage.getItem(DEV_FLAG)){sessionStorage.removeItem(
 // ================= Test Lab =================
 // Ready-made scenarios that jump straight into a situation, each with a one-line "what to check". A scenario is built
 // here (on a throwaway state, nothing is saved from this page), written into the LAB save (sclab_save: js/engine.js
-// switches every save key with ?lab=1) and opened at index.html?lab=1. Your own save (starcolony_save) and the preview
+// switches every save key with ?lab=1) and opened at ./?lab=1 (the folder address: see labURL). Your own save (starcolony_save) and the preview
 // save are never read or written by a scenario. A bar at the top names the scenario and what to check; Leave goes back.
 // Adding a feature or a balance change: add its scenario to LABS (id: [group, name, what to check, build, after start]).
 const LAB_CUR='sclab_cur',LAB_GO='sclab_go';
@@ -172,7 +172,7 @@ const LABS={
  ring1:['Balance','Ring 1 at Settlement','Settlement colony: tap Explore. The astronaut can walk into ring 1 around the 8x8 core now (before: Star City); its deposits and rare finds are there. Ring 2 still says "Reach Metropolis"',()=>devSettlement()],
  megalq:['Warp Gate','Space Elevator quartz from Storage','The Space Elevator (Luna) has stage 1, Anchor, under way: 0 / 600 Lunar Quartz. Tap it: "Take … from Storage" moves the quartz in Luna\'s Storages in at once',()=>{const s=devInterplanetary();devMega(s,'elev');s.pl[0].grid.forEach(g=>{if(g&&g.t==='store')g.st=Math.min(stCap(g),200)});return s}],
  hap:['Balance','Happiness causes','A Metropolis colony with too few jobs. Tap Happiness: "Lowers it" shows the causes in points (Not enough jobs, x% out of work, −N) and "Heading for N%". Crowding (−5) only counts when nothing else is wrong',()=>devMetropolis(),()=>resInfo('hap')],
- fresh:['Balance','Fresh start (pacing test)','A new game in the lab save, for timing real play. The lab bar shows the minutes of play to Settlement and Star City (time away or paused doesn\'t count). To carry on another day, open index.html?lab=1&dev=1: the lab save is kept until you open another scenario',()=>{const s=newState();s.seen=window.GAME_VERSION;S=s;return s}],
+ fresh:['Balance','Fresh start (pacing test)','A new game in the lab save, for timing real play. The lab bar shows the minutes of play to Settlement and Star City (time away or paused doesn\'t count). To carry on another day, open localhost:8765/?lab=1&dev=1: the lab save is kept until you open another scenario',()=>{const s=newState();s.seen=window.GAME_VERSION;S=s;return s}],
  tf:['Terraforming','Terraform Mars','A Metropolis colony with 40 M credits, on Mars. Tap Mars\'s i (on its tab): "Terraforming · stage 0/3" and a button "Terraform stage 1 · 2M · 10 min". Tap it: 2 M credits go, "Stage 1 under way · done in 10 min" with a bar',()=>{const s=devMetropolis();s.cr=4e7;s.cur=1;return s}],
  tfdone:['Terraforming','Terraforming finishes','Mars at stage 2 of 3, with stage 3 finishing 20 s after the game starts. The Mars ground is already greener; after 20 s a toast "Mars terraformed: stage 3/3", the ground greener still, and Mars\'s i says dust storms and meteor showers are 75% weaker',()=>{const s=devMetropolis();s.cur=1;s.tf={1:{k:2,end:0}};return s},()=>{S.tf[1].end=Date.now()+20000;planetInfo(1)}],
  orbjam:['Mining','Orbital Relay with a stuck crystal','Interplanetary: Luna\'s Orbital Relay is full of Rare Metals (90) that nothing on Luna uses, and Europa\'s relay (fed by its Ice Harvester) is linked to it. Tap the Luna relay: Cryo Ice still arrives (before: a full relay blocked every other crystal)',()=>{const s=devInterplanetary();devOrbJam(s);return s}],
@@ -187,13 +187,16 @@ s.when=Date.now()-(s._away||0)*1000;const v31=s._v31;delete s._away;delete s._v3
  for(const q of['sclab_save','sclab_save_backup','sclab_save_31','sclab_save_v2map'])localStorage.removeItem(q);
  localStorage.setItem('sclab_save',v31?JSON.stringify(lab31()):saveJSON(s));
  localStorage.setItem(LAB_CUR,k);sessionStorage.setItem(LAB_GO,k);
- location.href=location.pathname.replace(/[^/]*$/,'')+'index.html?lab=1'+(new URLSearchParams(location.search).get('dev')==='1'?'&dev=1':'')}
+ location.href=labURL(true)}
+// the folder's own address, never index.html: some local servers (npx serve) redirect index.html to / for good and drop ?lab=1,
+// and the browser keeps that redirect even after switching servers (Boss, 17 Dec 2026: scenarios opened his normal game)
+function labURL(lab){const d=new URLSearchParams(location.search).get('dev')==='1';return location.pathname.replace(/[^/]*$/,'')+(lab?'?lab=1'+(d?'&dev=1':''):(d?'?dev=1':''))}
 function labPage(){const G={};for(const[k,v]of Object.entries(LABS))(G[v[0]]=G[v[0]]||[]).push([k,v]);
  modal(`<h2>${ic('target')} Test Lab</h2><p style="font-size:13px">Each scenario opens in the lab's own save. Your real save is never touched; Leave (top bar) goes back to it.</p>
  ${Object.entries(G).map(([g,L])=>`<div class="sec">${g}</div><div class="brk">${L.map(([k,v])=>`<div class="tap" data-lab="${k}"><span><b>${v[1]}</b><br><span style="font-size:12px;color:#94A3B8">Check: ${v[2]}</span></span><span class="v">Open</span></div>`).join('')}</div>`).join('')}
  <div class="row2">${LAB_ON?'<button class="btn red" id="labLeave">Leave the lab</button>':''}<button class="btn" data-close>Close</button></div>`);
  document.querySelectorAll('[data-lab]').forEach(b=>b.onclick=()=>labLoad(b.dataset.lab));const lv=$('labLeave');if(lv)lv.onclick=labLeave}
-function labLeave(){save=()=>{};location.href=location.pathname+(new URLSearchParams(location.search).get('dev')==='1'?'?dev=1':'')}
+function labLeave(){save=()=>{};location.href=labURL(false)}
 // the disaster scenario: once the game has started, a meteor shower warning hits Luna's busiest spot in 10 s
 function labDisaster(sec=10,close=false){let best=null,bn=-1;S.pl[0].grid.forEach((g,i)=>{if(!g)return;const n=around(0,i,1).filter(j=>S.pl[0].grid[j]).length;if(n>bn){bn=n;best=i}});
  S.cur=0;renderAll();S._dz={k:'meteor',pi:0,c:best,tiles:around(0,best,1),at:S.t+10};const[x,y]=tileXY(best);view.cx=x*TS+TS/2;view.cy=TOP+y*TS;clampView();dzBanner()}
@@ -203,5 +206,7 @@ if(LAB_ON){const k=localStorage.getItem(LAB_CUR),L=LABS[k];
  const bar=document.createElement('div');bar.id='labbar';bar.innerHTML=`<b>TEST LAB</b><span class="lt">${L?`${L[1]} · <i>${L[2]}</i>`:'Lab save'}</span><button id="labS">Scenarios</button><button id="labL">Leave</button><button id="labX" aria-label="Fold">–</button>`;
  document.body.appendChild(bar);$('labS').onclick=labPage;$('labL').onclick=labLeave;$('labX').onclick=()=>bar.classList.toggle('fold');
  const go=sessionStorage.getItem(LAB_GO);sessionStorage.removeItem(LAB_GO);
+ // a scenario just chosen starts at once, without the opening scene (sound wakes up on the first tap)
+ if(go)addEventListener('load',()=>setTimeout(()=>{if(started)return;begin();const w=()=>{if(AC&&AC.state==='suspended')AC.resume()};addEventListener('pointerdown',w,{once:true});addEventListener('keydown',w,{once:true})},50));
  if(go&&LABS[go]&&LABS[go][4]){const iv=setInterval(()=>{if(typeof started==='undefined'||!started)return;clearInterval(iv);setTimeout(()=>{closeModal();LABS[go][4]()},600)},200)}}
 window.__SC.dev={DEV,IN_PREVIEW,DEV_SAVES,devLoad,devStarCity,devMetropolis,devSettlement,devInterplanetary,LABS,labLoad,labPage,LAB_ON,lab31};

@@ -11,6 +11,8 @@ function newState(){
 // SAVE_V goes up whenever the save format changes; add a step to MIGRATE for each new version.
 // Test Lab (js/dev.js): with ?lab=1, only on localhost (or ?dev=1 away from the live site), every save key is the lab's
 // own (sclab_...), so a test scenario can never touch a player's save.
+// a Test Lab scenario was just chosen (js/dev.js labLoad) but the address lost ?lab=1 on the way (a remembered redirect): go to the lab
+if(!/[?&]lab=1(&|$)/.test(location.search)&&sessionStorage.getItem('sclab_go'))location.replace(location.pathname.replace(/[^/]*$/,'')+'?lab=1'+(/[?&]dev=1(&|$)/.test(location.search)?'&dev=1':''));
 const LAB=/[?&]lab=1(&|$)/.test(location.search)&&(/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(location.hostname)||(/[?&]dev=1(&|$)/.test(location.search)&&!/github\.io$/.test(location.hostname)));
 const LABK=k=>LAB?k.replace('starcolony','sclab'):k;
 const SAVE_KEY=LABK('starcolony_save'),SAVE_BAK=LABK('starcolony_save_backup'),SAVE_V=3;
