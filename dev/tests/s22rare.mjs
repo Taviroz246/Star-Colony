@@ -82,7 +82,7 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   const w2 = await E(([x, y]) => { const g = P().grid[y * 40 + x]; sel = null; renderBuild(); return { g: !!g, t: document.getElementById('toast').textContent } }, W2);
   check(dev, 'Nothing can be built on a wreck before it is searched', !w2.g && /search it in Explore first/.test(w2.t), JSON.stringify(w2));
   // ---- the planet boost in the planet card ----
-  await E(() => { S.msil = 500; renderRes() }); await p.waitForTimeout(2500);
+  await E(() => { S.msil = 500; S.mis = GOALS.findIndex(g => /Planet Boost/.test(g[0])); renderRes() }); await p.waitForTimeout(2500);
   const tb = await tutDone();
   check(dev, 'The "Planet boosts" guide appears once there is enough for one', tuts.has('boost'), [...tuts].join());
   await E(() => planetInfo(0)); await p.waitForTimeout(300);

@@ -27,7 +27,7 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
     check('all', 'Older save: gains Proxima b and an empty Gate', old.pl === 9 && old.gate === '{"stage":0,"on":false,"got":{}}' && old.shd === 0, JSON.stringify(old));
   }
   await startWith(p, SETUP);
-  await E(() => { closeModal(); S.cur = 0; renderAll(); S.tut.gate = 0 }); await p.waitForTimeout(3500);
+  await E(() => { closeModal(); S.cur = 0; renderAll(); S.tut.gate = 0; S.mis = GOALS.findIndex(g => g[0] === 'Place the Warp Gate on Luna') }); await p.waitForTimeout(3500);
   const tg = await E(() => ({ id: window.__SC.v35.tut && window.__SC.v35.tut.id, txt: document.getElementById('tutbox') ? document.getElementById('tutbox').textContent : document.body.textContent.match(/Chapter 5: the Warp Gate[^.]*/)?.[0] }));
   check(dev, 'The Warp Gate guide appears at Interplanetary on Luna before the Gate is placed', tg.id === 'gate', JSON.stringify(tg).slice(0, 160));
   await p.screenshot({ path: `${out}/g-${dev}-guide.png` });

@@ -116,7 +116,7 @@ const LAB_CUR='sclab_cur',LAB_GO='sclab_go';
 // just in time as for a new player; the rest count as seen (a mid-game scenario would otherwise queue every guide at once).
 // Fresh start and chapter 1 show every guide.
 const labGuides=()=>localStorage.getItem('sclab_guides')==='1';
-const LAB_TUT={open:['explore','rareDep','wreck','boost'],farbuild:['explore','rareDep'],shut:['explore','mist'],ring1:['explore','mist','rareDep'],venus:['venus'],merge:['merger','btier'],
+const LAB_TUT={open:['explore','rareDep','wreck','boost'],farbuild:['explore','rareDep'],shut:['explore','mist'],ring1:['explore','mist','rareDep'],venus:['venus'],merge:['merger','btier','split'],
  meteor:['disaster','shield'],dz:['disaster','shield'],damaged:['shield'],vis:['visitor','request'],megalq:['mega'],ch2:['beam','refinery'],ch3:['refinery','fabricator','district','adjacency'],ch4:['orbital','venus','district'],ch5:['gate','mega','orbital'],away:['away'],
  gatebio:['orbital'],orbjam:['orbital'],tf:[],tfdone:[],gate:[],gatepearl:['explore'],gatelq:[],trader:[],refill:[],pace:['adjacency'],hap:[],arch:[],skip:[],mg_land:[],mg_meteor:[],mg_rain:[],mg_grid:[]};
 function devSettlement(){const s=newState();S=s;

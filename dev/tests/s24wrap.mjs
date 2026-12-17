@@ -76,7 +76,7 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
     const { ctx: c3, p: p3 } = await open(b, url, 'pc'); const E3 = (f, a) => p3.evaluate(f, a);
     await startWith(p3, () => { const s = newState(); Object.assign(s, { seen: window.GAME_VERSION, t: 3000, stage: 4, cr: 1e6, mi: 1e5, music: false, sfx: false, nextEv: 1e9, vNext: 1e9 }); s.tut = Object.fromEntries(Object.keys(TUTS).map(k => [k, 1]));
       s.pl[0].col = true; s.pl[0].size = 12; s.pl[0].grid[START] = { t: 'hab', l: 1, dis: 0 }; window.__SC.S = s });
-    await E3(() => { delete window.__SC.tutGap; for (const k of ['merger', 'boost', 'rareDep']) S.tut[k] = 0; S.msil = 100; S._rdep = 1; P().grid[2] = { t: 'merge', l: 1, dis: 0 }; reindex(); renderRes() });
+    await E3(() => { delete window.__SC.tutGap; window.__SC.tutSysGap = 40; for (const k of ['merger', 'disaster', 'rareDep']) S.tut[k] = 0; S._rdep = 1; S._dz = { k: 'meteor', pi: 0, c: START, tiles: [START], at: S.t + 1e5 }; P().grid[2] = { t: 'merge', l: 1, dis: 0 }; reindex(); renderRes() });
     await p3.waitForTimeout(2600);
     const q1 = await E3(() => ({ id: window.__SC.v35.tut && window.__SC.v35.tut.id, q: window.__SC.v35.tutQ.join(), boxes: document.querySelectorAll('#tutBox').length }));
     // finish it: the next one waits for 20 s of play
@@ -89,6 +89,11 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
     check('all', 'Three guides due at once: one shows, the other two wait in the queue in order', !!q1.id && q1.boxes === 1 && q1.q.split(',').length === 3, JSON.stringify(q1));
     check('all', 'After a guide closes, the next waits: nothing for a few seconds, and paused time doesn\'t count', !q2.id && !q3.id && Math.abs(q3.play - q2.play) < .6, JSON.stringify([q2, q3]));
     check('all', `The next guide in the queue shows after about ${20} s of play`, !!q4.id && q4.id !== q1.id && q4.play - q2.play > 14, JSON.stringify(q4));
+    // the last one (Mergers, a new system) waits the longer gap (40 s here, 3 minutes in the game), the urgent ones only 20 s
+    const urgent = new Set(['rareDep', 'disaster']); await E3(() => { tutClose(true) }); const t0 = await E3(() => window.__SC.v35.tutPlay);
+    await p3.waitForTimeout(26000); const q5 = await E3(() => ({ id: window.__SC.v35.tut && window.__SC.v35.tut.id, play: window.__SC.v35.tutPlay, q: window.__SC.v35.tutQ.join() }));
+    for (let k = 0; k < 50; k++) { await p3.waitForTimeout(500); if (await E3(() => !!window.__SC.v35.tut)) break } const q6 = await E3(() => ({ id: window.__SC.v35.tut && window.__SC.v35.tut.id, play: window.__SC.v35.tutPlay }));
+    check('all', 'Urgent guides (disaster warning, rare deposit) come first, 20 s apart; the new-system guide (Mergers) waits the longer gap', urgent.has(q1.id) && urgent.has(q4.id) && !q5.id && q6.id === 'merger' && q6.play - t0 > 36, JSON.stringify({ q1: q1.id, q4: q4.id, q5, q6, t0 }));
     check('all', 'No page errors (guides)', p3.errs.length === 0, p3.errs.slice(0, 3).join(' | '));
     await c3.close();
   }

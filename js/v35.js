@@ -290,13 +290,15 @@ requestAnimationFrame(tutFrame);
 let calmSince=0;
 // One guide at a time, and a pause of TUT_GAP seconds of play (not paused, no window open) after each: guides that
 // come up meanwhile wait in a queue, in the order they came up, and each shows when its turn comes and it still applies.
+// TUT_SYS_GAP: guides on a new system wait 3 minutes of play after the last guide (js/guides.js).
 // window.__SC.tutGap: test hook (dev/tests/s2lib.mjs sets 0).
-const TUT_GAP=20;let tutQ=[],tutPlay=0,tutEndAt=-1e9;
+const TUT_GAP=20,TUT_SYS_GAP=180;let tutQ=[],tutPlay=0,tutEndAt=-1e9;
 setInterval(()=>{if(modalOpen()||!started)calmSince=performance.now();else if(!paused&&!tut)tutPlay+=.5;if(!started||!S||!S.tut)return;
  for(const id in TUTS)if(!S.tut[id]&&!tutQ.includes(id)&&TUTS[id].when())tutQ.push(id);tutQ=tutQ.filter(id=>!S.tut[id]);
  if(tut||performance.now()-calmSince<1500||!P().col||$('start').style.display!=='none')return;
  if(tutPlay-tutEndAt<(window.__SC.tutGap??TUT_GAP))return;
- const id=tutQ.find(id=>TUTS[id].when());if(id)tutStart(id)},500);
+ // a guide on a new system (not marked urgent in js/guides.js) also waits TUT_SYS_GAP s of play after the last guide
+ const id=tutQ.find(id=>TUTS[id].when()&&(TUTS[id].urgent||tutPlay-tutEndAt>=(window.__SC.tutGap??window.__SC.tutSysGap??TUT_SYS_GAP)));if(id)tutStart(id)},500);
 function guidesPage(){modal(`<h2>${ic('scan')} Guides</h2><p style="font-size:13px">Short guides show up the first time something new unlocks. Replay any of them here.</p>
  <div class="brk">${Object.entries(TUTS).map(([id,T])=>`<div><span>${S.tut[id]?'✓':'○'}</span><span>${T.n}</span><button class="btn" style="margin-left:auto;padding:4px 12px" data-tut="${id}">Replay</button></div>`).join('')}</div>
  <div class="row2"><button class="btn" data-close>Close</button></div>`);

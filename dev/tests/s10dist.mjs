@@ -20,10 +20,11 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   await tick(2); await E(() => drawWorld && 0);
   await E(() => { paused = false }); await p.waitForTimeout(500);
   check(dev, 'Before Metropolis: no district tags on the map', await E(() => window.__SC.dist.hits.length === 0));
-  await E(() => { S.stage = 4 }); await p.waitForTimeout(2600);
+  const mis0 = await E(() => { const m = S.mis; S.stage = 4; S.mis = GOALS.findIndex(g => /district/.test(g[0])); return m }); await p.waitForTimeout(2600);   // the guide waits for the district goal (js/guides.js)
   const c = await E(() => ({ c: window.__SC.dist.distCands(0).map(q => q.k + '@' + q.i), hits: window.__SC.dist.hits.length, tut: window.__SC.v35.tut && window.__SC.v35.tut.id }));
   check(dev, 'At Metropolis: one residential square (the 3×2 block counts once), the farming square; the mixed square none', c.c.length === 2 && c.c.includes('res@' + (2 * MW + 2)) && c.c.includes('farm@' + (5 * MW)) && c.hits === 2, JSON.stringify(c));
   check(dev, 'The districts guide appears', c.tut === 'district', c.tut);
+  await E(m => { S.mis = m }, mis0);   // back to the earlier goal: founding below must not complete (and pay) the district goal
   await E(() => { const b = document.getElementById('tutSkip'); b && b.click() }); await p.waitForTimeout(300);
   await p.screenshot({ path: `${out}/d4-${dev}-tags.png` });
   // tap the residential tag

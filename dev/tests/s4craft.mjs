@@ -16,7 +16,7 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   const un = await E(() => { const a = !!document.querySelector('.bb[data-t="refin"]') && !!document.querySelector('.bb[data-t="fab"]'); S.stage = 2; renderBuild(); const lockedNow = !document.querySelector('.bb[data-t="refin"]'); S.stage = 3; renderBuild(); return { a, lockedNow } });
   check(dev, 'Refinery and Fabricator unlock at Star City', un.a && un.lockedNow, JSON.stringify(un));
   // ---- the Refinery guide appears ----
-  await E(() => { paused = false; S.pl[1].col = true; S.tut.refinery = undefined }); await p.waitForTimeout(2400);
+  await E(() => { paused = false; S.pl[1].col = true; S.tut.refinery = undefined; S.mis = GOALS.findIndex(g => /Refinery on Mars/.test(g[0])) }); await p.waitForTimeout(2400);
   check(dev, 'The Refinery guide appears (it starts by pointing at Mars)', await E(() => window.__SC.v35.tut && window.__SC.v35.tut.id === 'refinery'));
   await E(() => { const b = document.getElementById('tutSkip'); b && b.click(); paused = true; S.tut.fabricator = 1; S.tut.disaster = 1; S.tut.shield = 1 });
   // ---- Refinery: placed, fed by beam, refines 2 -> 1 Glass ----
