@@ -85,12 +85,19 @@ function repairAll(pi=S.cur){const L=damagedOn(pi);let n=0;for(const e of L)if(f
  sfx('up');vibe(30);toast(n===L.length?`<b>Repaired all ${n} buildings</b>`:`<b>Repaired ${n} of ${L.length}</b><br><span style="font-size:12px">Not enough resources for the rest</span>`);
  if(typeof probScan==='function')probScan();renderRes();save();dzBanner();return n}
 // the problem badges and their fixes (js/problems.js)
-Object.assign(GLY,{dmg:['.....#.','....#+#','...#+#.','..#+#..','.#+#...','#+#....','.#.....'],
+// dmg: a 9x9 wrench with a round open head (a 7x7 slash read as a "7"; Boss, 17 Dec 2026) (Boss, 17 Dec 2026)
+Object.assign(GLY,{dmg:['.....##..','....#..#.','....#.#..','....##.#.','...#+##..','..#+#....','.#+#.....','#+#......','##.......'],
  ruin:['.......','...#...','..#+#..','.#.##..','.###+#.','#+#####','#######']});
 Object.assign(PCOL,{dmg:['#fb7185','#ffe4e6'],ruin:['#a8a29e','#f5f5f4']});
-const HIT={meteor:'a meteor shower',ice:'an ice crack',erupt:'an eruption'};
+const HIT={meteor:'meteors',ice:'an icequake',erupt:'an eruption'};
+// a damaged building shows it: dark cracks over the sprite, grey smoke rising from the roof, now and then a spark (under the badges)
+function drawDamage(pi){const p=S.pl[pi];for(const i of bldList()){const g=p.grid[i];if(!g||!g.dmg||g.ruin)continue;const sp=SPR[g.t];if(!sp)continue;const[x,y]=tileXY(i),X=x*TS,b=TOP+y*TS+TS,top=b-sp.height,h=sp.height,n=g.id||i;
+ for(let c=0;c<2;c++){let cx=X+8*U+((n*7+c*9)%12)*U,cy=Math.max(top,b-h*.75)+c*5*U;for(let k=0;k<4;k++){const dx=(k%2?1:-1)*U;R_(Math.round(cx),Math.round(cy),U,U,'rgba(25,14,16,.9)');R_(Math.round(cx+dx),Math.round(cy+U),U,U,'rgba(25,14,16,.9)');cx+=dx;cy+=2*U}}
+ for(let q=0;q<3;q++){const t=((wt*.6+q/3+(n%7)/7)%1),sx=X+TS/2+Math.sin(t*6+n)*3*U-2*U,sy=top+2*U-t*14*U,a=(1-t)*.7,z=Math.round((3+t*4)*U);R_(Math.round(sx),Math.round(sy),z,z,`rgba(70,70,82,${a.toFixed(3)})`)}
+ if(Math.sin(wt*9+n)>.93)R_(X+((n*5)%20+6)*U,Math.round(top+h*.5),U,U,'#ffd447')}}
+const _drawV41d=drawV35;drawV35=function(pi){if(pi===S.cur||pi===undefined)drawDamage(S.cur);_drawV41d(pi)};
 const _probText41=probText;
-probText=function(g,i){if(g._prob==='dmg')return[`Damaged by ${HIT[g.hit]||'a disaster'}`,'It is offline until it is repaired.'];
+probText=function(g,i){if(g._prob==='dmg')return[`Damaged by ${HIT[g.hit]||'a disaster'}: needs repair`,'It is offline (cracked and smoking) until you repair it. Repair brings it straight back.'];
  if(g._prob==='ruin')return[`Ruins of a ${B[g.t].n}`,`Destroyed by ${HIT[g.hit]||'a disaster'}. Rebuild it at level ${g.l} for half its cost, or clear the tile.`];
  return _probText41(g,i)};
 const _probFixHtml41=probFixHtml;

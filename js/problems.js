@@ -41,15 +41,15 @@ const GLY={en:['...##..','..##...','.#####.','...##..','..##...','.#.....','....
  cry:['...#...','..#+#..','.#++##.','.#+###.','.#####.','..###..','...#...']};
 const PCOL={en:['#F87171','#fde047'],jobs:['#fb923c','#fed7aa'],food:['#F87171','#fecaca'],ox:['#38BDF8','#e0f2fe'],house:['#60a5fa','#dbeafe'],cry:['#F59E0B','#fef3c7']};
 let probHits=[];                                 // where the badges were drawn: [world x, y, radius, building id]
-function drawBadge(x,y,p,big){const k=big?2:1,s=9*k,X=Math.round(x-s/2),Y=Math.round(y-s),G=GLY[p],[c,l]=PCOL[p];
+function drawBadge(x,y,p,big){const G=GLY[p],[c,l]=PCOL[p],k=big?2:1,gw=G[0].length,gh=G.length,s=(Math.max(gw,gh)+2)*k,X=Math.round(x-s/2),Y=Math.round(y-s),ox=Math.floor((Math.max(gw,gh)-gw)/2)*k,oy=Math.floor((Math.max(gw,gh)-gh)/2)*k;   // glyphs 7x7, or taller (the wrench)
  if(big){wx.globalAlpha=.35+.25*Math.sin(wt*6);R_(X-3,Y-3,s+6,s+6,c);wx.globalAlpha=1}
- R_(X,Y,s,s,C32.o);R_(X+k,Y+k,s-2*k,s-2*k,'#0B101B');R_(X+k,Y+k,s-2*k,k,c);
- for(let j=0;j<7;j++)for(let q=0;q<7;q++){const ch=G[j][q];if(ch!=='.')R_(X+k+q*k,Y+k+j*k,k,k,ch==='+'?l:c)}
+ R_(X,Y,s,s,C32.o);R_(X+k,Y+k,s-2*k,s-2*k,'#0B101B');if(gw<=7)R_(X+k,Y+k,s-2*k,k,c);else{R_(X,Y,s,k,c);R_(X,Y+s-k,s,k,c);R_(X,Y,k,s,c);R_(X+s-k,Y,k,s,c)}   // the wrench gets a coloured frame: a top stripe over it read as a "7"
+ for(let j=0;j<gh;j++)for(let q=0;q<gw;q++){const ch=G[j][q];if(ch!=='.')R_(X+k+ox+q*k,Y+k+oy+j*k,k,k,ch==='+'?l:c)}
  R_(X+s/2-k,Y+s,2*k,k,C32.o)}
 const _drawV37=drawV35;
 drawV35=function(pi){_drawV37(pi);probHits=[];
  for(const id in IX){const e=IX[id];if(e.pi!==pi||!e.g._badge)continue;const g=e.g,[x,y]=tileXY(e.i),sp=SPR[g.t],dy=TOP+y*TS+TS-sp.height,big=probNewest[pi+':'+g._prob]===g.id;
-  const s=big?18:9,X0=x*TS+TS-s-4,Y0=TOP+y*TS+5+Math.round(Math.sin(wt*3+g.id)*1.5);drawBadge(X0+s/2,Y0+s,g._prob,big);probHits.push([X0+s/2,Y0+s/2,big?11:7,g.id])}
+  const s=(big?2:1)*(GLY[g._prob]?Math.max(GLY[g._prob][0].length,GLY[g._prob].length)+2:9),X0=x*TS+TS-s-4,Y0=TOP+y*TS+5+Math.round(Math.sin(wt*3+g.id)*1.5);drawBadge(X0+s/2,Y0+s,g._prob,big);probHits.push([X0+s/2,Y0+s/2,big?11:7,g.id])}
  placeLabel()};
 // a darker copy of each sprite, laid over buildings without power
 const DIM={};

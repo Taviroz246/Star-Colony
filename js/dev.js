@@ -157,6 +157,7 @@ const LABS={
    s.pl[0].grid[m]={t:'merge',l:1,dis:0};const ins=[];for(let k=0;k<4;k++){const j=devNear(0,m);if(j===undefined)break;s.pl[0].grid[j]={t:'store',l:3,dis:0,st:300};ins.push(j)}const o=devNear(0,m);
    if(o!==undefined)s.pl[0].grid[o]={t:'store',l:3,dis:0,st:0};reindex();for(const j of ins)s.beams.push({f:s.pl[0].grid[j].id,t:s.pl[0].grid[m].id});if(o!==undefined)s.beams.push({f:s.pl[0].grid[m].id,t:s.pl[0].grid[o].id});return s}],
  meteor:['Events','Meteor shower hits now','About 3 s after you start, a meteor shower lands on Luna\'s busiest spot, close up: meteors fall with fiery trails, then a flash, a ring, a short shake, scorch marks and the damage badges',()=>devStarCity(),()=>labDisaster(3,true)],
+ damaged:['Events','Damaged buildings','Three buildings on Luna were just hit by meteors, close up: each is cracked and smoking with a wrench badge. Tap a badge: Damaged by meteors: needs repair, with a Repair button',()=>devStarCity(),()=>labDamaged()],
  dz:['Events','A disaster about to hit','About 10 s after you start: a red zone on Luna\'s busiest spot and a countdown; move buildings off it, or repair them after (badges)',()=>devStarCity(),()=>labDisaster()],
  vis:['Events','A visitor with a request','A trader arrives (Goals shows "!"): tap them, Accept; the request shows in Track and pays out when you have the amount',()=>devStarCity(),()=>devVisitor('trader','req')],
  ...Object.fromEntries((typeof GAMES!=='undefined'?Object.keys(GAMES):[]).map(g=>['mg_'+g,['Mini-games','Mini-game: '+GAMES[g].n,'It opens straight away: intro card, countdown, play, results with a medal and the reward',()=>GAMES[g].st>=3?devMetropolis():devStarCity(),()=>mgOpen(g)]])),
@@ -197,6 +198,10 @@ function labPage(){const G={};for(const[k,v]of Object.entries(LABS))(G[v[0]]=G[v
  <div class="row2">${LAB_ON?'<button class="btn red" id="labLeave">Leave the lab</button>':''}<button class="btn" data-close>Close</button></div>`);
  document.querySelectorAll('[data-lab]').forEach(b=>b.onclick=()=>labLoad(b.dataset.lab));const lv=$('labLeave');if(lv)lv.onclick=labLeave}
 function labLeave(){save=()=>{};location.href=labURL(false)}
+// three buildings on Luna's busiest spot damaged by meteors, close up
+function labDamaged(){let best=null,bn=-1;S.pl[0].grid.forEach((g,i)=>{if(!g)return;const n=around(0,i,1).filter(j=>S.pl[0].grid[j]).length;if(n>bn){bn=n;best=i}});
+ S.cur=0;renderAll();around(0,best,1).filter(j=>S.pl[0].grid[j]&&!B[S.pl[0].grid[j].t].wonder).slice(0,3).forEach(j=>{const g=S.pl[0].grid[j];g.dmg=1;g.hit='meteor';g.dis=1});
+ const[x,y]=tileXY(best);view.cx=x*TS+TS/2;view.cy=TOP+y*TS;const L=zoomSteps();view.z=L[L.length-1];clampView();if(typeof probScan==='function')probScan()}
 // the disaster scenario: once the game has started, a meteor shower warning hits Luna's busiest spot in 10 s
 function labDisaster(sec=10,close=false){let best=null,bn=-1;S.pl[0].grid.forEach((g,i)=>{if(!g)return;const n=around(0,i,1).filter(j=>S.pl[0].grid[j]).length;if(n>bn){bn=n;best=i}});
  S.cur=0;renderAll();S._dz={k:'meteor',pi:0,c:best,tiles:around(0,best,1),at:S.t+10};const[x,y]=tileXY(best);view.cx=x*TS+TS/2;view.cy=TOP+y*TS;clampView();dzBanner()}
