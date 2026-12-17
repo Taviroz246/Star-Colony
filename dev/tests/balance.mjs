@@ -8,7 +8,7 @@ const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? +args[
 const sopt = k => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : '' };
 const JS = sopt('js');   // --js file: code run in the page before the bot starts (to try balance changes without editing the game)
 const profs = args.slice(2).filter((a, i, A) => !a.startsWith('--') && !(i > 0 && A[i - 1].startsWith('--')));
-const HOURS = opt('hours', 30), SEED = opt('seed', 7), DT = opt('dt', .5), STALL = opt('stall', 1), FROM = sopt('from') || '';   // --from 'js expression': start from that state (e.g. a dev save) instead of a new game   // --stall N: stop after N h of play with no goal done
+const HOURS = opt('hours', 30), SEED = opt('seed', 7), DT = opt('dt', .5), STALL = opt('stall', 1), FROM = sopt('fromfile') ? 'JSON.parse(' + JSON.stringify(fs.readFileSync(sopt('fromfile'), 'utf8')) + ')' : (sopt('from') || '');   // --fromfile out/x/active-save.json: carry on from a saved game   // --from 'js expression': start from that state (e.g. a dev save) instead of a new game   // --stall N: stop after N h of play with no goal done
 fs.mkdirSync(OUT, { recursive: true });
 const brain = fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1')), 'bot', 'brain.js'), 'utf8');
 const { srv, url } = await serve(G); const b = await browser();

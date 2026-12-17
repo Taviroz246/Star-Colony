@@ -250,8 +250,8 @@ function minerals(){for(const t of['quant','harv','drill','mine'])if(homeFor(t)!
 // ---------- one look at the colony ----------
 function look(){acts=0;keep=0;const{c,L}=wants();const has=k=>L.some(x=>x[0]===k),more=()=>acts<P0.acts;
  // disasters: repair what can be repaired
- if(window.__SC.dz){const D=window.__SC.dz,res=(want().parts.circ||0)+(goalParts().circ||0);for(const pi of col())for(const e of D.damagedOn(pi)){const g=S.pl[pi].grid[e.i];if(!g)continue;g._bd=g._bd||S.t;
-   const rc=D.repairCost(g);if(rc.circ&&S.circ-rc.circ<res&&g.t!=='orb'){if(S.t-g._bd>180&&!B[g.t].wonder&&(B[g.t].cost.cr||0)<S.cr*.05){S.pl[pi].grid[e.i]=null;did(`pull down damaged ${B[g.t].n} on ${PLANETS[pi].n} (Circuits kept for goals)`);stuck.repairCirc=(stuck.repairCirc||0)+1}continue}
+ if(window.__SC.dz){const D=window.__SC.dz,res=(want().parts.circ||0)+(goalParts().circ||0);for(const pi of col())for(const e of [...D.damagedOn(pi),...S.pl[pi].grid.map((g,i)=>g&&g.ruin?{i}:null).filter(Boolean)]){const g=S.pl[pi].grid[e.i];if(!g)continue;g._bd=g._bd||S.t;
+   const rc=D.repairCost(g);if(rc.circ&&S.circ-rc.circ<res&&g.t!=='orb'&&!g.ruin){if(S.t-g._bd>180&&!B[g.t].wonder&&(B[g.t].cost.cr||0)<S.cr*.05){S.pl[pi].grid[e.i]=null;did(`pull down damaged ${B[g.t].n} on ${PLANETS[pi].n} (Circuits kept for goals)`);stuck.repairCirc=(stuck.repairCirc||0)+1}continue}
    if(D.fixBuilding(e.i,pi,true)){did(`repair ${B[g.t].n} on ${PLANETS[pi].n}`);delete g._bd}else if(S.t-g._bd>180&&!B[g.t].wonder){const d=B[g.t];for(const k in d.cost)if(k==='cr'||k==='mi')S[k]+=d.cost[k]*.5;S.pl[pi].grid[e.i]=null;did(`demolish damaged ${d.n} on ${PLANETS[pi].n}`)}
    if(!more())return}}
  // a random-event window: the merchant's offer, the pirates
