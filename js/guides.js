@@ -1,7 +1,7 @@
 // Star Colony 3.5 Stage 7: guide pacing (Boss, 17 Dec 2026: "never several new systems in a few minutes; each guide waits until
 // the player actually meets the feature").
 // - Guides that introduce a system wait until the player meets it: the current goal asks for it, or the player picked that
-//   building in the build bar (or, for the Shield, a second disaster hit). Goals come one at a time, so these come one at a time.
+//   building in the build bar. Goals come one at a time, so these come one at a time.
 // - Between two guides on different systems: at least TUT_SYS_GAP seconds of play (js/v35.js). Urgent guides (something is
 //   happening right now: a disaster warning, a visitor, the away report, exploring, arriving on a world, the first beam) keep
 //   the short gap.
@@ -11,7 +11,7 @@ for(const id of TUT_URGENT)if(TUTS[id])TUTS[id].urgent=true;
 const tutMeet=(id,f)=>{const T=TUTS[id];if(!T)return;const w=T.when;T.when=()=>w()&&f()};
 tutMeet('refinery',()=>goalHas('Refinery')||sel==='refin');
 tutMeet('fabricator',()=>goalHas('Fabricator')||sel==='fab');
-tutMeet('shield',()=>goalHas('Shield')||sel==='shield'||(S.dzN||0)>=2);
+tutMeet('shield',()=>goalHas('Shield')||sel==='shield');
 tutMeet('orbital',()=>goalHas('Orbital Relay')||sel==='orb');
 tutMeet('district',()=>goalHas('district')||(S.mis>=GOALS.findIndex(g=>/district/.test(g[0]))&&GOALS.some(g=>/district/.test(g[0]))));
 tutMeet('boost',()=>goalHas('Planet Boost')||S.mis>GOALS.findIndex(g=>/Planet Boost/.test(g[0])));

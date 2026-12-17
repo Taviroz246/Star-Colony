@@ -290,9 +290,9 @@ requestAnimationFrame(tutFrame);
 let calmSince=0;
 // One guide at a time, and a pause of TUT_GAP seconds of play (not paused, no window open) after each: guides that
 // come up meanwhile wait in a queue, in the order they came up, and each shows when its turn comes and it still applies.
-// TUT_SYS_GAP: guides on a new system wait 3 minutes of play after the last guide (js/guides.js).
+// TUT_SYS_GAP: guides on a new system wait 5 minutes of play after the last guide (js/guides.js).
 // window.__SC.tutGap: test hook (dev/tests/s2lib.mjs sets 0).
-const TUT_GAP=20,TUT_SYS_GAP=180;let tutQ=[],tutPlay=0,tutEndAt=-1e9;
+const TUT_GAP=20,TUT_SYS_GAP=300;let tutQ=[],tutPlay=0,tutEndAt=-1e9;
 setInterval(()=>{if(modalOpen()||!started)calmSince=performance.now();else if(!paused&&!tut)tutPlay+=.5;if(!started||!S||!S.tut)return;
  for(const id in TUTS)if(!S.tut[id]&&!tutQ.includes(id)&&TUTS[id].when())tutQ.push(id);tutQ=tutQ.filter(id=>!S.tut[id]);
  if(tut||performance.now()-calmSince<1500||!P().col||$('start').style.display!=='none')return;
