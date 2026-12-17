@@ -6,7 +6,7 @@
 
 // ---------- crystals and deposits ----------
 const FEED={0:'lab',1:'factory',2:'oxy',3:'drill',4:'reactor',5:'farm'};   // planet -> the building its crystal feeds
-const DEP_MAX=300,DEP_REGEN=.05,PULSE=3,FEED_USE=.2,FED_BONUS=1.25,BEAM_EN=.5;
+const DEP_MAX=300,DEP_REGEN=.08,PULSE=3,FEED_USE=.2,FED_BONUS=1.25,BEAM_EN=.5;
 // Deposits live in full-map coordinates (the 20x20 map). A map of size n sits at offset (20-n)/2 inside it, which is
 // how expandEven grows it, so deposits stay under their buildings when the map expands.
 const mapOff=n=>(MW-n)/2;
@@ -23,6 +23,10 @@ const DEPOS=PLANETS.map((_,pi)=>{const old=new Set();
 function depKey(pi,x,y){const o=mapOff(S.pl[pi].size),k=(x+o)+','+(y+o);return DEPOS[pi].has(k)?k:null}
 function isDepo(pi,x,y){return !!depKey(pi,x,y)}
 const depOfTile=(pi,i)=>{const[x,y]=tileXY(i);return depKey(pi,x,y)};
+// a deposit refills faster under an upgraded Extractor, by its level's output multiplier (LM: x1.8 at level 2, x2.8 at 3),
+// so credits buy crystal flow; DM['pi:key'] = the level of the miner on it (from the last mineTick's pass, not saved)
+let DM={},DMn={};const depRegen=(pi,k)=>DEP_REGEN*(LM[DM[pi+':'+k]]||1);
+const fmtR=v=>(Math.round(v*100)/100).toString();
 const depMax=pi=>DEP_MAX*(pi===6?2:1);                                      // Ceres deposits hold twice as much
 const depAmt=(pi,k)=>{if(k[0]==='R')return rdAmt(pi,k)/rdMax(pi,k)*depMax(pi);   // a rare deposit: its share, for the gauge (js/rare.js)
  const d=S.pl[pi].dep||(S.pl[pi].dep={});return d[k]===undefined?depMax(pi):d[k]};
@@ -69,9 +73,9 @@ function lunaSync(){const st=[];S.pl[0].grid.forEach(g=>{if(g&&g.t==='store'){g.
 function mineTick(dt,w,r){
  reindex();lunaSync();
  S.beams=S.beams.filter(b=>IX[b.f]&&IX[b.t]);                              // demolished ends
- S.pl.forEach((p,pi)=>{if(!p.col)return;const d=p.dep||(p.dep={});for(const k in d){d[k]+=DEP_REGEN*dt;if(d[k]>=depMax(pi))delete d[k]}});
+ S.pl.forEach((p,pi)=>{if(!p.col)return;const d=p.dep||(p.dep={});for(const k in d){d[k]+=depRegen(pi,k)*dt;if(d[k]>=depMax(pi))delete d[k]}});
  each((g,pi,i)=>{g._idle='';
-  if(isMiner(g)){if(g.dis>0)return;const k=depOfTile(pi,i);if(!k){g._idle='Not on a crystal deposit';return}if(k[0]==='R'){rareMine(g,pi,k,w,r,dt);return}   // a rare deposit (js/rare.js)
+  if(isMiner(g)){const k=depOfTile(pi,i);if(k&&k[0]!=='R')DMn[pi+':'+k]=Math.max(DMn[pi+':'+k]||0,g.l);if(g.dis>0)return;if(!k){g._idle='Not on a crystal deposit';return}if(k[0]==='R'){rareMine(g,pi,k,w,r,dt);return}   // a rare deposit (js/rare.js)
    g.buf=g.buf||0;const cap=bufCap(g);
    if(g.buf>=cap-1e-6){g._idle=outsOf(g.id).length?'Its beams can\'t take more':'Full: link a beam to move its crystals';g._rate=0;return}
    const d=B[g.t],want=d.mine*LM[g.l]*w*(d.en<0?r:1)*kmod(pi,crystalOf(pi))*(1+(S.netb||0))*(g._xm||1)*(g._adj||1)*dt,amt=depAmt(pi,k),got=Math.max(0,Math.min(want,amt,cap-g.buf));
@@ -81,7 +85,7 @@ function mineTick(dt,w,r){
   if(g.t==='merge'&&g.dis<=0){if(!outsOf(g.id).length&&(g.buf||0)>0)g._idle='Full: link a beam to move its crystals';else if(g._weak)g._idle='Its output beam is too weak for what comes in: upgrade the beam'}
   if(isStore(g)&&(g.st||0)>=stCap(g)-.5&&(S.pl[pi]._loss||0)>.01)g._idle='Full: new crystals are lost'});
  pulseT+=dt;if(pulseT>=PULSE){pulseT-=PULSE;pulse()}
- lunaSync()}
+ DM=DMn;DMn={};lunaSync()}
 // one pulse: every source sends along its beams. Sources that hold stock (Storage) send only what fits; the others
 // send their whole share and what doesn't fit is lost. Shares are equal (round-robin); a Splitter set to "fill in
 // order" fills its beams one after another instead.
@@ -207,7 +211,7 @@ openTile=function(i){_openTile35(i);const p=P(),g=p.grid[i];if(!g)return;reindex
  const mv=$('tMove');if(mv)mv.closest('.row2').insertAdjacentHTML('beforebegin',h);bind35(g,i)};
 function panel35(g,i){const pi=S.cur,u=crystalOf(pi),d=B[g.t],L=[];let h='';
  const line=(icon,t)=>L.push(`<div>${ic(icon)}<span>${t}</span></div>`);
- if(isMiner(g)){const k=depOfTile(pi,i);if(k&&k[0]==='R')rareLines(g,pi,k,line);else{if(k)line(u,`Deposit ${fmt(depAmt(pi,k))} / ${depMax(pi)} · refills ${DEP_REGEN}/s`);
+ if(isMiner(g)){const k=depOfTile(pi,i);if(k&&k[0]==='R')rareLines(g,pi,k,line);else{if(k)line(u,`Deposit ${fmt(depAmt(pi,k))} / ${depMax(pi)} · refills ${fmtR(depRegen(pi,k))}/s${g.l<3?` (level ${g.l+1}: ${fmtR(DEP_REGEN*LM[g.l+1])}/s)`:''}`);
   line(u,`Mining ${(g._rate||0).toFixed(2)}/s · holds ${fmt(g.buf||0)} / ${bufCap(g)}`)}}
  if(isStore(g)){line(u,`Holds ${fmt(g.st||0)} / ${fmt(stCap(g))} ${RN[u]}`);
   line(pi===0?'lq':'rocket',pi===0?'Luna\'s Storages are your Lunar Quartz total':countOn(pi,'cargo')?'Cargo Ports ship it home':'Build a Cargo Port to ship it home');
@@ -322,3 +326,20 @@ renderRes=function(){_renderRes35();let cap=0,n=0;S.pl[0].grid.forEach(g=>{if(g&
  $('res').insertAdjacentHTML('beforeend',card('lq',fmt(S.lq),sub,full||!n?'neg':r>.01?'pos':'mut'));$('res').classList.add('r9');
  const u=document.querySelector('#uniq [data-k="lq"]');if(u)u.remove()};
 window.__SC.v35={get tutQ(){return tutQ},get tutPlay(){return tutPlay},TUT_GAP,sellCrystal,SELL,get IX(){return IX},reindex,pulse,beamStart,beamPick,tutStart,get tut(){return tut},get beamMode(){return beamMode},DEPOS,FEED};
+
+// ---------- the crystal trader (Boss, 17 Dec 2026): an emergency valve, not a shop ----------
+// From Star City, now and then (at most once every 40 minutes) a trader sells one batch of one world's crystal for a high
+// price (TRADER_X times what a Trade Hub pays). It arrives in that world's Storages, only what fits, so the batch is
+// sized to their free room. Mining and beams stay the main source. Saved: S.trT (when the last offer came).
+const TRADER_GAP=2400,TRADER_X=40;let trLast=null;
+function traderPick(){const L=[];S.pl.forEach((p,pi)=>{const u=crystalOf(pi);if(!p.col||!u||!SELL[u])return;let room=0;
+  p.grid.forEach(g=>{if(g&&g.t==='store')room+=Math.max(0,stCap(g)-(g.st||0))});const n=Math.floor(Math.min(room,60+40*S.stage)/10)*10;if(n>=30)L.push({pi,u,n})});
+ if(!L.length)return null;const o=L[Math.floor(Math.random()*L.length)];o.price=Math.round(o.n*SELL[o.u]*TRADER_X);return o}
+function traderGive(pi,n){if(pi===0){S.lq+=n;lunaSync();return}
+ for(const g of S.pl[pi].grid){if(n<=0)break;if(!g||g.t!=='store')continue;const a=Math.min(n,Math.max(0,stCap(g)-(g.st||0)));g.st=(g.st||0)+a;n-=a}}
+function crystalTrader(force){if(!force&&(S.stage<3||S.t-(S.trT||0)<TRADER_GAP))return 0;const o=traderPick();if(!o)return 0;S.trT=S.t;trLast=o;sfx('good');
+ modal(`<h2>${ic(o.u)} Crystal Trader</h2><p>A trader offers <b>${fmt(o.n)} ${RN[o.u]}</b> for <b>${fmt(o.price)} credits</b>, delivered into your Storages on ${PLANETS[o.pi].n}.</p><p style="font-size:12px;color:#94A3B8">A rare chance, and a steep price: your Extractors and beams are the way to get crystals.</p><div class="row2"><button class="btn g" id="eC">Buy</button><button class="btn" data-close>No thanks</button></div>`);
+ $('eC').onclick=()=>{if(S.cr<o.price){sfx('err');toast('Not enough credits');return}S.cr-=o.price;traderGive(o.pi,o.n);sfx('coin');toast(`<b>${fmt(o.n)} ${RN[o.u]}</b> delivered on ${PLANETS[o.pi].n}`);closeModal();renderRes();save()};return 1}
+EVENTS.push({w:2,f:()=>crystalTrader()});
+window.__SC.trader={crystalTrader,traderPick,TRADER_GAP,TRADER_X,get last(){return trLast}};
+window.__SC.depRegen=depRegen;

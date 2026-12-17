@@ -30,13 +30,20 @@ for (const dev of devs) {
     const pre = await p.evaluate(() => ({ bar: !!document.getElementById('labbar'), key: SAVE_KEY, arch: ARCH_KEY }));
     await p.evaluate(() => { window.__intro.t = 10; document.getElementById('bStart').click() }); await p.waitForTimeout(id === 'merge' ? 7500 : 2600);
     const st = await p.evaluate(() => ({ t: S.t, stage: S.stage, cur: S.cur, modal: document.getElementById('modal').style.display === 'flex' ? document.querySelector('#mbox h2')?.textContent : '', mg: !!window.__SC.mg.st, dz: !!S._dz, vis: !!S.vis, gate: S.gate && S.gate.stage, gon: S.gate && S.gate.on,
-      weak: (() => { let w = false; S.pl[0].grid.forEach(g => { if (g && g.t === 'merge' && g._weak) w = true }); return w })(), arch: !!localStorage.getItem('sclab_save_31'), skipped: window.__SC.ch.goalSkipped ? GOALS.filter((m, i) => window.__SC.ch.goalSkipped(i)).length : -1, chap: S.chap, ch: window.__SC.ch.chNow() }));
+      weak: (() => { let w = false; S.pl[0].grid.forEach(g => { if (g && g.t === 'merge' && g._weak) w = true }); return w })(), arch: !!localStorage.getItem('sclab_save_31'), skipped: window.__SC.ch.goalSkipped ? GOALS.filter((m, i) => window.__SC.ch.goalSkipped(i)).length : -1, chap: S.chap, ch: window.__SC.ch.chNow(), lq: S.lq,
+      rf: (() => { const L = []; S.pl[0].grid.forEach((g, i) => { if (g && g.t === 'ext') { const [x, y] = tileXY(i); L.push(+window.__SC.depRegen(0, depKey(0, x, y)).toFixed(3)) } }); return L.sort() })() }));
     await p.screenshot({ path: `${out}/${dev}-${id}.png` });
     const want = { ch1: st.modal && /Welcome|What's new/i.test(st.modal), ch2: st.stage === 2, ch3: st.stage === 3, ch4: st.stage === 4, ch5: st.stage === 5, open: S => true, venus: st.cur === 7, merge: st.weak, dz: true, vis: st.vis, gate: st.gate === 3 && st.gon,
-      away: /While you were away/.test(st.modal || ''), arch: st.arch && st.t < 5, skip: st.skipped === 5 }[id];
+      away: /While you were away/.test(st.modal || ''), arch: st.arch && st.t < 5, skip: st.skipped === 5,
+      refill: st.rf.includes(0.08) && st.rf.includes(0.224), trader: /Crystal Trader/.test(st.modal || ''), gatelq: st.gate === 0 && st.gon && st.lq >= 100 }[id];
     const chOk = !/^ch[2-5]$/.test(id) || st.chap >= st.ch - 1;
     const mgOk = !id.startsWith('mg_') || st.mg;
     check(dev, `Lab "${id}": opens in the lab save with its bar, no page errors${want !== undefined ? ', its situation is set up' : ''}`, pre.bar && pre.key === 'sclab_save' && pre.arch === 'sclab_save_31' && (want === undefined || !!want) && chOk && mgOk && p.errs.length === 0, JSON.stringify({ pre, st, errs: p.errs.slice(0, 3) }));
+    if (id === 'trader') { const r = await p.evaluate(() => { const o = window.__SC.trader.last, cr = S.cr, st = PLANETS.map((q, pi) => S.pl[pi].grid.reduce((a, g) => a + (g && g.t === 'store' ? g.st || 0 : 0), 0)); document.getElementById('eC').click();
+        const st2 = S.pl[o.pi].grid.reduce((a, g) => a + (g && g.t === 'store' ? g.st || 0 : 0), 0); return { o, paid: cr - S.cr, got: st2 - st[o.pi], again: window.__SC.trader.crystalTrader() } });
+      check(dev, 'Lab "trader": Buy takes the price and puts the batch into that world\'s Storages; no second offer within 40 min', r.paid === r.o.price && Math.abs(r.got - r.o.n) < 1 && r.o.price >= r.o.n * 3 * 40 && r.again === 0, JSON.stringify(r)) }
+    if (id === 'gatelq') { const r = await p.evaluate(() => { const lq = S.lq; window.__SC.gate.gateWindow(); const b = document.getElementById('gTake'), txt = b && b.textContent; modalAt = -1e9; b && b.click(); return { lq, txt, got: S.gate.got.lq || 0, left: S.lq, need: window.__SC.gate.GATE_STAGES[0].need.lq } });
+      check(dev, 'Lab "gatelq": Foundation needs 500 Lunar Quartz; "Take from Storage" moves Luna\'s stock into the Gate', r.need === 500 && /Take/.test(r.txt || '') && Math.abs(r.got - Math.min(500, Math.floor(r.lq))) < 1 && r.left < r.lq, JSON.stringify(r)) }
     if (id === 'dz') { await p.waitForTimeout(1500); check(dev, 'Lab "dz": the disaster warning is running', await p.evaluate(() => !!S._dz && S._dz.at > S.t), '') }
     if (id.startsWith('mg_')) await p.evaluate(() => window.__SC.mg.mgEnd && window.__SC.mg.mgEnd(true));
     if (/^ch[2-5]$/.test(id)) { await p.evaluate(() => closeModal()); await p.waitForTimeout(2200); const c = await p.evaluate(() => document.querySelector('#mbox h2')?.textContent || ''); check(dev, `Lab "${id}": the chapter card shows`, /Chapter \d/.test(c), c) }

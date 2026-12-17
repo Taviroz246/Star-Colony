@@ -12,7 +12,7 @@
 //           (40 min on, then 3 h away: the game's own "While you were away" catch-up, which counts up to 2 h)
 // Everything is game time (S.t) at 1x speed. Play time = time with the game open.
 (()=>{
-const BOT={};let P0,nextLook=0,play=0,sessT=0,busyUntil=0,log=[],ms=[],snaps=[],stuck={},lastSnap=-1e9;
+const BOT={dt:.1,perf:{tick:0,look:0,other:0}};const now=()=>performance.now();let P0,nextLook=0,play=0,sessT=0,busyUntil=0,log=[],ms=[],snaps=[],stuck={},lastSnap=-1e9;
 const PROF={
  active:{look:8,acts:1,hap:60,upg:true,games:true,beamUp:true,sess:0,away:0,react:1},
  casual:{look:20,acts:1,hap:40,upg:false,games:false,beamUp:false,sess:2400,away:10800,react:.6}};
@@ -89,19 +89,24 @@ function colonizeNext(){const pi=PLANETS.map((p,i)=>i).filter(i=>!S.pl[i].col&&S
 function demolishOne(pi){let best=null,bv=1e9;for(const i of blds(pi)){const g=S.pl[pi].grid[i];if(!['stall','solar','hab','park','mine'].includes(g.t))continue;const v=(B[g.t].cost.cr||0)*LM[g.l];if(v<bv){bv=v;best=i}}
  if(best===null)return false;const g=S.pl[pi].grid[best],d=B[g.t];for(const k in d.cost)if(k==='cr'||k==='mi')S[k]+=d.cost[k]*.5;S.pl[pi].grid[best]=null;did(`demolish ${d.n} on ${PLANETS[pi].n}`);return true}
 // more room: expand the world where it is cheapest (not Venus or Proxima b)
-function room(){const L=col().filter(pi=>pi!==7&&pi!==8&&expCost(pi)!==null).sort((a,b)=>expCost(a)-expCost(b));if(!L.length){stuck.room=(stuck.room||0)+1;return false}return expand(L[0])}
+// a beam from a Storage into a Research Lab (feeding, +25%): a beam a full Luna still has room for
+function feedLab(){reindex();const L=blds(0,'lab').filter(j=>!S.beams.some(b=>b.t===S.pl[0].grid[j].id));for(const j of L)if(feed(0,j))return true;return false}
+function room(){const L=col().filter(pi=>pi!==7&&pi!==8&&expCost(pi)!==null).sort((a,b)=>expCost(a)-expCost(b));if(!L.length){stuck.room=(stuck.room||0)+1;return colonizeNext()}return expand(L[0])}
 function put(t,res=3){let pi=homeFor(t,res);if(pi===null&&(room()||colonizeNext()))pi=homeFor(t,res);
  if(pi===null&&res===0&&canBuild(t,0)&&afford(t,0)&&demolishOne(0))pi=homeFor(t,0);if(pi===null)return null;return build(t,pi)}
 const put0=t=>put(t,0);
 // food, oxygen, power, homes, jobs: upgrade an existing one when that is cheaper per unit, else build
-function grow(kind,crit){const T={food:['terra','farm'],oxy:['terra','oxy'],house:['ring','spire','arc','hab'],power:['anti','reactor','solar'],jobs:['gex','port','factory','market','stall'],minerals:['quant','harv','drill','mine']}[kind].filter(t=>!(t==='factory'&&(S.rates.mi||0)<5));
- const per={terra:35,farm:3,oxy:3,ring:600,spire:200,arc:60,hab:10,anti:250,reactor:25,solar:5,gex:14,port:10,factory:6,market:3,stall:2,quant:60,harv:15,drill:4,mine:1.2};
+function grow(kind,crit){const T={food:['terra','farm'],oxy:['terra','oxy'],house:['ring','spire','arc','hab'],power:['anti','reactor','solar'],jobs:['gex','qins','uni','port','med','factory','market','stall'],minerals:['quant','harv','drill','mine']}[kind].filter(t=>B[t]&&!(t==='factory'&&(S.rates.mi||0)<5)&&!(kind==='jobs'&&B[t].hap<0&&S.hap<P0.hap));   // a player who watches happiness skips the gloomy job buildings
+ const per={terra:35,farm:3,oxy:3,ring:600,spire:200,arc:60,hab:10,anti:250,reactor:25,solar:5,gex:14,qins:12,uni:8,med:3,port:10,factory:6,market:3,stall:2,quant:60,harv:15,drill:4,mine:1.2};
  // best value: units per credit (parts count as 100 credits each, rare crystals as 20)
  const val=c=>Object.entries(c).reduce((a,[k,v])=>a+v*(k==='cr'?1:k==='mi'?2:['circ','hull','cryo'].includes(k)?150:20),0);
  const tile=pi=>freeN(pi)<10?300*(S.stage+1):20;
- const cand=[];for(const t of T){const pi=homeFor(t);if(pi===null)continue;if(t==='anti'&&S.he<300)continue;if(t==='solar'&&S.stage>=3)continue;cand.push({t,pi,v:per[t]/(val(costOf(t,pi))+tile(pi)),c:costOf(t,pi)})}
- if(P0.upg||homeFor(T[T.length-1])===null)for(const pi of col())for(const i of blds(pi)){const g=S.pl[pi].grid[i];if(!T.includes(g.t)||g.l>=3||g.dmg||g.ruin)continue;const uc=upCost(B[g.t],g.l);cand.push({up:[pi,i],v:per[g.t]*(LM[g.l+1]-LM[g.l])/val(uc),c:uc})}
- cand.sort((a,b)=>b.v-a.v);for(const k of cand.slice(0,3)){if(!(crit?canPay(k.c):spare(k.c)))continue;if(k.up?upgrade(...k.up):build(k.t,k.pi)!==null)return true}
+ // with credits to spare (cost under 2% of them) a player picks by what one tap gives, not by price
+ const W=want().parts,gp=goalParts(),okParts=c=>['circ','hull','cryo'].every(k=>!c[k]||S[k]-c[k]>=(W[k]||0)+(gp[k]||0));
+ const V=(u,c,pi)=>!['circ','hull','cryo'].some(k=>c[k])&&val(c)<S.cr*.02?1e6+u-(pi!==undefined&&freeN(pi)<10?u*.5:0):u/(val(c)+(pi!==undefined?tile(pi):0));
+ const cand=[];for(const t of T){const pi=homeFor(t);if(pi===null)continue;if(t==='anti'&&S.he<300)continue;if(t==='solar'&&S.stage>=3)continue;cand.push({t,pi,v:V(per[t],costOf(t,pi),pi),c:costOf(t,pi)})}
+ if(P0.upg||homeFor(T[T.length-1])===null)for(const pi of col())for(const i of blds(pi)){const g=S.pl[pi].grid[i];if(!T.includes(g.t)||g.l>=3||g.dmg||g.ruin)continue;const uc=upCost(B[g.t],g.l);cand.push({up:[pi,i],v:V(per[g.t]*(LM[g.l+1]-LM[g.l]),uc),c:uc})}
+ cand.sort((a,b)=>b.v-a.v);for(const k of cand.filter(k=>okParts(k.c)).slice(0,8)){if(!(crit?canPay(k.c):spare(k.c)))continue;if(k.up?upgrade(...k.up):build(k.t,k.pi)!==null)return true}
  if(!cand.length)return room();// no room: expand; nothing affordable: wait (saving), but count it
  stuck[kind]=(stuck[kind]||0)+1;return false}
 // ---------- the current goal ----------
@@ -110,7 +115,7 @@ const GDO={
  'Build a Crystal Extractor on a deposit':()=>chain(0),'Build a Storage near your Extractor':()=>chain(0),'Link your first beam':()=>chain(0),
  'Have 3 Habitat Pods':()=>put0('hab'),'Build an Asteroid Mine':()=>put0('mine'),'Build a Research Lab':()=>put0('lab'),'Build a Core Drill':()=>put0('drill'),
  'Expand Luna to 8×8':()=>expand(0),'Build a Bio Dome Park':()=>put0('park'),'Upgrade any building to level 2':()=>{for(const t of['farm','oxy','hab','solar']){const i=blds(0,t)[0];if(i!==undefined&&upgrade(0,i))return true}},
- 'Have 3 beams running':()=>chain(0)||chain(col().find(pi=>pi&&spot(pi,{dep:true})!==null)??0),
+ 'Have 3 beams running':()=>chain(0)||feedLab()||chain(col().find(pi=>pi&&spot(pi,{dep:true})!==null)??0),
  'Build a Fusion Reactor':()=>put0('reactor'),'Scan Mars':()=>scan(1),'Colonize Mars':()=>colonize(1),'Build a Rare Metal Drill on Mars':()=>chainAdv(1),
  'Build a Cargo Port on Mars':()=>build('cargo',1),'Build a Nano Factory':()=>put0('factory'),'Reach 70% happiness':()=>hapUp(true),
  'Colonize Ceres':()=>colonize(6),'Colonize Europa':()=>colonize(2),'Build an Ice Harvester and a Cargo Port on Europa':()=>chainAdv(2)||build('cargo',2),
@@ -169,7 +174,8 @@ function bigStage(t){const at=bigAt(t);if(at===null)return bigPlace(t);const gat
  // deliveries: Lunar Quartz from a Storage on Luna; other crystals by Orbital Relay to Luna's relay, beamed in
  reindex();const g=S.pl[0].grid[at],ins=S.beams.filter(b=>b.t===g.id).map(b=>IX[b.f]&&IX[b.f].g.t);
  for(const k in st.need){if((o.got[k]||0)>=st.need[k])continue;
-  if(k==='lq'){if(!ins.includes('store')){const fp=bigFoot(t,at);let ok=false;for(const j of blds(0,'store')){const s=S.pl[0].grid[j];if(S.beams.some(b=>b.t===s.id)&&fp.some(q=>tdist(q,j)<=4)){if(outsOf(s.id).length>=linkCap(s)&&!upgrade(0,j))continue;if(link(0,j,at)){ok=true;break}}}
+  if(k==='lq'){if(gate&&S.lq>=20&&window.__SC.gate.gateTake()){closeModal();did('take Lunar Quartz from Storage into the Gate');return true}
+   if(!ins.includes('store')){const fp=bigFoot(t,at);let ok=false;for(const j of blds(0,'store')){const s=S.pl[0].grid[j];if(S.beams.some(b=>b.t===s.id)&&fp.some(q=>tdist(q,j)<=4)){if(outsOf(s.id).length>=linkCap(s)&&!upgrade(0,j))continue;if(link(0,j,at)){ok=true;break}}}
     if(!ok){const d=spot(0,{dep:true});if(d!==null){const m=build(minerFor(0),0,{at:d});if(m!==null){const s=build('store',0,{near:at,max:3.5});if(s!==null){link(0,m,s);link(0,s,at)}}}}return true}
    if(P0.beamUp){const b=S.beams.find(b=>b.t===g.id&&IX[b.f]&&IX[b.f].g.t==='store'&&(b.tier||1)<3);if(b&&canPay(tierCost(b,0))&&beamUp(b)){did('upgrade the Gate beam');return true}}continue}
   const src=PLANETS.findIndex(p=>p.u===k);if(src<0||!S.pl[src].col)continue;
@@ -210,7 +216,8 @@ function minerals(){for(const t of['quant','harv','drill','mine'])if(homeFor(t)!
 // ---------- one look at the colony ----------
 function look(){acts=0;keep=0;const{c,L}=wants();const has=k=>L.some(x=>x[0]===k),more=()=>acts<P0.acts;
  // disasters: repair what can be repaired
- if(window.__SC.dz){const D=window.__SC.dz;for(const pi of col())for(const e of D.damagedOn(pi)){const g=S.pl[pi].grid[e.i];if(!g)continue;g._bd=g._bd||S.t;
+ if(window.__SC.dz){const D=window.__SC.dz,res=(want().parts.circ||0)+(goalParts().circ||0);for(const pi of col())for(const e of D.damagedOn(pi)){const g=S.pl[pi].grid[e.i];if(!g)continue;g._bd=g._bd||S.t;
+   const rc=D.repairCost(g);if(rc.circ&&S.circ-rc.circ<res){if(S.t-g._bd>180&&!B[g.t].wonder&&(B[g.t].cost.cr||0)<S.cr*.05){S.pl[pi].grid[e.i]=null;did(`pull down damaged ${B[g.t].n} on ${PLANETS[pi].n} (Circuits kept for goals)`);stuck.repairCirc=(stuck.repairCirc||0)+1}continue}
    if(D.fixBuilding(e.i,pi,true)){did(`repair ${B[g.t].n} on ${PLANETS[pi].n}`);delete g._bd}else if(S.t-g._bd>180&&!B[g.t].wonder){const d=B[g.t];for(const k in d.cost)if(k==='cr'||k==='mi')S[k]+=d.cost[k]*.5;S.pl[pi].grid[e.i]=null;did(`demolish damaged ${d.n} on ${PLANETS[pi].n}`)}
    if(!more())return}}
  // a random-event window: the merchant's offer, the pirates
@@ -222,6 +229,7 @@ function look(){acts=0;keep=0;const{c,L}=wants();const has=k=>L.some(x=>x[0]===k
  if(!more())return;
  const g=GOALS[S.mis];if(g&&GDO[g[0]]){GDO[g[0]]();if(!more())return;const gp=goalParts();for(const k in gp)if(S[k]<gp[k]&&more())crafting(k);if(!more())return}
  if(stageStep()&&!more())return;
+ if(c.jobs<S.pop*.85&&grow('jobs')&&!more())return;
  if(has('house')&&S.pop>c.cap*.9)grow('house');if(!more())return;
  if(has('jobs'))grow('jobs');if(!more())return;
  if(S.hap<P0.hap&&hapUp())return;
@@ -249,20 +257,26 @@ function explore(){const R=window.__SC.rare,W=window.__SC.world;for(const pi of 
  return false}
 // ---------- the clock ----------
 const CH=()=>window.__SC.ch;
-function mark(){const st=S.stage,ch=CH().chNow();if(!ms.length||ms[ms.length-1].stage!==st||ms[ms.length-1].ch!==ch||ms[ms.length-1].won!==S.won)ms.push({t:S.t,play,stage:st,ch,won:S.won,mis:S.mis});
- if(S.t-lastSnap>=1800){lastSnap=S.t;const c=calc();let n=0;each(()=>n++);snaps.push({t:S.t,play,stage:S.stage,ch:CH().chNow(),pop:Math.round(S.pop),cap:Math.round(c.cap),hap:Math.round(S.hap),cr:Math.round(S.cr),crR:+(S.rates.cr||0).toFixed(1),rs:Math.round(S.rs),rsR:+(S.rates.rs||0).toFixed(2),
+// happiness terms (js/engine.js tick: 55 + parks - unemployment - power - shortage - crowding), averaged per snapshot
+let HZ={n:0,park:0,unemp:0,pow:0,short:0,crowd:0};
+function hz(){const c=S._c;if(!c)return;const r=c.enC?Math.min(1,c.enP/c.enC):1,u=c.jobs<S.pop?(S.pop-c.jobs)/Math.max(1,S.pop):0;HZ.n++;HZ.park+=c.hapB*(30/(30+S.pop*.03));HZ.unemp+=u*25;HZ.pow+=r<1?15:0;HZ.short+=(S.fo<=0||S.ox<=0)?30:0;HZ.crowd+=c.cap>0&&S.pop>c.cap*.98?5:0}
+function mark(){hz();const st=S.stage,ch=CH().chNow();if(!ms.length||ms[ms.length-1].stage!==st||ms[ms.length-1].ch!==ch||ms[ms.length-1].won!==S.won)ms.push({t:S.t,play,stage:st,ch,won:S.won,mis:S.mis});
+ if(S.t-lastSnap>=1800){lastSnap=S.t;const c=calc();let n=0;each(()=>n++);const hz=HZ.n||1,hp={parks:+(HZ.park/hz).toFixed(1),unemp:+(HZ.unemp/hz).toFixed(1),power:+(HZ.pow/hz).toFixed(1),short:+(HZ.short/hz).toFixed(1),crowd:+(HZ.crowd/hz).toFixed(1),jobs:Math.round(c.jobs),hapB:Math.round(c.hapB)};HZ={n:0,park:0,unemp:0,pow:0,short:0,crowd:0};
+ snaps.push({hp,t:S.t,play,stage:S.stage,ch:CH().chNow(),pop:Math.round(S.pop),cap:Math.round(c.cap),hap:Math.round(S.hap),cr:Math.round(S.cr),crR:+(S.rates.cr||0).toFixed(1),rs:Math.round(S.rs),rsR:+(S.rates.rs||0).toFixed(2),
   mi:Math.round(S.mi),lq:Math.round(S.lq),bld:n,beams:S.beams.length,worlds:colonized(),mis:S.mis,goal:GOALS[S.mis]?GOALS[S.mis][0]:'-',parts:[S.circ,S.hull,S.cryo].map(Math.round),rare:window.__SC.rare.RARE.map(k=>Math.round(S[k]||0)),pb:(S.pb||[]).slice(),gate:S.gate.stage,games,rep:Math.round(S.rep),jobs:Math.round(c.jobs),unemp:c.jobs<S.pop,
   enP:Math.round(c.enP),enC:Math.round(c.enC),hapB:Math.round(c.hapB)})}}
-BOT.init=(name,seed)=>{P0=PROF[name];let a=seed||1;Math.random=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
- S=newState();S.music=false;S.sfx=false;S.tut=Object.fromEntries(Object.keys(TUTS).map(k=>[k,1]));S.seen=window.GAME_VERSION;window.__SC.chQuiet=true;
+BOT.init=(name,seed,from)=>{P0=PROF[name];let a=seed||1;Math.random=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ S=from?upgradeSave(from()):newState();S.music=false;S.sfx=false;S.tut=Object.fromEntries(Object.keys(TUTS).map(k=>[k,1]));S.seen=window.GAME_VERSION;window.__SC.chQuiet=true;
  save=()=>{};window.celebOpen=celebOpen=()=>{};celebratePlanet=()=>{};started=false;closeModal();nextLook=0;play=0;sessT=0;reindex();mark()};
 // run for sec seconds of game time; the casual player leaves after each session (the away catch-up runs)
-BOT.run=sec=>{const end=S.t+sec;while(S.t<end&&!S.won){for(let k=0;k<10;k++)tick(.1);play+=1;sessT+=1;
-  if(S.t>=S.nextEv&&S.t>100){randomEvent();const m=$('modal');if(m.style.display==='flex'){const p=$('eP'),r=$('eR'),a=$('eA');if(p&&r)r.onclick();else if(a&&P0.react>.9&&S.mi<capOf('mi')*.5)a.onclick();else closeModal()}}
-  checkProgress();if(S.t>=nextLook&&S.t>=busyUntil){nextLook=S.t+P0.look*(1+(Math.random()-.5)*.4);try{look()}catch(e){say('ERROR '+e.message+' '+(e.stack||'').split('\n')[1])}}
-  mark();
+BOT.run=sec=>{const end=S.t+sec;while(S.t<end&&!S.won){let t0=now();for(let k=0,n=Math.round(1/BOT.dt);k<n;k++)tick(BOT.dt);BOT.perf.tick+=now()-t0;t0=now();play+=1;sessT+=1;
+  if(S.t>=S.nextEv&&S.t>100){randomEvent();const m=$('modal');if(m.style.display==='flex'){const p=$('eP'),r=$('eR'),a=$('eA'),cb=$('eC');if(cb){const o=window.__SC.trader.last;if(o&&S.cr>=3*o.price){cb.onclick();did(`buy ${o.n} ${RN[o.u]} from the trader for ${o.price}`)}else closeModal()}else if(p&&r)r.onclick();else if(a&&P0.react>.9&&S.mi<capOf('mi')*.5)a.onclick();else closeModal()}}
+  checkProgress();if(S.t>=nextLook&&S.t>=busyUntil){nextLook=S.t+P0.look*(1+(Math.random()-.5)*.4);const t1=now();try{look()}catch(e){say('ERROR '+e.message+' '+(e.stack||'').split('\n')[1])}BOT.perf.look+=now()-t1;t0+=now()-t1}
+  mark();BOT.perf.other+=now()-t0;
   if(P0.sess&&sessT>=P0.sess){sessT=0;const R=window.__SC.auto.offlineRun(P0.away);S.t+=P0.away;S.nextEv=S.t+60;window.__SC.auto.awayPending=null;say(`away ${P0.away/3600}h${R?'':' (nothing automated)'}`);for(const q of S.reqs)q.left=Math.max(q.left,1)}}
- return{t:S.t,play,stage:S.stage,ch:CH().chNow(),won:S.won,mis:S.mis,goal:GOALS[S.mis]?GOALS[S.mis][0]:'-',pop:Math.round(S.pop),hap:Math.round(S.hap),cr:Math.round(S.cr)}};
+ // prog: the next stage's slowest requirement, as a share (0-1)
+ const nx=STAGES[S.stage+1],prog=nx?Math.min(1,...[[S.pop,nx.pop],[S.rs,nx.rs],[colonized(),nx.pl||0],...Object.entries(nx.parts||{}).map(([k,v])=>[S[k],v])].filter(a=>a[1]>0).map(a=>a[0]/a[1])):1;
+ return{prog,t:S.t,play,stage:S.stage,ch:CH().chNow(),won:S.won,mis:S.mis,goal:GOALS[S.mis]?GOALS[S.mis][0]:'-',pop:Math.round(S.pop),hap:Math.round(S.hap),cr:Math.round(S.cr)}};
 BOT.dbg={freeN,homeFor,expCost,expand,look,wants,spot,put,build,canBuild,afford,chain,grow};
-BOT.report=()=>({ms,snaps,log:log.slice(-400),stuck,games,goalsDone:S.mis});
+BOT.report=()=>({perf:BOT.perf,ms,snaps,log:log.slice(-400),stuck,games,goalsDone:S.mis});
 window.BOT=BOT})();

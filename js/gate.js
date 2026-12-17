@@ -13,7 +13,7 @@
 // Saved: S.gate {stage (stages done, 0-5), on (the current stage is started), got {crystal: delivered}}, S.shd.
 const PROX=8,GATE_N=5;
 const GATE_STAGES=[
- {n:'Foundation',what:'A plinth and four pylons',pay:{cr:60000,circ:100},need:{lq:1000}},
+ {n:'Foundation',what:'A plinth and four pylons',pay:{cr:60000,circ:100},need:{lq:500}},
  {n:'Frame',what:'The lower half of the ring',pay:{cr:120000,hull:150},need:{rm:800,grav:600}},
  {n:'Coolant loop',what:'The full ring and its cooling pipes',pay:{cr:200000,cryo:150},need:{ice:800,sulf:500}},
  {n:'Power core',what:'Four fusion nodes on the ring',pay:{cr:300000,circ:200,hull:100},need:{he:1000,mag:800}},
@@ -94,6 +94,8 @@ function gateCheck(){const G=S.gate;if(!G.on||gateIsOpen())return;const st=GATE_
  const e=gateAt();if(e){const[x,y]=tileXY(e.i);spawn('gold',x*TS+TS,TOP+y*TS-20,24)}
  if(G.stage<GATE_N)toast(`<b>Warp Gate: ${st.n} complete!</b><br>Stage ${G.stage} of ${GATE_N} done${GATE_STAGES[G.stage].req&&!GATE_STAGES[G.stage].req()?' · '+GATE_STAGES[G.stage].reqTxt():''}`);
  checkProgress();save()}
+// Lunar Quartz can also come straight from Luna's Storages (Boss, 17 Dec 2026): the Take button moves what is there
+function gateTake(){const a=Math.min(Math.floor(S.lq),gateNeed('lq'));if(a<1){sfx('err');return 0}S.lq-=a;lunaSync();BIG.gate.got('lq',a);sfx('coin');gateCheck();renderRes();save();gateWindow();return a}
 const gateAt=()=>{let r=null;S.pl[0].grid.forEach((g,i)=>{if(g&&g.t==='gate')r={g,i}});return r};
 const gateFoot=i=>bigFoot('gate',i);
 const gateReserved=(pi,i)=>bigReserved(pi,i);
@@ -150,10 +152,11 @@ function gateWindow(){const G=S.gate,k=G.stage,st=GATE_STAGES[k],e=gateAt(),beam
   ${ok?'':`<p class="mgnote">${st.reqTxt()}</p>`}<div class="row2"><button class="btn g" id="gStart"${ok?'':' disabled'}>Start stage ${k+1}</button></div>`}
  else body=`<div class="sec">Stage ${k+1} · ${st.n} · supply lines</div>`+Object.entries(st.need).map(([c,n])=>{const got=G.got[c]||0,src=gateSrc(c);
   return`<div class="gneed"><span>${ic(c)}<b>${RN[c]}</b><span class="v">${fmt(got)} / ${fmt(n)}</span></span><div class="chbar"><i style="width:${Math.min(100,100*got/n)}%"></i></div>
-  <span class="rw">${src===0?'Beam it in from a Storage on Luna.':`Mined on ${PLANETS[src].n}: beam it into an Orbital Relay there, link it to an Orbital Relay on Luna, and beam from that relay into the Gate.`}</span></div>`}).join('')
+  <span class="rw">${src===0?`Beam it in from a Storage on Luna, or take it from your Storages now.${S.lq>=1&&got<n?`</span><div class="row2"><button class="btn g" id="gTake">Take ${fmt(Math.min(Math.floor(S.lq),n-got))} from Storage</button></div><span>`:''}`:`Mined on ${PLANETS[src].n}: beam it into an Orbital Relay there, link it to an Orbital Relay on Luna, and beam from that relay into the Gate.`}</span></div>`}).join('')
   +`<p style="font-size:12px;color:#94A3B8">${beams?`${beams} beam${beams>1?'s':''} into the Gate.`:'No beams into the Gate yet: tap a Storage or an Orbital Relay on Luna, then Beam, then the Gate.'} Beam deliveries keep running while you're away (up to 2 hours), and a stage can finish then; starting the next stage waits for you.</p>`;
  modal(`<h2>${img('gate')}<span>Warp Gate<br><span style="font-size:12px;color:#94A3B8;font-weight:600">${gateIsOpen()?'Open':`Stage ${Math.min(GATE_N,k+1)} of ${GATE_N}${G.on?' · building':''}`}</span></span></h2>${rows}${body}<div class="row2"><button class="btn" data-close>Close</button></div>`);
  const b=$('gStart');if(b)b.onclick=()=>{if(st.req&&!st.req())return;if(!canPay(st.pay)){sfx('err');toast('Not enough resources');return}pay(st.pay);G.on=true;G.got={};gateSprite();sfx('up');vibe(30);renderRes();save();gateWindow()};
+ const tk=$('gTake');if(tk)tk.onclick=()=>gateTake();
  const go=$('gGo');if(go)go.onclick=()=>{closeModal();S.cur=PROX;sel=null;renderAll();if(!S.pl[PROX].col)showColonize(PROX)}}
 const _openTile61=openTile;openTile=function(i){const g=P().grid[i];if(g&&g.t==='gate'&&S.cur===0)return gateWindow();return _openTile61(i)};
 
@@ -170,4 +173,4 @@ TUTS.gate={n:'The Warp Gate',when:()=>S.stage>=B.gate.st&&!count('gate')&&S.cur=
 TUTS.proxima={n:'Proxima b: day and night',when:()=>S.cur===PROX&&S.pl[PROX].col,steps:[
  {text:'Proxima b always shows the same face to its sun. The <b>day side</b> (left) doubles solar but is too hot for farms; the <b>night side</b> (right) has no solar and double upkeep, but it holds the <b>Starlight Shards</b>.',at:()=>null,btn:'Got it'}]};
 
-window.__SC.gate={GATE_STAGES,gateSprite,gateIsOpen,gateNeed,gateCheck,gateWindow,gateAt,gateFoot,gateReserved,gateSpaceWhy,gateOpened,proxDay,PROX,get S(){return S.gate}};
+window.__SC.gate={gateTake,GATE_STAGES,gateSprite,gateIsOpen,gateNeed,gateCheck,gateWindow,gateAt,gateFoot,gateReserved,gateSpaceWhy,gateOpened,proxDay,PROX,get S(){return S.gate}};

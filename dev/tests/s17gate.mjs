@@ -49,7 +49,7 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   // start stage 1: pays credits and Circuits (after the modal's click guard)
   await p.waitForTimeout(400);
   const s1 = await E(() => { modalAt = -1e9; const c0 = S.cr, k0 = S.circ; document.getElementById('gStart').click(); return { cr: c0 - S.cr, circ: k0 - S.circ, on: S.gate.on, txt: document.getElementById('mbox').textContent } });
-  check(dev, 'Start stage 1: pays 60,000 credits and 100 Circuits; the window shows the supply line (Lunar Quartz from a Storage)', s1.cr === 60000 && s1.circ === 100 && s1.on && /0 \/ 1,000/.test(s1.txt) && /Storage on Luna/.test(s1.txt), JSON.stringify({ ...s1, txt: s1.txt.slice(0, 80) }));
+  check(dev, 'Start stage 1: pays 60,000 credits and 100 Circuits; the window shows the supply line (Lunar Quartz from a Storage)', s1.cr === 60000 && s1.circ === 100 && s1.on && /0 \/ 500/.test(s1.txt) && /Storage on Luna/.test(s1.txt), JSON.stringify({ ...s1, txt: s1.txt.slice(0, 80) }));
   await p.waitForTimeout(300); await p.screenshot({ path: `${out}/g-${dev}-supply.png` });
   await E(() => closeModal());
   // a Storage with Lunar Quartz beamed into the Gate
@@ -58,7 +58,7 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
     p0.grid[si].st = 300; S.lq = 300; lunaSync(); for (let k = 0; k < 6; k++) pulse(); return { got: S.gate.got.lq || 0, left: Math.round(p0.grid[si].st), ok: !!(sid && gid) } }, pl.a);
   check(dev, 'Beaming Lunar Quartz from a Storage delivers it to the Gate', bm.ok && bm.got > 0 && bm.got <= 300 && bm.left < 300, JSON.stringify(bm));
   // finish stage 1, then stage 2 by Orbital Relay (Rare Metals + Graviton Ore from other worlds)
-  const s2 = await E(a => { S.gate.got.lq = 1000; window.__SC.gate.gateCheck(); const done1 = S.gate.stage === 1 && !S.gate.on; const goal = GOALS.find(m => m[0] === 'Warp Gate stage 1: Foundation')[1]();
+  const s2 = await E(a => { S.gate.got.lq = 500; window.__SC.gate.gateCheck(); const done1 = S.gate.stage === 1 && !S.gate.on; const goal = GOALS.find(m => m[0] === 'Warp Gate stage 1: Foundation')[1]();
     window.__SC.gate.gateWindow(); modalAt = -1e9; document.getElementById('gStart').click(); closeModal();
     const p0 = S.pl[0]; let oi = -1; for (const d of [-3, 3, 3 * MW, -3 * MW, 2 * MW - 1]) { const j = a + d; if (j >= 0 && !p0.grid[j] && !window.__SC.gate.gateReserved(0, j) && !depKey(0, ...tileXY(j))) { oi = j; break } }
     p0.grid[oi] = { t: 'orb', l: 3, dis: 0, in: { rm: 40, grav: 40, he: 40 } }; reindex(); const ok = beamOk(IX[p0.grid[oi].id], IX[p0.grid[a].id], true); S.beams.push({ f: p0.grid[oi].id, t: p0.grid[a].id }); reindex();
