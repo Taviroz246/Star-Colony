@@ -133,6 +133,9 @@ function devSupply(n){const s=devInterplanetary(),S0=S;S=s;try{let id=Math.max(0
  if(n===1){s.stage=6;s.mis=devGoal('Open the Warp Gate (Ignition)');s.cr=Math.max(s.cr,5e5);const lu=devPut(0,'orb',3),ga=devPut(5,'orb',2);const L=s.pl[0].grid[lu],G=s.pl[5].grid[ga];L.id=id++;G.id=id++;
   const x=s.pl[5].grid.find(g=>g&&g.t==='ext');if(x){if(!x.id)x.id=id++;s.beams.push({f:x.id,t:G.id})}s.beams.push({f:L.id,t:s.pl[0].grid[gi].id})}
  else{s.gate.on=false;s.mis=devGoal('Warp Gate stage 3: Coolant loop');Object.assign(s,{cr:Math.max(s.cr,4e5),cryo:300,pearl:0})}return s}finally{S=S0}}
+// the open world on Luna with a patch of ring 2 still in mist (rings 1-2 are explored in devOpen), for the closed-tile reasons
+function devShut(){const s=devOpen(),S0=S;S=s;try{const a=fogA(0).slice(),cx=MW/2+13,cy=MW/2;for(let y=cy-2;y<=cy+2;y++)for(let x=cx-2;x<=cx+2;x++)a[y*MW+x]=0;fogSave(0,a);s.cur=0;return s}finally{S=S0}}
+function labShut(){S.cur=0;renderAll();const L=zoomSteps();view.z=L[0];view.cx=mapW()/2;view.cy=mapH()/2;clampView();sel='hab';moving=null;renderBuild()}
 // Io from the open-world start, with the astronaut beside the farthest explored deposit nobody has built on
 function devFarBuild(){const s=devOpen(),S0=S;S=s;try{s.cur=3;const F=window.__SC.rare.finds(3).L.filter(f=>f.k==='d'&&f.r===2&&!s.pl[3].grid[f.i]);let best=F[0],bd=-1;
  for(const f of F){const[x,y]=tileXY(f.i),d=Math.abs(x-MW/2)+Math.abs(y-MW/2);if(d>bd){bd=d;best=f}}
@@ -151,6 +154,7 @@ const LABS={
  ch5:['Chapters','Chapter 5 start (Interplanetary)','The chapter 5 card "Beyond"; the Warp Gate and the Space Elevator can be placed on Luna',()=>labCard(4)(devInterplanetary())],
  open:['World','Open world (Metropolis)','Explore (E): the astronaut walks, mist clears; rare deposits mined; a Merger on Luna; the Luna boost is on',()=>devOpen()],
  farbuild:['World','Build where you explored','On Io the astronaut stands far out in the explored ring, next to a rare deposit (Explore is on). Press Explore to leave: the camera stays with the astronaut. Then pick Crystal Extractor and build it on the deposit right there',()=>devFarBuild(),()=>{enterExplore()}],
+ shut:['World','Why can\'t I build here?','Placing a Habitat Pod on Luna, zoomed out. Closed ground is tinted by reason: amber = Expand the map, red = a ring that opens at a later stage, blue = mist (explore it first). Tap a tinted tile (or hover it on PC): it says why',()=>devShut(),()=>labShut()],
  venus:['World','Venus platforms','On Venus: tap Platform, press and drag over the clouds (a cost label follows); buildings stand only on Platforms; upkeep is doubled',()=>{const s=devInterplanetary();s.cur=7;s.cr=60000;return s}],
  merge:['Beams','Merger with a too-weak beam','The Merger on Luna has a badge "output beam too weak"; tap its beam, Upgrade it: more gets through and the badge goes',()=>{const s=devStarCity();s.lq=300;const p=s.pl[0],ok=(x,y)=>x>=0&&y>=0&&x<p.size&&y<p.size&&!p.grid[y*MW+x]&&!isDepo(0,x,y);   // a free spot with 5 free tiles around it
    const m=(()=>{for(let i=0;i<MW*MW;i++){const[x,y]=tileXY(i);if(ok(x,y)&&[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]].filter(([a,b])=>ok(x+a,y+b)).length>=5)return i}})();if(m===undefined)return s;

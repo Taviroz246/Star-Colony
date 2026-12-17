@@ -34,8 +34,19 @@ function openWorld(pi){const p=S.pl[pi];if(p.core!==undefined)return false;const
 // a tile you may build on (local tile number on that planet)
 function isOpen(pi,i){const p=S.pl[pi];if(p.core===undefined)return true;const[x,y]=tileXY(i),[ax,ay]=absXY(pi,x,y);
  if(sqOf(ax,ay)<=p.core)return true;const r=ringOf(ax,ay);if(r<=0)return false;return ringOpen(r)&&!fogged(pi,ax,ay)}
+// why a closed tile can't be built on: 'expand' (inside the 20x20 core, not bought yet), 'ring' (its ring opens at a later stage), 'mist' (not explored yet)
+function shutKind(pi,i){if(isOpen(pi,i))return'';const[x,y]=tileXY(i),[ax,ay]=absXY(pi,x,y),r=ringOf(ax,ay);return r===0?'expand':(r<0||!ringOpen(r))?'ring':'mist'}
 function shutWhy(pi,i){const[x,y]=tileXY(i),[ax,ay]=absXY(pi,x,y),r=ringOf(ax,ay);
- if(r===0)return'Expand the map to build here';if(r<0||!ringOpen(r))return`The mist is too thick here: reach ${STAGES[RINGS[r-1].st].n} to explore it`;return'Explore here first: the mist hides this ground'}
+ if(r===0)return'Expand the map to build here';if(r<0)return'The edge of the world: nothing can be built here';if(!ringOpen(r))return`Reach ${STAGES[RINGS[r-1].st].n} to open this ring`;return'Clear the mist in Explore first'}
+// while placing: a faint tint on closed tiles, one colour per reason (amber: Expand, red: a later ring, blue: mist), and on PC the reason under the pointer (Boss, 17 Dec 2026)
+const SHUT_TINT={expand:'rgba(251,191,36,.13)',ring:'rgba(248,113,113,.13)',mist:'rgba(125,175,255,.13)'};
+const _drawV66=drawV35;drawV35=function(pi){_drawV66(pi);const p=S.pl[pi];if(p.core===undefined||!(sel||moving!==null)||layoutMode)return;const n=p.size;
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*MW+x;if(p.grid[i])continue;const k=shutKind(pi,i);if(k)R_(x*TS,TOP+y*TS,TS,TS,SHUT_TINT[k])}};
+const shutTip=document.createElement('div');shutTip.id='shutTip';shutTip.style.cssText='position:fixed;z-index:60;pointer-events:none;display:none;padding:4px 8px;border-radius:6px;background:rgba(11,16,27,.92);border:1px solid #475569;color:#e2e8f0;font:600 12px system-ui,sans-serif;white-space:nowrap';document.body.appendChild(shutTip);
+wc.addEventListener('pointermove',e=>{let t='';if(e.pointerType==='mouse'&&started&&(sel||moving!==null)&&!layoutMode&&P().core!==undefined){const[qx,qy]=toCv(e.clientX,e.clientY),X=(qx-view.ox)/view.s,Y=(qy-view.oy)/view.s-TOP,tx=Math.floor(X/TS),ty=Math.floor(Y/TS),n=P().size;
+  if(tx>=0&&ty>=0&&tx<n&&ty<n){const i=ty*MW+tx;if(!P().grid[i]&&shutKind(S.cur,i))t=shutWhy(S.cur,i)}}
+ if(t){shutTip.textContent=t;shutTip.style.left=(e.clientX+14)+'px';shutTip.style.top=(e.clientY+16)+'px';shutTip.style.display='block'}else shutTip.style.display='none'});
+wc.addEventListener('pointerleave',()=>{shutTip.style.display='none'});
 
 // ---------- mist on the map ----------
 // fog: the ground darkens and soft light wisps drift over it; on Venus, thick yellow cloud
