@@ -28,6 +28,7 @@ for (const prof of profs.length ? profs : ['active', 'casual']) {
   }
   const rep = await p.evaluate(() => BOT.report()); rep.errs = p.errs; rep.final = r; rep.prof = prof; rep.seed = SEED; rep.dt = DT; rep.stalled = stalled && { goal: r.goal, since: lastAt, real: (Date.now() - t0) / 1000 };
   fs.writeFileSync(path.join(OUT, prof + '.json'), JSON.stringify(rep, null, 1));
+  fs.writeFileSync(path.join(OUT, prof + '-save.json'), await p.evaluate(() => saveJSON(S)));   // the final game, to load with --from 'upgradeSave(JSON.parse(...))' or in a probe
   console.log(`\n== ${prof}: ${r.won ? 'Gate open' : stalled ? 'STALLED on "' + r.goal + '" since ' + h(lastAt) + ' h play; stopped' : 'stopped'} after ${h(r.play)} h play (${h(r.t)} h game), ${rep.games} mini-games, page errors ${p.errs.length}, ${((Date.now() - t0) / 1000).toFixed(0)} s real`);
   let last = 0; for (const m of rep.ms) { console.log(`  ${h(m.play)} h play  stage ${m.stage}  chapter ${m.ch + 1}${m.won ? ' (Gate open)' : ''}  goal #${m.mis}  (+${h(m.play - last)} h)`); last = m.play }
   console.log('  stuck counts:', JSON.stringify(rep.stuck));

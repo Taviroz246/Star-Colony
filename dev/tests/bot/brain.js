@@ -166,10 +166,12 @@ function bridge(pi,a,b){const p=S.pl[pi],ga=p.grid[a];if(outsOf(ga.id).length>=l
  did(`move the ${B[ga.t].n} on ${PLANETS[pi].n} next to the ${B[p.grid[b].t].n}`);return link(pi,best,b)}
 // a receiving Orbital Relay holds what other worlds send in one shared buffer: crystals none of its beams' buildings
 // take fill it and block the rest. As a player would: unlink those worlds, and beam what is stuck into a building that uses it
-function unclog(pi,a,extra=[]){reindex();const lg=S.pl[pi].grid[a],want=new Set(extra);for(const bm of S.beams.filter(b=>b.f===lg.id)){const e=IX[bm.t];if(e)for(const q of feedsOf(e.g.t))want.add(q)}
+function unclog(pi,a,extra=[]){reindex();const lg=S.pl[pi].grid[a],want=new Set(extra);
+ // beams from the relay into other buildings that take what the structure needs: they would get it first
+ if(extra.length){const n0=S.beams.length;S.beams=S.beams.filter(x=>{if(x.f!==lg.id)return true;const e=IX[x.t];return !(e&&!BIG[e.g.t]&&feedsOf(e.g.t).some(q=>extra.includes(q)))});if(S.beams.length<n0){did(`stop relay beams that took the ${extra.map(k=>RN[k]).join(' and ')} the structure needs`);return true}}for(const bm of S.beams.filter(b=>b.f===lg.id)){const e=IX[bm.t];if(e)for(const q of feedsOf(e.g.t))want.add(q)}
  let did1=false;S.olinks=S.olinks.filter(o=>{if(o.t!==lg.id)return true;const e=IX[o.f],k=e&&crystalOf(e.pi);if(!e||want.has(k))return true;did(`unlink ${PLANETS[e.pi].n} from the ${PLANETS[pi].n} relay (nothing there takes ${RN[k]})`);did1=true;return false});
  for(const k in (lg.in||{})){if(want.has(k)||lg.in[k]<1)continue;const p=S.pl[pi];let best=null,bd=1e9;
-  for(let j=0;j<MW*MW;j++){const g=p.grid[j];if(!g||!FEEDABLE.has(g.t)||!feedsOf(g.t).includes(k))continue;const d=tdist(a,j);if(d<=rangeOf(lg)&&d<bd){bd=d;best=j}}
+  for(let j=0;j<MW*MW;j++){const g=p.grid[j];if(!g||!FEEDABLE.has(g.t)||!feedsOf(g.t).includes(k)||feedsOf(g.t).some(q=>want.has(q)))continue;const d=tdist(a,j);if(d<=rangeOf(lg)&&d<bd){bd=d;best=j}}
   if(best!==null){if(outsOf(lg.id).length>=linkCap(lg)&&!upgrade(pi,a))continue;if(link(pi,a,best))return true}
   stuck.orbClog=(stuck.orbClog||0)+1}
  return did1}
@@ -249,7 +251,7 @@ function minerals(){for(const t of['quant','harv','drill','mine'])if(homeFor(t)!
 function look(){acts=0;keep=0;const{c,L}=wants();const has=k=>L.some(x=>x[0]===k),more=()=>acts<P0.acts;
  // disasters: repair what can be repaired
  if(window.__SC.dz){const D=window.__SC.dz,res=(want().parts.circ||0)+(goalParts().circ||0);for(const pi of col())for(const e of D.damagedOn(pi)){const g=S.pl[pi].grid[e.i];if(!g)continue;g._bd=g._bd||S.t;
-   const rc=D.repairCost(g);if(rc.circ&&S.circ-rc.circ<res){if(S.t-g._bd>180&&!B[g.t].wonder&&(B[g.t].cost.cr||0)<S.cr*.05){S.pl[pi].grid[e.i]=null;did(`pull down damaged ${B[g.t].n} on ${PLANETS[pi].n} (Circuits kept for goals)`);stuck.repairCirc=(stuck.repairCirc||0)+1}continue}
+   const rc=D.repairCost(g);if(rc.circ&&S.circ-rc.circ<res&&g.t!=='orb'){if(S.t-g._bd>180&&!B[g.t].wonder&&(B[g.t].cost.cr||0)<S.cr*.05){S.pl[pi].grid[e.i]=null;did(`pull down damaged ${B[g.t].n} on ${PLANETS[pi].n} (Circuits kept for goals)`);stuck.repairCirc=(stuck.repairCirc||0)+1}continue}
    if(D.fixBuilding(e.i,pi,true)){did(`repair ${B[g.t].n} on ${PLANETS[pi].n}`);delete g._bd}else if(S.t-g._bd>180&&!B[g.t].wonder){const d=B[g.t];for(const k in d.cost)if(k==='cr'||k==='mi')S[k]+=d.cost[k]*.5;S.pl[pi].grid[e.i]=null;did(`demolish damaged ${d.n} on ${PLANETS[pi].n}`)}
    if(!more())return}}
  // a random-event window: the merchant's offer, the pirates
@@ -312,5 +314,5 @@ const bigProg=()=>{const L=[];if(S.gate&&S.gate.on){const st=GATE_STAGES[S.gate.
  const nx=STAGES[S.stage+1],prog=nx?Math.min(1,...[[S.pop,nx.pop],[S.rs,nx.rs],[colonized(),nx.pl||0],...Object.entries(nx.parts||{}).map(([k,v])=>[S[k],v])].filter(a=>a[1]>0).map(a=>a[0]/a[1])):bigProg();
  return{prog,t:S.t,play,stage:S.stage,ch:CH().chNow(),won:S.won,mis:S.mis,goal:GOALS[S.mis]?GOALS[S.mis][0]:'-',pop:Math.round(S.pop),hap:Math.round(S.hap),cr:Math.round(S.cr),stuck:Object.keys(stuck).length?stuck:null}};
 BOT.dbg={freeN,homeFor,expCost,expand,look,wants,spot,put,build,canBuild,afford,chain,grow};
-BOT.report=()=>({gate:S.gate,mp:S.mp,lq:S.lq,orbs:S.pl.map((pl,pi)=>pl.grid.map((g,i)=>g&&g.t==='orb'?{pi,l:g.l,ins:S.beams.filter(b=>b.t===g.id).map(b=>IX[b.f]&&IX[b.f].g.t+IX[b.f].g.l)}:null).filter(Boolean)).flat(),olinks:S.olinks,perf:BOT.perf,ms,snaps,log:log.slice(-400),stuck,games,goalsDone:S.mis});
+BOT.report=()=>({gate:S.gate,mp:S.mp,lq:S.lq,orbs:S.pl.map((pl,pi)=>pl.grid.map((g,i)=>g&&g.t==='orb'?{pi,id:g.id,l:g.l,dis:g.dis,dmg:g.dmg,buf:g.buf,in:g.in,ins:S.beams.filter(b=>b.t===g.id).map(b=>IX[b.f]&&IX[b.f].g.t+IX[b.f].g.l)}:null).filter(Boolean)).flat(),olinks:S.olinks,perf:BOT.perf,ms,snaps,log:log.slice(-400),stuck,games,goalsDone:S.mis});
 window.BOT=BOT})();
