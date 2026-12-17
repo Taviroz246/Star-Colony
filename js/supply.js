@@ -33,4 +33,18 @@ const _gateWindow71=gateWindow;gateWindow=function(){_gateWindow71();const G=S.g
  supAdd(supList(st,G.on,G.got||{},0,e?e.g.id:null,'Gate'))};
 const _megaWindow71=megaWindow;megaWindow=function(t){_megaWindow71(t);const M=MEGAS[t],m=S.mp[t];if(!m||m.stage>=MEGA_N)return;const e=megaAt(t);
  supAdd(supList(M.stages[m.stage],m.on,m.got||{},M.pi,e?e.g.id:null,M.n))};
-window.__SC.supply={supStep,supRare,supOrbs};
+window.__SC.supply={supStep,supRare,supOrbs,get supLines(){return supLines}};
+
+// ---------- progress on the map: above the Gate / a megaproject, one line per crystal ("Magma Crystal 320 / 800" + a bar, ✓ when in) ----------
+function supPanel(g,i,lines,pulse){const sp=SPR[g.t],[x,y]=tileXY(i),n=BIG[g.t]?BIG[g.t].n:1,h=MEGAS[g.t]&&MEGAS[g.t].H?MEGAS[g.t].H:sp?sp.height:n*TS,cx=x*TS+n*TS/2,top=TOP+(y+1)*TS-h-4;
+ wx.save();wx.font='bold 8px ui-monospace,Menlo,Consolas,monospace';wx.textAlign='left';wx.textBaseline='middle';
+ const W=Math.max(70,...lines.map(l=>wx.measureText(l.t).width+(l.bar!==undefined?0:0)))+10,rh=l=>l.bar!==undefined?14:11,H=lines.reduce((a,l)=>a+rh(l),0)+4;let Y=Math.round(top-H),X=Math.round(cx-W/2);
+ wx.fillStyle='rgba(5,8,16,.86)';wx.fillRect(X,Y,W,H);wx.fillStyle=pulse?`rgba(125,211,252,${(.5+.3*Math.sin(wt*4)).toFixed(2)})`:'rgba(125,211,252,.5)';wx.fillRect(X,Y,W,1);Y+=2;
+ for(const l of lines){wx.fillStyle=l.c||'#e2e8f0';wx.fillText(l.t,X+5,Y+5);if(l.bar!==undefined){wx.fillStyle='rgba(148,163,184,.25)';wx.fillRect(X+5,Y+10,W-10,2);wx.fillStyle=l.bar>=1?'#4ade80':'#38bdf8';wx.fillRect(X+5,Y+10,Math.round((W-10)*Math.min(1,l.bar)),2)}Y+=rh(l)}
+ wx.restore()}
+function supLines(need,got,stage,nm){const L=[{t:`${nm} · stage ${stage}`,c:'#94A3B8'}];for(const k in need){const a=Math.min(need[k],got[k]||0),done=a>=need[k]-1e-6;
+  L.push(done?{t:`✓ ${RN[k]} ${fmt(need[k])}`,c:'#4ade80',bar:1}:{t:`${RN[k]} ${fmt(Math.floor(a))} / ${fmt(need[k])}`,bar:a/need[k]})}return L}
+const _drawV71=drawV35;drawV35=function(pi){_drawV71(pi);
+ if(pi===0&&S.gate&&!gateIsOpen()){const e=gateAt(),G=S.gate,st=GATE_STAGES[G.stage];if(e&&st){if(G.on)supPanel(e.g,e.i,supLines(st.need,G.got||{},G.stage+1,'Warp Gate'));else supPanel(e.g,e.i,[{t:`Warp Gate · stage ${G.stage+1} ready to start`,c:'#fde68a'}],1)}}
+ for(const t in MEGAS){if(MEGAS[t].pi!==pi)continue;const m=S.mp&&S.mp[t];if(!m||m.stage>=MEGA_N)continue;const e=megaAt(t);if(!e)continue;const st=MEGAS[t].stages[m.stage];
+  if(m.on)supPanel(e.g,e.i,supLines(st.need,m.got||{},m.stage+1,MEGAS[t].n));else supPanel(e.g,e.i,[{t:`${MEGAS[t].n} · stage ${m.stage+1} ready to start`,c:'#fde68a'}],1)}};
