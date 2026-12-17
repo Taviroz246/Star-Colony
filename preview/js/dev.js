@@ -112,6 +112,13 @@ if(DEV&&IN_PREVIEW&&sessionStorage.getItem(DEV_FLAG)){sessionStorage.removeItem(
 // save are never read or written by a scenario. A bar at the top names the scenario and what to check; Leave goes back.
 // Adding a feature or a balance change: add its scenario to LABS (id: [group, name, what to check, build, after start]).
 const LAB_CUR='sclab_cur',LAB_GO='sclab_go';
+// "Show guides as a new player" (Test Lab toggle, Boss 17 Dec 2026): the guides each scenario is about stay unseen, so they appear
+// just in time as for a new player; the rest count as seen (a mid-game scenario would otherwise queue every guide at once).
+// Fresh start and chapter 1 show every guide.
+const labGuides=()=>localStorage.getItem('sclab_guides')==='1';
+const LAB_TUT={open:['explore','rareDep','wreck','boost'],farbuild:['explore','rareDep'],shut:['explore','mist'],ring1:['explore','mist','rareDep'],venus:['venus'],merge:['merger','btier'],
+ meteor:['disaster','shield'],dz:['disaster','shield'],damaged:['shield'],vis:['visitor','request'],megalq:['mega'],ch2:['beam','refinery'],ch3:['refinery','fabricator','district','adjacency'],ch4:['orbital','venus','district'],ch5:['gate','mega','orbital'],away:['away'],
+ gatebio:['orbital'],orbjam:['orbital'],tf:[],tfdone:[],gate:[],gatepearl:['explore'],gatelq:[],trader:[],refill:[],pace:['adjacency'],hap:[],arch:[],skip:[],mg_land:[],mg_meteor:[],mg_rain:[],mg_grid:[]};
 function devSettlement(){const s=newState();S=s;
  Object.assign(s,{seen:window.GAME_VERSION,stage:2,t:1500,cr:2500,mi:400,fo:300,ox:300,rs:60,music:false,nextEv:s.t+400,mis:devGoal('Reach the Settlement stage')+1});
  s.tut=Object.fromEntries(Object.keys(TUTS).map(k=>[k,1]));s.pl[0].size=8;devChain(0,'ext',1,false);devChain(0,'ext',1,false);
@@ -186,7 +193,8 @@ const LABS={
 function lab31(){const pl=[0,1,2,3,4,5].map(i=>({grid:new Array(400).fill(null),size:i?6:12,col:i<2,stock:0,scan:null}));pl[0].grid[42]={t:'hab',l:3,dis:0};pl[0].grid[43]={t:'reactor',l:2,dis:0};pl[1].grid[42]={t:'hab',l:1,dis:0};
  return{v:1,ver:'3.1.2',cr:42000,mi:5100,fo:900,ox:900,rs:2100,pop:1650,hap:71,pl,cur:0,stage:3,mis:24,t:5*3600+1200,when:Date.now()-86400000,rank:0,mega:{},won:false}}
 function labLoad(k){if(started&&!LAB)save();save=()=>{};   // keep the real colony as it is now, then nothing more is saved from this page
- const L=LABS[k],s=L[3]();reindex();s.v=SAVE_V;if(!/^ch/.test(k)){s.chap=window.__SC.ch.chNow();if(k!=='away')s.tut=Object.fromEntries(Object.keys(TUTS).map(q=>[q,1]))}   // only the chapter scenarios show a chapter card
+ const L=LABS[k],s=L[3]();reindex();s.v=SAVE_V;if(!/^ch/.test(k)){s.chap=window.__SC.ch.chNow();if(k!=='away')s.tut=Object.fromEntries(Object.keys(TUTS).map(q=>[q,1]))}
+ if(labGuides()){const own=k==='fresh'||k==='ch1'?Object.keys(TUTS):(LAB_TUT[k]||[]);s.tut=Object.fromEntries(Object.keys(TUTS).filter(q=>!own.includes(q)).map(q=>[q,1]))}   // the toggle: this scenario's own guides show, as for a new player   // only the chapter scenarios show a chapter card
 s.nextEv=s.t+300;s.vNext=k==='vis'?0:s.t+150;   // no random event or visitor in the first minutes
 s.when=Date.now()-(s._away||0)*1000;const v31=s._v31;delete s._away;delete s._v31;
  for(const q of['sclab_save','sclab_save_backup','sclab_save_31','sclab_save_v2map'])localStorage.removeItem(q);
@@ -198,9 +206,10 @@ s.when=Date.now()-(s._away||0)*1000;const v31=s._v31;delete s._away;delete s._v3
 function labURL(lab){const d=new URLSearchParams(location.search).get('dev')==='1';return location.pathname.replace(/[^/]*$/,'')+(lab?'?lab=1'+(d?'&dev=1':''):(d?'?dev=1':''))}
 function labPage(){const G={};for(const[k,v]of Object.entries(LABS))(G[v[0]]=G[v[0]]||[]).push([k,v]);
  modal(`<h2>${ic('target')} Test Lab</h2><p style="font-size:13px">Each scenario opens in the lab's own save. Your real save is never touched; Leave (top bar) goes back to it.</p>
+ <div class="row2"><button class="btn${labGuides()?' g':''}" id="labGd">${labGuides()?'✓ ':''}Show guides as a new player: ${labGuides()?'On':'Off'}</button></div><p style="font-size:12px;color:#94A3B8">On: the guides a scenario is about appear just in time, one at a time (Fresh start and Chapter 1: every guide). Off: no guides.</p>
  ${Object.entries(G).map(([g,L])=>`<div class="sec">${g}</div><div class="brk">${L.map(([k,v])=>`<div class="tap" data-lab="${k}"><span><b>${v[1]}</b><br><span style="font-size:12px;color:#94A3B8">Check: ${v[2]}</span></span><span class="v">Open</span></div>`).join('')}</div>`).join('')}
  <div class="row2">${LAB_ON?'<button class="btn red" id="labLeave">Leave the lab</button>':''}<button class="btn" data-close>Close</button></div>`);
- document.querySelectorAll('[data-lab]').forEach(b=>b.onclick=()=>labLoad(b.dataset.lab));const lv=$('labLeave');if(lv)lv.onclick=labLeave}
+ document.querySelectorAll('[data-lab]').forEach(b=>b.onclick=()=>labLoad(b.dataset.lab));$('labGd').onclick=()=>{localStorage.setItem('sclab_guides',labGuides()?'0':'1');labPage()};const lv=$('labLeave');if(lv)lv.onclick=labLeave}
 function labLeave(){save=()=>{};location.href=labURL(false)}
 // three buildings on Luna's busiest spot damaged by meteors, close up
 function labDamaged(){let best=null,bn=-1;S.pl[0].grid.forEach((g,i)=>{if(!g)return;const n=around(0,i,1).filter(j=>S.pl[0].grid[j]).length;if(n>bn){bn=n;best=i}});

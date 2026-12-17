@@ -86,6 +86,12 @@ for (const dev of devs) {
     if (id.startsWith('mg_')) await p.evaluate(() => window.__SC.mg.mgEnd && window.__SC.mg.mgEnd(true));
     if (/^ch[2-5]$/.test(id)) { await p.evaluate(() => closeModal()); await p.waitForTimeout(2200); const c = await p.evaluate(() => document.querySelector('#mbox h2')?.textContent || ''); check(dev, `Lab "${id}": the chapter card shows`, /Chapter \d/.test(c), c) }
   }
+  // the "Show guides as a new player" toggle: the meteor scenario's own guide (Disaster warnings) appears, the others stay quiet
+  await p.evaluate(() => { labPage(); modalAt = -1e9; document.getElementById('labGd').click() }); const gOn = await p.evaluate(() => document.getElementById('labGd').textContent);
+  await p.evaluate(() => window.__SC.dev.labLoad('meteor')); await p.waitForURL(/lab=1/); await p.waitForTimeout(3500);
+  const gd = await p.evaluate(() => ({ box: document.getElementById('tutBox') ? document.querySelector('#tutBox .tt').textContent : '', unseen: Object.keys(TUTS).filter(k => !S.tut[k]) }));
+  check(dev, 'Lab toggle "Show guides as a new player": in Meteor shower hits now, the Disaster warnings guide appears and only its own guides are unseen', /On/.test(gOn) && /Disaster warnings/.test(gd.box) && gd.unseen.every(k => ['disaster', 'shield'].includes(k)), JSON.stringify({ gOn, ...gd }));
+  await p.evaluate(() => localStorage.setItem('sclab_guides', '0'));
   // Leave: back to the normal game, which loads the real save; nothing outside the lab changed
   await p.evaluate(() => document.getElementById('labL').click()); await p.waitForTimeout(900);
   const back = await p.evaluate(() => ({ url: location.search, bar: !!document.getElementById('labbar'), key: SAVE_KEY }));
