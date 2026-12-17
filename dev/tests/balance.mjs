@@ -22,7 +22,7 @@ for (const prof of profs.length ? profs : ['active', 'casual']) {
     r = await p.evaluate(() => BOT.run(900));
     // progress: a goal done, a stage reached, or the next stage's slowest requirement up 5 points
     if (r.mis !== lastMis || r.stage !== lastStage || r.prog >= lastProg + .05) { lastMis = r.mis; lastStage = r.stage; lastProg = r.prog; lastAt = r.play }
-    console.log(`${prof} ${h(r.t)}h game, ${h(r.play)}h play: stage ${r.stage} ch ${r.ch + 1} goal ${r.mis} "${r.goal}" pop ${r.pop} hap ${r.hap} cr ${r.cr}  (${((Date.now() - t0) / 1000).toFixed(0)}s)`);
+    console.log(`${prof} ${h(r.t)}h game, ${h(r.play)}h play: stage ${r.stage} ch ${r.ch + 1} goal ${r.mis} "${r.goal}" pop ${r.pop} hap ${r.hap} cr ${r.cr}${r.stuck?" stuck "+JSON.stringify(r.stuck):""}  (${((Date.now() - t0) / 1000).toFixed(0)}s)`);
     if (r.won || r.play >= HOURS * 3600) break;
     if (r.play - lastAt >= STALL * 3600) { stalled = true; break }
   }

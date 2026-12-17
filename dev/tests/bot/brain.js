@@ -167,10 +167,16 @@ const bigAt=t=>{let r=null;S.pl[0].grid.forEach((g,i)=>{if(g&&g.t===t)r=i});retu
 function bigPlace(t){if(bigAt(t)!==null||!canBuild(t,0)||!afford(t,0))return false;const p=S.pl[0],n=BIG[t].n;
  for(let y=n-1;y<p.size;y++)for(let x=0;x+n-1<p.size;x++){const i=y*MW+x;if(bigSpaceWhy(t,0,i))continue;if(!bigFoot(t,i).every(j=>free(0,j,false)))continue;
   if(build(t,0,{at:i})!==null)return true}
- if(p.core!==undefined||expCost(0)!==null)return expand(0);return false}
+ // no free spot: clear a 3x3 of cheap one-tile buildings (Habitats, Solar, stalls, Storage without beams), as a player would
+ {const CHEAP=new Set(['hab','solar','stall','o2','farm','park']);let best=null;
+  for(let y=n-1;y<p.size;y++)for(let x=0;x+n-1<p.size;x++){const i=y*MW+x;const ft=bigFoot(t,i);let ok=true,k=0;
+   for(const j of ft){const g=p.grid[j];if(!g){if(!free(0,j,false)){ok=false;break}continue}if(!CHEAP.has(g.t)||S.beams.some(b=>b.f===g.id||b.t===g.id)){ok=false;break}k++}
+   if(ok&&(!best||k<best[1]))best=[i,k]}
+  if(best){const ft=bigFoot(t,best[0]),old=ft.map(j=>p.grid[j]);for(const j of ft)p.grid[j]=null;if(!bigSpaceWhy(t,0,best[0])&&build(t,0,{at:best[0]})!==null){did(`clear ${best[1]} small buildings for the ${B[t].n}`);return true}ft.forEach((j,q)=>p.grid[j]=old[q])}}
+ stuck.bigPlace=(stuck.bigPlace||0)+1;if((p.core!==undefined||expCost(0)!==null)&&expand(0))return true;return explore()}
 function bigStage(t){const at=bigAt(t);if(at===null)return bigPlace(t);const gate=t==='gate',o=gate?S.gate:S.mp[t],ST=gate?GATE_STAGES:MEGAS[t].stages;
  if(o.stage>=ST.length)return false;const st=ST[o.stage];
- if(!o.on){if(st.req&&!st.req())return false;if(!canPay(st.pay)){saveUp(st.pay.cr);return false}pay(st.pay);o.on=true;o.got={};did(`start ${B[t].n} stage ${o.stage+1}`);return true}
+ if(!o.on){if(st.req&&!st.req())return false;if(!canPay(st.pay)){stuck.bigPay=(stuck.bigPay||0)+1;saveUp(st.pay.cr);return false}pay(st.pay);o.on=true;o.got={};did(`start ${B[t].n} stage ${o.stage+1}`);return true}
  // deliveries: Lunar Quartz from a Storage on Luna; other crystals by Orbital Relay to Luna's relay, beamed in
  reindex();const g=S.pl[0].grid[at],ins=S.beams.filter(b=>b.t===g.id).map(b=>IX[b.f]&&IX[b.f].g.t);
  for(const k in st.need){if((o.got[k]||0)>=st.need[k])continue;
@@ -187,7 +193,9 @@ function bigStage(t){const at=bigAt(t);if(at===null)return bigPlace(t);const gat
  return false}
 // ---------- what to aim at next ----------
 // parts the current goal's building needs ("Build a Shield Generator": 10 Hull Plates)
-function goalParts(){const g=GOALS[S.mis];if(!g)return{};const t=Object.keys(B).find(t=>B[t].n&&g[0].includes(B[t].n));if(!t)return{};const c=costOf(t),o={};for(const k of['circ','hull','cryo'])if(c[k])o[k]=c[k];return o}
+function goalParts(){const g=GOALS[S.mis];if(!g)return{};
+ // a Warp Gate or megaproject stage: what starting it costs
+ {const m=/^(Warp Gate|Space Elevator|[A-Z][a-z]+ [A-Z][a-z]+) stage (\d)/.exec(g[0]);if(m){const t=Object.keys(BIG).find(t=>B[t].n===m[1]);if(t){const ST=t==='gate'?GATE_STAGES:MEGAS[t].stages,o=t==='gate'?S.gate:S.mp[t],st=ST[+m[2]-1];if(st&&!(o&&o.on)){const r={};for(const k of['circ','hull','cryo'])if(st.pay[k])r[k]=st.pay[k];return r}return{}}}}const t=Object.keys(B).find(t=>B[t].n&&g[0].includes(B[t].n));if(!t)return{};const c=costOf(t),o={};for(const k of['circ','hull','cryo'])if(c[k])o[k]=c[k];return o}
 function want(){const nx=STAGES[S.stage+1],parts={circ:0,hull:0,cryo:0};{const gp=goalParts();for(const k in gp)parts[k]+=gp[k]}if(nx&&nx.parts)for(const k in nx.parts)parts[k]+=nx.parts[k];
  if(S.stage>=5){const st=GATE_STAGES[S.gate.stage];if(st)for(const k of['circ','hull','cryo'])parts[k]+=st.pay[k]||0}
  const fabs=Math.max(1,Math.ceil((parts.circ+parts.hull+parts.cryo)/150));return{nx,parts,fabs}}
@@ -276,7 +284,7 @@ BOT.run=sec=>{const end=S.t+sec;while(S.t<end&&!S.won){let t0=now();for(let k=0,
   if(P0.sess&&sessT>=P0.sess){sessT=0;const R=window.__SC.auto.offlineRun(P0.away);S.t+=P0.away;S.nextEv=S.t+60;window.__SC.auto.awayPending=null;say(`away ${P0.away/3600}h${R?'':' (nothing automated)'}`);for(const q of S.reqs)q.left=Math.max(q.left,1)}}
  // prog: the next stage's slowest requirement, as a share (0-1)
  const nx=STAGES[S.stage+1],prog=nx?Math.min(1,...[[S.pop,nx.pop],[S.rs,nx.rs],[colonized(),nx.pl||0],...Object.entries(nx.parts||{}).map(([k,v])=>[S[k],v])].filter(a=>a[1]>0).map(a=>a[0]/a[1])):1;
- return{prog,t:S.t,play,stage:S.stage,ch:CH().chNow(),won:S.won,mis:S.mis,goal:GOALS[S.mis]?GOALS[S.mis][0]:'-',pop:Math.round(S.pop),hap:Math.round(S.hap),cr:Math.round(S.cr)}};
+ return{prog,t:S.t,play,stage:S.stage,ch:CH().chNow(),won:S.won,mis:S.mis,goal:GOALS[S.mis]?GOALS[S.mis][0]:'-',pop:Math.round(S.pop),hap:Math.round(S.hap),cr:Math.round(S.cr),stuck:Object.keys(stuck).length?stuck:null}};
 BOT.dbg={freeN,homeFor,expCost,expand,look,wants,spot,put,build,canBuild,afford,chain,grow};
 BOT.report=()=>({perf:BOT.perf,ms,snaps,log:log.slice(-400),stuck,games,goalsDone:S.mis});
 window.BOT=BOT})();
