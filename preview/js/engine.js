@@ -319,7 +319,8 @@ const needMul=()=>1+.1*S.stage;
 const crMul=()=>S.stage<4?.75:1;
 // happiness: 55 + building bonus (fades as the colony grows) - unemployment - energy shortage - food/oxygen shortage
 // - crowding (full housing: only when nothing else is wrong). One place for the tick and the Happiness window.
-function hapTerms(c,r,short){const un=c.jobs<S.pop?(S.pop-c.jobs)/Math.max(1,S.pop):0,bonus=c.hapB*(30/(30+S.pop*.03)),u=un*25,p=r<1?15:0,sh=short?30:0,
+// joblessness weighs in as the colony grows: none for the first 10 colonists, full from 40 (the Colony stage), so a new Outpost with no jobs yet starts OK, not in Unrest (Boss, 17 Dec 2026)
+function hapTerms(c,r,short){const un=c.jobs<S.pop?(S.pop-c.jobs)/Math.max(1,S.pop):0,bonus=c.hapB*(30/(30+S.pop*.03)),u=un*25*Math.max(0,Math.min(1,(S.pop-10)/30)),p=r<1?15:0,sh=short?30:0,
   cw=c.cap>0&&S.pop>c.cap*.98&&un<.02&&!p&&!sh?5:0;return{bonus,un,u,p,sh,cw,target:Math.max(0,Math.min(100,55+bonus-u-p-sh-cw))}}
 const upCost=(d,l)=>{const o={};for(const k in d.cost)if(k==='cr'||k==='mi')o[k]=Math.round(d.cost[k]*1.6*l);if(d.upq){o.lq=d.upq*l;if(l>=2)o.glass=Math.round(d.upq/2)}return o};
 function toast(h){const d=document.createElement('div');d.className='toast';d.innerHTML=h;$('toast').appendChild(d);while($('toast').children.length>2)$('toast').firstChild.remove();setTimeout(()=>d.remove(),2900)}
