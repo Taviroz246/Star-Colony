@@ -180,8 +180,11 @@ function importSave(){modal(`<h2>Import save</h2><p style="font-size:13px">Paste
 function whatsNew(fresh){const N=[
  ['💎','<b>Mining</b>: build Crystal Extractors on the glowing deposits. Every world has its own crystal'],
  ['⚡','<b>Beams</b>: link buildings and crystals zap from one to the next on their own'],
+ ['🌍','<b>Five chapters</b> across nine worlds: from Luna to the Warp Gate and Proxima b'],
+ ['🧭','<b>Explore</b> the fog for rare minerals and wrecks, craft parts, and shield your colony from meteors'],
+ ['🎮','<b>Visitors</b> bring requests and four mini-games'],
  ['🎨','A whole new look: hand-drawn 32 px art and console-style panels'],
- ['🧭','Short guides show up the moment something new unlocks (replay them from Menu → Guides)']];
+ ['📘','Short guides show up the moment something new unlocks (replay them from Menu → Guides)']];
  modal(`<h2>${img('ext')}Welcome to Star Colony 3.5!</h2>
  <ul class="news">${N.map(([a,b])=>`<li><span>${a}</span><span>${b}</span></li>`).join('')}</ul>
  <div class="trait" style="font-size:13px">3.5 starts a <b>fresh colony</b>. Your 3.1 colony is kept safe: export it any time from Menu → <b>3.1 archive</b>.</div>
