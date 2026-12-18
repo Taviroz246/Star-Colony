@@ -4,6 +4,11 @@
 import { serve, browser, open } from './s2lib.mjs';
 const [root, out] = process.argv.slice(2); const { srv, url } = await serve(root); const b = await browser(); let fails = 0;
 const check = (dev, name, ok, info = '') => { if (!ok) fails++; console.log(dev.padEnd(6), ok ? 'ok  ' : 'FAIL', name, info) };
+// the offline cache list (sw.js FILES) holds every script, every js/ file and every asset the page uses, and nothing that is missing; no console.log left in the game
+{ const fs = await import('node:fs'), rd = f => fs.readFileSync(`${root}/${f}`, 'utf8'), F = eval(rd('sw.js').match(/const FILES=(\[.*?\]);/)[1]), idx = rd('index.html');
+  const sc = [...idx.matchAll(/<script[^>]*src="([^"]+)"/g)].map(m => m[1].split('?')[0]), js = fs.readdirSync(`${root}/js`).map(f => 'js/' + f), assets = [...idx.matchAll(/(?:href|src)="([^"#:]+\.(?:css|json|png|ico))"/g)].map(m => m[1]);
+  const miss = [...new Set([...js, ...sc, ...assets])].filter(f => !F.includes(f)), gone = F.filter(f => f !== './' && !fs.existsSync(`${root}/${f}`)), logs = js.filter(f => /console\.(log|debug|info)/.test(rd(f)));
+  check('static', 'sw.js FILES lists every js/ file, script tag and asset of index.html, none missing on disk; no console.log in js/', !miss.length && !gone.length && !logs.length, JSON.stringify({ miss, gone, logs })) }
 for (const dev of (process.env.DEVS || 'phone,pc').split(',')) {
   const { ctx, p } = await open(b, url, dev);
   // Test Lab leftovers from an earlier visit (same browser profile): the normal game must ignore them
