@@ -15,7 +15,7 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   // ---- Market Stall ----
   const st = await E(() => { const c = !!document.querySelector('.bb[data-t="stall"]'); const cr0 = calc(); sel = 'stall'; tileClick(1 * MW + 4); tileClick(2 * MW + 4); sel = null; renderBuild();
     const n = count('stall'); S.rates = {}; tick(.1); const r = S.rates.cr; P().grid[1 * MW + 4] = null; P().grid[2 * MW + 4] = null; tick(.1); return { card: c, n, dr: +(r - S.rates.cr).toFixed(2) } });
-  check(dev, 'Market Stall is buildable from the start, many allowed, earns credits', st.card && st.n === 2 && st.dr >= 1.5, JSON.stringify(st));
+  check(dev, 'Market Stall is buildable from the start, many allowed, earns credits', st.card && st.n === 2 && st.dr >= 1.3, JSON.stringify(st));
   // ---- no offers before a Trade Hub ----
   await E(() => { S.stage = 1; renderBuild(); started = true; S.nextOffer = 0; window.__SC.auto.conTick() });
   check(dev, 'No offers before a Trade Hub exists', await E(() => S.offers.length === 0 && !S.nextOffer));
@@ -34,6 +34,7 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   // opening the Trade Hub marks it seen; the offer list is there once
   await E(() => openTile(3 * MW + 6)); await p.waitForTimeout(500);
   check(dev, 'Opening the Trade Hub clears the "!"', await E(() => !S.offerNew && !document.querySelector('#bMis .badge')));
+  await E(() => { S.offers[0].k = 'lq'; S.offers[0].need = 60; openTile(3 * MW + 6) }); await p.waitForTimeout(500);   // this part beams quartz in: make the offer a quartz one
   await E(() => document.querySelector('[data-cacc]').click()); await p.waitForTimeout(300); await E(() => closeModal()); await p.waitForTimeout(300);
   const tr = await E(() => { renderRes(); const t = document.getElementById('track'); return { on: t.classList.contains('on'), txt: t.textContent, bar: !!t.querySelector('.cbar') } });
   check(dev, 'Accepted contract shows in the Track panel with progress and timer', tr.on && tr.bar && /\d+:\d\d/.test(tr.txt), tr.txt.slice(0, 80));

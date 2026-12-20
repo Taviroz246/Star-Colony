@@ -18,7 +18,7 @@ for (const dev of (process.env.DEVS || 'phone,pc').split(',')) {
   // ---- contracts ----
   await E(() => { S.nextOffer = 0; window.__SC.auto.conTick(); S.t += 16; window.__SC.auto.conTick() });   // the first offer comes ~15 s after the Trade Hub
   const offers = await E(() => S.offers.map(o => ({ k: o.k, need: o.need, dur: o.dur, rew: o.rew })));
-  check(dev, 'A Trade Hub brings contract offers', offers.length >= 1 && offers[0].k === 'lq' && offers[0].need > 0, JSON.stringify(offers[0]));
+  check(dev, 'A Trade Hub brings contract offers', offers.length >= 1 && ['lq', 'mi', 'fo', 'ox'].includes(offers[0].k) && offers[0].need > 0, JSON.stringify(offers[0]));
   // force a known offer: 60 Lunar Quartz, reward credits + a free Relay
   await E(() => { S.offers = [{ id: ++S.cid, k: 'lq', need: 60, dur: 600, rew: { cr: 700, free: 'relay' } }] });
   await E(() => tileClick(3 * MW + 6)); await p.waitForTimeout(500);
@@ -61,8 +61,8 @@ for (const dev of (process.env.DEVS || 'phone,pc').split(',')) {
   const before = await E(() => ({ moved: S.net.moved, cr: S.cr, dep: { ...P().dep } }));
   await p.reload(); await p.waitForTimeout(600);
   const pend = await E(() => { const R = window.__SC.auto.awayPending; return R && { sec: R.sec, mined: +R.mined.toFixed(1), moved: +R.moved.toFixed(1), arrived: +R.arrived.toFixed(1), sold: +R.sold.toFixed(0), lost: +R.lost.toFixed(1), capped: R.capped } });
-  // two extractors (levels 2 and 1: 0.72 + 0.4 /s) for an hour, limited by two deposits (300 each + refill 0.08/s x the level multiplier: 1.8 and 1)
-  const maxMined = (300 + .08 * 1.8 * 3600) + (300 + .08 * 3600);
+  // two extractors (levels 2 and 1: 0.72 + 0.4 /s) for an hour, limited by two deposits (300 each + Luna refill 0.2/s, +0.064 at level 2)
+  const maxMined = (300 + .264 * 3600) + (300 + .2 * 3600);
   check(dev, '1 h away: report with sensible numbers', pend && pend.sec >= 3597 && pend.mined > 300 && pend.mined <= maxMined + 1 && pend.arrived <= pend.mined + 12 && pend.arrived >= pend.mined * .95 && pend.sold > 0 && !pend.capped, JSON.stringify(pend) + ` (most possible ${maxMined})`);
   await E(() => { window.__intro.t = 10; document.getElementById('bStart').click() }); await p.waitForTimeout(800);
   await E(() => { const m = document.getElementById('modal'); if (m && !/While you were away/.test(m.textContent)) m.style.display = 'none' }); await p.waitForTimeout(2600);
