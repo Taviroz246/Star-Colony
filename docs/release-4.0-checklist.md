@@ -1,7 +1,6 @@
 # Star Colony 4.0 — release checklist
 
-Status: **prepared on branch `v3.5-stage7`, not released.** Nothing below has been run against `main`, the live site or the live `status.json`.
-Needs Boss's OK before any go-live step (CLAUDE.md rule 4: ask before pushing anything that changes the live game).
+Status: **released.** 4.0 went live 21 Dec 2026, 00:11:56 WIB (merge `f1b036d`). `preview/` was removed from main right after. The rest of this file is the record of how it was done.
 
 ## What is already staged on the branch
 - `sw.js`: `VERSION='star-colony-v4.0.0'`; `FILES` lists every `js/` file and asset (checked by `s26fresh`).
