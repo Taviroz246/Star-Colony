@@ -4,7 +4,7 @@
 # Needs Node 20+ and a Chromium (docs/remote-workflow.md). Logs and screenshots: dev/tests/out/
 cd "$(dirname "$0")" || exit 1; G="$(cd ../.. && pwd)"; OUT="$PWD/out"; mkdir -p "$OUT"
 node -e 'process.exit(+process.versions.node.split(".")[0] >= 20 ? 0 : 1)' || { echo "Node 20 or newer is needed"; exit 1; }
-[ -d node_modules/playwright-core ] || npm ci || exit 1
+[ -d node_modules/playwright-core ] || npm install || exit 1
 node --input-type=module -e "import { browser } from './s2lib.mjs'; await (await browser()).close()" ||
   { echo "No browser. Run: (cd dev/tests && npx playwright-core install --with-deps chromium)   or set CHROME_PATH"; exit 1; }
 # oldsaves makes its saves with the old game code: 3.1 (c221d92) and 3.5 stage 6 (0a598cb), both in main's history
