@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Star Colony">
 
-<meta name="claude:search" content="A pixel-art space colony builder in a three-quarter view for phones, across six planets: Luna, Mars, Europa, Io, Titan and Gaia. Drag and pinch to explore maps up to 20 by 20, scan planets, ship unique resources home with cargo rockets, build sky spires and orbital rings, and finish the Warp Gate. Colonists walk around, buildings animate, with day and night and a cheerful soundtrack.">
+<meta name="claude:search" content="A pixel-art space colony builder in a three-quarter view for phones, across nine worlds: Luna, Mars, Europa, Ceres, Io, Titan, Venus, Gaia and Proxima b. Drag and pinch to explore maps up to 20 by 20, scan planets, ship unique resources home with cargo rockets, build sky spires and orbital rings, and finish the Warp Gate. Colonists walk around, buildings animate, with day and night and a cheerful soundtrack.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -27,6 +27,7 @@
   <div id="stage" class="panel"><div class="row"><span id="stname"></span><span id="stnext"></span></div><div id="prog"><div></div></div></div>
   <div id="goal" class="panel"></div>
   <div id="gridwrap"><canvas id="world"></canvas><div id="clock" class="mono"></div><div id="modehint"></div><div id="lbar" class="panel"></div>
+    <button id="fullHint"></button>
     <div id="mapbtns"><button class="mb" id="zIn" aria-label="Zoom in">+</button><button class="mb" id="zOut" aria-label="Zoom out">−</button><button class="mb" id="zFit" aria-label="Recenter"></button></div>
   </div>
   <div id="track" class="panel"></div>
@@ -48,8 +49,8 @@
   <div id="tapBegin">Tap to begin</div>
   <div id="startUI">
     <h1><img id="logoImg" src="logo.png" alt="Star Colony"></h1>
-    <p class="ver">Version 3.1</p>
-    <p class="sub">Six worlds. One civilization.</p>
+    <p class="ver">Version 4.0</p>
+    <p class="sub">Nine worlds. One civilization.</p>
     <button class="btn g" id="bStart">Start game</button>
     <button class="btn" id="bNew" style="display:none">New game</button>
     <small>Works fully offline. Progress saves automatically on this device.</small>
@@ -58,11 +59,37 @@
   <canvas id="logo" width="32" height="32" style="display:none"></canvas>
 </div>
 
-<script>window.GAME_VERSION='3.1.2'</script>
+<script>window.GAME_VERSION='4.0.0'</script>
 <script src="js/data.js"></script>
+<script src="js/art.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/v31.js"></script>
+<script src="js/v35.js"></script>
+<script src="js/auto.js"></script>
+<script src="js/problems.js"></script>
+<script src="js/feel.js"></script>
+<script src="js/craft.js"></script>
+<script src="js/disaster.js"></script>
+<script src="js/difficulty.js"></script>
+<script src="js/worlds.js"></script>
+<script src="js/links.js"></script>
+<script src="js/districts.js"></script>
+<script src="js/visitors.js"></script>
+<script src="js/minigames.js"></script>
+<script src="js/gate.js"></script>
+<script src="js/mega.js"></script>
+<script src="js/chapters.js"></script>
+<script src="js/away.js"></script>
+<script src="js/world.js"></script>
+<script src="js/explore.js"></script>
+<script src="js/rare.js"></script>
+<script src="js/beams.js"></script>
+<script src="js/terraform.js"></script>
+<script src="js/supply.js"></script>
+<script src="js/guides.js"></script>
+<script src="js/dev.js"></script>
+<script src="js/pace.js"></script>
 <script src="js/intro.js"></script>
 <script src="js/status.js"></script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}</script>

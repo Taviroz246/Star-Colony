@@ -2,9 +2,7 @@
 // Crystal deposits, Star Ranks, Megaprojects, Track, Layout mode, Upgrade all,
 // even map expansion, planet and resource info cards, export/import, what's new.
 
-// ---------- crystal deposits (decorative seeds for 3.5 mining) ----------
-const DEPOS=PLANETS.map((_,pi)=>{const L=new Set();for(let k=0;L.size<6&&k<80;k++){const x=Math.floor(h01(pi*313+k*17)*26)-3,y=Math.floor(h01(pi*733+k*29)*26)-3;if(x>=1&&x<=4&&y>=1&&y<=4)continue;L.add(x+','+y)}return L});
-function isDepo(pi,x,y){return DEPOS[pi].has(x+','+y)}
+// ---------- crystal deposits: see js/v35.js (mining arrived in 3.5) ----------
 
 // ---------- end game: Star Ranks and Megaprojects ----------
 const MEGA=[
@@ -46,7 +44,7 @@ function bindEndGame(){document.querySelectorAll('[data-mfund]').forEach(b=>b.on
 // ---------- Track: pin a cost on screen ----------
 let trackReady=false;
 function trackTarget(){const t=S.track;if(!t)return null;
- if(t.b){const d=B[t.b];if(!d||(d.wonder&&count(t.b))){S.track=null;return null}return{name:d.n,img:img(t.b),cost:d.cost}}
+ if(t.b){const d=B[t.b];if(!d||(d.wonder&&count(t.b))){S.track=null;return null}return{name:d.n,img:img(t.b),cost:costOf(t.b)}}
  if(t.m){const m=MEGA.find(x=>x.id===t.m),c=m&&megaCost(m);if(!c){S.track=null;return null}return{name:`${m.n} · stage ${megaDone(m.id)+1}`,img:ic('star'),cost:c}}
  return null}
 function renderTrack(){const el=$('track'),T=trackTarget();if(!T){el.className='panel';el.innerHTML='';trackReady=false;return}
@@ -74,7 +72,7 @@ function planetInfo(i){const p=PLANETS[i],st=S.pl[i],tr=st.scan?p.traits.find(t=
  modal(`<h2>${dot}${p.n}</h2>
  <div class="sec">Bonuses</div><p>${p.d}</p>
  <div class="sec">Scan trait</div>${tr?`<div class="trait"><b>${tr[1]}</b><br>${tr[2]}</div>`:'<p style="color:#9aa6d6;font-size:13px">Not scanned.</p>'}
- ${p.u?`<div class="sec">Unique resource</div><div class="brk"><div>${ic(p.u)}${RN[p.u]}<span class="v">${fmt(st.stock)} waiting</span></div><div>${ic('rocket')}Shipping home<span class="v">${S.ship[i]?rate(S.ship[i]):'no Cargo Port'}</span></div></div>`:''}
+ ${p.u?`<div class="sec">Crystal</div><div class="brk"><div>${ic(p.u)}${RN[p.u]}<span class="v">${fmt(st.stock)} in Storage</span></div>${i===0?`<div>${ic('lq')}Luna's Storages are your total</div>`:`<div>${ic('rocket')}Shipping home<span class="v">${S.ship[i]?rate(S.ship[i]):'no Cargo Port'}</span></div>`}</div>`:''}
  ${only?`<div class="sec">Only on ${p.n}</div><div class="brk">${only}</div>`:''}
  <div class="sec">Colony</div><p style="font-size:13px">${st.size}×${st.size} land · ${nB} building${nB===1?'':'s'}</p>
  <div class="row2"><button class="btn" data-close>Close</button></div>`)}
@@ -87,21 +85,26 @@ function resInfo(k){const c=S._c||calc(),w=c.jobs?Math.min(1,S.pop/c.jobs):1,r=c
  const make={},use={},add=(o,key,v,label,ico)=>{const e=o[key]||(o[key]={v:0,n:0,label,ico});e.v+=v;e.n++};
  const many=PLANETS.filter((_,i)=>S.pl[i].col).length>1;
  each((g,pi,i)=>{if(g.dis>0)return;const d=B[g.t],m=LM[g.l],tag=d.n+(many&&(UNI.includes(k)||d.pl)?` (${PLANETS[pi].n})`:'');
-  if(k==='en'){if(d.en>0){let v=d.en*m*enMod(pi);if(g.t==='solar')v*=pmod(pi,'solar')*(S.flare>0?.5:1)*(S.dust>0&&pi===1?0:1);if(megaDone('swarm')>=3)v*=1.25;add(make,g.t,v,d.n,g.t)}else if(d.en<0)add(use,g.t,-d.en*m,d.n,g.t);return}
-  if(k==='pop'){if(d.cap)add(make,g.t,d.cap*m*(pi===5?1.2:1)*capBoost(),d.n,g.t);return}
+  if(k==='en'){if(d.en>0){let v=d.en*m*enMod(pi)*(g._xm||1);if(g.t==='solar')v*=pmod(pi,'solar')*(S.flare>0?.5:1)*(S.dust>0&&pi===1?0:1);if(megaDone('swarm')>=3)v*=1.25;add(make,g.t,v,d.n,g.t)}else if(d.en<0)add(use,g.t,-d.en*m,d.n,g.t);return}
+  if(k==='pop'){if(d.cap)add(make,g.t,d.cap*m*(pi===5?1.2:1)*capBoost()*(g._adj||1),d.n,g.t);return}
   if(k==='hap'){if(d.hap)add(d.hap>0?make:use,g.t,Math.abs(d.hap*(d.hap>0?m:1)),d.n,g.t);return}
   if(!d.p||d.p[k]===undefined)return;for(const q in d.p)if(d.p[q]<0&&S[q]<1)return;
   const v=d.p[k];if(v<0){add(use,g.t,-v*m,tag,g.t);return}
-  add(make,g.t+pi,v*m*w*(d.en<0?r:1)*pmod(pi,g.t)*prodBoost()*kmod(pi,k),tag,g.t)});
+  add(make,g.t+pi,v*m*w*(d.en<0?r:1)*pmod(pi,g.t)*prodBoost()*kmod(pi,k)*(g._slow?.5:1)*(g._xm||1)*(g._adj||1),tag,g.t)});
  const unit=k==='pop'?' housing':k==='hap'?'':k==='en'?'':'/s';
  const val=v=>(v<10&&k!=='pop'&&k!=='hap'?v.toFixed(1):fmt(v))+unit;
  const row=(e,neg)=>`<div>${e.ico.length<8&&SPR[e.ico]?img(e.ico):ic(e.ico)}${e.label}${e.n>1?` ×${e.n}`:''}<span class="v ${neg?'neg':'pos'}">${neg?'−':'+'}${val(e.v)}</span></div>`;
  let extraMake='',extraUse='';
- if(k==='fo'||k==='ox')extraUse+=`<div>${ic('pop')}Colonists (${fmt(S.pop)})<span class="v neg">−${(S.pop*.04).toFixed(1)}/s</span></div>`;
- if(k==='cr')extraMake+=`<div>${ic('pop')}Colonist taxes<span class="v pos">+${(S.pop*.03*(S.hap/60)).toFixed(1)}/s</span></div>`;
- if(UNI.includes(k)){const pi=PLANETS.findIndex(p=>p.u===k);if(S.pl[pi].col)extraMake+=`<div>${ic('rocket')}Shipped home by Cargo Ports<span class="v pos">${S.ship[pi]?'up to '+rate(S.ship[pi]):'none built'}</span></div><div>${ic(k)}Waiting on ${PLANETS[pi].n}<span class="v">${fmt(S.pl[pi].stock)}</span></div>`}
+ if(k==='fo'||k==='ox')extraUse+=`<div>${ic('pop')}Colonists (${fmt(S.pop)})<span class="v neg">−${(S.pop*.04*needMul()).toFixed(1)}/s</span></div>`;
+ if(k==='cr'&&S._upk)extraUse+=`<div>${ic('cr')}Upkeep (big buildings)${S._broke?' · running at half speed':''}<span class="v neg">−${S._upk.toFixed(1)}/s</span></div>`;
+ if(k==='cr')extraMake+=`<div>${ic('pop')}Colonist taxes<span class="v pos">+${(S.pop*.03*(S.hap/60)*crMul()).toFixed(1)}/s</span></div>`;
+ if(k==='lq')extraMake+=`<div>${ic('ext')}Mined on Luna, beamed into Storage<span class="v">${fmt(S.lq)} stored</span></div>`+`<div>${img('market')}Sell at a Trade Hub<span class="v">3 credits each</span></div>`;
+ else if(UNI.includes(k)){const pi=PLANETS.findIndex(p=>p.u===k);if(S.pl[pi].col)extraMake+=`<div>${ic('rocket')}Shipped home by Cargo Ports<span class="v pos">${S.ship[pi]?'up to '+rate(S.ship[pi]):'none built'}</span></div><div>${ic(k)}In Storage on ${PLANETS[pi].n}<span class="v">${fmt(S.pl[pi].stock)}</span></div>`}
  if(k==='hap'){if(S.pl[5].col)extraMake+=`<div>${ic('hap')}Gaia's garden world<span class="v pos">+${10+(trait(5,'kind')?5:0)}</span></div>`;if(hapBoost())extraMake+=`<div>${ic('star')}Galactic Beacon<span class="v pos">+${hapBoost()}</span></div>`;
-  const un=c.jobs<S.pop;if(un)extraUse+=`<div>${ic('jobs')}Not enough jobs<span class="v neg">unhappy</span></div>`;if(S._r<1)extraUse+=`<div>${ic('en')}Energy shortage<span class="v neg">−15</span></div>`;if(S._short)extraUse+=`<div>${ic('fire')}Food or oxygen shortage<span class="v neg">−30</span></div>`}
+  // the causes in points (js/engine.js hapTerms), so the player sees what pulls it down
+  const H=hapTerms(c,r,S.fo<=0||S.ox<=0);extraMake+=`<div>${ic('hap')}Buildings above, together<span class="v pos">+${Math.round(H.bonus)}</span></div>`;
+  if(H.u>=.5)extraUse+=`<div>${ic('jobs')}Not enough jobs (${Math.round(H.un*100)}% out of work)<span class="v neg">−${Math.round(H.u)}</span></div>`;if(H.p)extraUse+=`<div>${ic('en')}Energy shortage<span class="v neg">−15</span></div>`;if(H.sh)extraUse+=`<div>${ic('fire')}Food or oxygen shortage<span class="v neg">−30</span></div>`;if(H.cw)extraUse+=`<div>${ic('pop')}Crowded: housing full<span class="v neg">−5</span></div>`;
+  extraUse+=`<div style="color:#9aa6d6">Heading for ${Math.round(H.target)}% (55 to start)</div>`}
  const M=Object.values(make).sort((a,b)=>b.v-a.v),U=Object.values(use).sort((a,b)=>b.v-a.v);
  let net='';if(k==='en'){const e=c.enP-c.enC;net=`${e>=0?'+':''}${fmt(e)} spare energy`}else if(k==='pop')net=`${fmt(S.pop)} of ${fmt(c.cap)} housing used`;else if(k==='hap')net=`${Math.round(S.hap)}% happiness`;else net=rate((S.rates||{})[k]||0)+' overall';
  const bad=k==='en'?c.enP<c.enC:k==='hap'?S.hap<50:k==='pop'?false:((S.rates||{})[k]||0)<0;
@@ -111,7 +114,7 @@ function resInfo(k){const c=S._c||calc(),w=c.jobs?Math.min(1,S.pop/c.jobs):1,r=c
  <p><b class="${bad?'neg':'pos'}">${net}</b>${bad?' · <span class="neg">needs attention!</span>':''}</p>
  <div class="sec">${k==='pop'?'Housing':k==='hap'?'Raises it':'Made by'}</div><div class="brk">${M.map(e=>row(e,false)).join('')}${extraMake}${!M.length&&!extraMake?'<div style="color:#9aa6d6">Nothing yet</div>':''}</div>
  ${U.length||extraUse?`<div class="sec">${k==='hap'?'Lowers it':'Used by'}</div><div class="brk">${U.map(e=>row(e,true)).join('')}${extraUse}</div>`:''}
- ${can.length?`<div class="sec">Build more${UNI.includes(k)&&!can.length?'':''}</div><div class="brk">${can.map(([t,d])=>`<div class="tap" data-pick="${t}">${img(t)}${d.n}<span class="v">${costHtml(d.cost).replace(/<svg/g,'<svg style="width:12px;height:12px"')}</span></div>`).join('')}</div>`:UNI.includes(k)?`<p style="font-size:12.5px;color:#9aa6d6">Switch to ${PLANETS.find(p=>p.u===k).n} to build what makes it.</p>`:''}
+ ${can.length?`<div class="sec">Build more${UNI.includes(k)&&!can.length?'':''}</div><div class="brk">${can.map(([t,d])=>`<div class="tap" data-pick="${t}">${img(t)}${d.n}<span class="v">${costHtml(costOf(t)).replace(/<svg/g,'<svg style="width:12px;height:12px"')}</span></div>`).join('')}</div>`:UNI.includes(k)?`<p style="font-size:12.5px;color:#9aa6d6">Switch to ${PLANETS.find(p=>p.u===k).n} to build what makes it.</p>`:''}
  <div class="row2"><button class="btn" data-close>Close</button></div>`);
  document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{sel=b.dataset.pick;moving=null;exitLayout(true);closeModal();renderBuild();toast(`<b>${B[sel].n}</b> selected. Tap an empty tile to build.`)})}
 ['res','uniq'].forEach(id=>$(id).addEventListener('click',e=>{const r=e.target.closest('[data-k]');if(r)resInfo(r.dataset.k)}));
@@ -131,18 +134,20 @@ function layoutTap(i){const p=P(),g=p.grid[i];
  const L=[...lsel].map(j=>tileXY(j)),mx=Math.min(...L.map(a=>a[0])),my=Math.min(...L.map(a=>a[1])),[tx,ty]=tileXY(i),dx=tx-mx,dy=ty-my,n=p.size;
  if(!dx&&!dy)return;
  const moves=L.map(([x,y])=>({from:y*MW+x,to:(y+dy)*MW+(x+dx),x:x+dx,y:y+dy}));
- const bad=moves.find(m=>m.x<0||m.y<0||m.x>=n||m.y>=n||isVent(S.cur,m.to)||(p.grid[m.to]&&!lsel.has(m.to)));
- if(bad){sfx('err');vibe(30);toast(bad.x<0||bad.y<0||bad.x>=n||bad.y>=n?'The group doesn\'t fit there. Part of it would leave the border.':'Something is in the way there.');return}
+ const out=m=>m.x<0||m.y<0||m.x>=n||m.y>=n||(typeof isOpen==='function'&&!isOpen(S.cur,m.to));
+ const wreck=m=>typeof wreckAt==='function'&&wreckAt(S.cur,m.x,m.y);   // an unsearched wreck (js/rare.js)
+ const bad=moves.find(m=>out(m)||isVent(S.cur,m.to)||(p.grid[m.to]&&!lsel.has(m.to))||!!B[p.grid[m.from].t].dep!==isDepo(S.cur,m.x,m.y)||wreck(m));
+ if(bad){sfx('err');vibe(30);toast(out(bad)?'The group doesn\'t fit there. Part of it would leave the open map.':wreck(bad)?'A wreck lies there: search it in Explore first.':!!B[p.grid[bad.from].t].dep!==isDepo(S.cur,bad.x,bad.y)?'Extractors must stay on crystal deposits, and only extractors can stand on them.':'Something is in the way there.');return}
  const objs=moves.map(m=>p.grid[m.from]);moves.forEach(m=>{p.grid[m.from]=null;delete popAt[S.cur+':'+m.from]});
  lsel.clear();moves.forEach((m,k)=>{p.grid[m.to]=objs[k];popAt[S.cur+':'+m.to]=wt;lsel.add(m.to)});
  sfx('build');vibe(20);wKey='';renderLBar();save()}
 
 // ---------- Upgrade all of one type ----------
-function upAllList(t,l){const L=[];each((g,pi,i)=>{if(g.t===t&&g.l===l)L.push({g,pi,i})});return L}
+function upAllList(t,l){const L=[];each((g,pi,i)=>{if(g.t===t&&g.l===l&&!g.ruin&&!g.dmg)L.push({g,pi,i})});return L}
 function upAllHtml(t,l){const d=B[t];if(d.wonder||l>=3)return'';const L=upAllList(t,l);if(L.length<2)return'';const c=upCost(d,l),tot={};for(const k in c)tot[k]=c[k]*L.length;
  return`<div class="row2"><button class="btn${canPay(c)?'':' dim'}" id="tUpAll">Upgrade all ${L.length} · Lv ${l} → ${l+1} · ${Object.entries(tot).map(([k,v])=>ic(k)+fmt(v)).join(' ')}</button></div>`}
 function bindUpAll(i){const b=$('tUpAll');if(!b)return;b.onclick=()=>{const g=P().grid[i],d=B[g.t],l=g.l,L=upAllList(g.t,l),c=upCost(d,l);let n=0;
- for(const o of L){if(!canPay(c))break;pay(c);o.g.l++;n++;if(o.pi===S.cur){popAt[S.cur+':'+o.i]=wt;const[x,y]=tileXY(o.i);spawn(o.g.l===3?'gold':'spark',x*TS+8,TOP+y*TS+6,8)}}
+ for(const o of L){if(!canPay(c))break;pay(c);o.g.l++;n++;if(o.pi===S.cur){popAt[S.cur+':'+o.i]=wt;const[x,y]=tileXY(o.i);spawn(o.g.l===3?'gold':'spark',x*TS+TS/2,TOP+y*TS+6*U,8)}}
  if(!n){sfx('err');toast('Not enough resources');return}sfx('up');vibe(30);toast(n===L.length?`Upgraded all ${n} ${d.n}s to level ${l+1}!`:`Upgraded ${n} of ${L.length} ${d.n}s. Not enough resources for the rest.`);renderRes();checkProgress();save();openTile(P().grid[i]?i:L[0].i)}}
 
 // ---------- even map expansion: grow on all sides so layouts stay centred ----------
@@ -152,8 +157,8 @@ function expandEven(pi,size){const p=S.pl[pi],d=Math.floor((size-p.size)/2),old=
  p.size=size;lsel.clear();shipT={}}
 
 // ---------- export / import save ----------
-const enc=o=>'SC31:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
-const dec=t=>{t=t.trim().replace(/\s+/g,'');if(t.startsWith('SC31:'))t=t.slice(5);return JSON.parse(decodeURIComponent(escape(atob(t))))};
+const enc=o=>'SC35:'+btoa(unescape(encodeURIComponent(saveJSON(o))));
+const dec=t=>{t=t.trim().replace(/\s+/g,'');if(/^SC3\d:/.test(t))t=t.slice(5);return JSON.parse(decodeURIComponent(escape(atob(t))))};
 function exportSave(){save();const code=enc(saveData());
  modal(`<h2>Export save</h2><p style="font-size:13px">Copy this code and send it to yourself (WhatsApp, notes, email). On your other device, open Menu → <b>Import save</b> and paste it.</p>
  <textarea class="code" readonly id="xCode">${code}</textarea>
@@ -165,29 +170,24 @@ function importSave(){modal(`<h2>Import save</h2><p style="font-size:13px">Paste
  <div class="row2"><button class="btn" id="iFileB">Choose file</button><button class="btn g" id="iGo">Check save</button></div><input type="file" id="iFile" accept=".txt,.json,text/plain" style="display:none"><div id="iPrev"></div><div class="row2"><button class="btn" data-close>Cancel</button></div>`);
  $('iFileB').onclick=()=>$('iFile').click();
  $('iFile').onchange=async e=>{const f=e.target.files[0];if(f){$('iCode').value=await f.text();$('iGo').onclick()}};
- $('iGo').onclick=()=>{let s;try{s=upgradeSave(dec($('iCode').value))}catch(e){sfx('err');$('iPrev').innerHTML='<p class="neg">That doesn\'t look like a Star Colony 3.1 save code.</p>';return}
+ $('iGo').onclick=()=>{let s;try{const raw=dec($('iCode').value);if(raw&&Array.isArray(raw.pl)&&(raw.v||1)<2){localStorage.setItem(ARCH_KEY,JSON.stringify(raw));sfx('good');$('iPrev').innerHTML='<div class="trait">This is a <b>Star Colony 3.1</b> colony. 3.5 is a fresh start, so it was saved as your <b>3.1 archive</b> (Menu → 3.1 archive) instead of replacing this colony.</div>';return}s=upgradeSave(raw)}catch(e){sfx('err');$('iPrev').innerHTML='<p class="neg">That doesn\'t look like a Star Colony save code.</p>';return}
   const w=PLANETS.filter((_,i)=>s.pl[i].col).map(p=>p.n).join(', ');
   $('iPrev').innerHTML=`<div class="trait"><b>${STAGES[s.stage].n}</b> · ${fmt(s.pop)} colonists · ${Math.floor(s.t/60)} min played<br>Worlds: ${w}${s.when?`<br><span style="font-size:12px;color:#9aa6d6">Saved ${new Date(s.when).toLocaleString()}</span>`:''}</div><p style="font-size:12.5px;color:#ffb3b3">This replaces the colony on this device.</p><div class="row2"><button class="btn red" id="iOk">Replace my colony</button></div>`;
   $('iOk').onclick=()=>{const b=$('iOk');if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Tap again to confirm';return}
    const m=S.music,f=S.sfx;S=s;S.music=m;S.sfx=f;S.seen=window.GAME_VERSION;sel=null;moving=null;popAt={};exitLayout(true);view.ready=false;save();closeModal();renderAll();sfx('stage');toast('<b>Colony imported!</b> Welcome back, Commander.')}}}
 
-// ---------- what's new in 3.1 ----------
-function whatsNew(fresh){const N=[
- ['🌍','The planet now fills the whole screen, with a glowing border around your colony'],
- ['🎨','Buildings and ground have shading and depth'],
- ['🖥️','A proper PC layout with a big map and the building list on the side'],
- ['🧩','<b>Layout mode</b>: select several buildings and move them together'],
- ['↔️','Expanding the map now grows on all sides, so your layout stays put'],
- ['⬆️','<b>Upgrade all</b> buildings of one type at once'],
- ['📌','<b>Track</b> any building\'s cost on screen (great for the Warp Gate)'],
- ['🔎','Tap a resource to see what makes and uses it; tap the planet tab for its bonuses'],
- ['🚀','Ships now land at the Spaceport too'],
- ['♾️','After the Warp Gate: <b>Star Ranks</b> and three huge <b>Megaprojects</b>'],
- ['💾','Export and import saves to move your colony between phone and PC'],
- ['💎','Strange crystals have appeared on every world… (more in 3.5)']];
- modal(`<h2>${img('gate')}Welcome to Star Colony 3.1!</h2>
- <ul class="news">${N.map(([a,b])=>`<li><span>${a}</span><span>${b}</span></li>`).join('')}</ul>
- <div class="trait" style="font-size:13px">3.1 starts a <b>fresh colony</b>. From now on, your progress carries into every future update, so you'll never have to start over again.</div>
- <div class="row2"><button class="btn g" id="wnOk">Let's go!</button></div>`);
- $('wnOk').onclick=()=>{S.seen=window.GAME_VERSION;save();closeModal();if(fresh)setTimeout(()=>modal(`<h2>${img('hab')} Welcome, Commander</h2><p>Your lander touched down on <b>Luna</b> with 5 colonists, a habitat and a solar array.</p><p>Grow your colony, scan and settle <b>five more worlds</b>, ship their unique resources home with Cargo Ports, and build the <b>Warp Gate</b>.</p><p style="font-size:12px;color:#9aa6d6">Tip: drag the map to look around, pinch or use + and − to zoom, tap a building to upgrade or move it, and tap any resource to learn where it comes from.</p><div class="row2"><button class="btn g" data-close>Let's go!</button></div>`),250)}}
+// ---------- the opening of a new game: three short screens, then straight into the guides ----------
+const INTRO=[
+ ['hab','Humanity\'s first colony','You lead the first human colony beyond Earth. Your lander has just touched down on <b>Luna</b>.'],
+ ['ext','Mine and automate','Explore new worlds, mine their <b>crystals</b>, and link buildings with <b>beams</b> so the work runs itself.'],
+ ['gate','Reach another star','Grow your colony until you can open the <b>Warp Gate</b> to another star.']];
+function newIntro(){S.seen=window.GAME_VERSION;S.chap=Math.max(S.chap||0,0);S.chs[0]=S.chs[0]||{t:S.t};save();   // no other card between the intro and the first guide
+ const old=!!localStorage.getItem(ARCH_KEY);
+ const page=k=>{const[art,head,text]=INTRO[k],last=k===INTRO.length-1;
+  modal(`<div class="intro"><div class="introArt">${img(art)}</div><h2>${head}</h2><p>${text}</p>
+  ${old&&!k?'<div class="trait">Your 3.1 colony is saved in Menu → 3.1 archive.</div>':''}
+  <div class="introDots">${INTRO.map((_,i)=>`<i class="${i===k?'on':''}"></i>`).join('')}</div>
+  <div class="row2">${last?'<button class="btn g" data-close id="inGo">Start</button>':'<button class="btn" data-close id="inSkip">Skip</button><button class="btn g" id="inNext">Next</button>'}</div></div>`);
+  const n=$('inNext');if(n)n.onclick=()=>{sfx('click');page(k+1)}};
+ page(0)}
 renderBottom();
