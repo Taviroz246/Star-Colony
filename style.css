@@ -460,7 +460,7 @@ body.exploring #build{opacity:.35;pointer-events:none;filter:grayscale(.6)}body.
 /* ===== DN Labs splash (js/splash.js); the background is the logo's own navy ===== */
 #splash{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:#0a0e17;cursor:pointer;transition:opacity .35s}
 #splash.off{opacity:0}
-#splash .spIn{display:flex;flex-direction:column;align-items:center;opacity:0;transition:opacity .5s}
+#splash .spIn{display:flex;flex-direction:column;align-items:center;opacity:0;transition:opacity .9s}
 #splash.on .spIn{opacity:1}
 #splash img{width:min(78vw,56vh,384px);aspect-ratio:1;image-rendering:pixelated}
 #splash p{margin:0;font:600 14px ui-monospace,Menlo,Consolas,monospace;letter-spacing:2px;color:#cbd5e1}
