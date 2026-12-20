@@ -63,7 +63,7 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   check(dev, 'The neighbour-bonus guide appears while placing', pl.tut === 'adjacency', pl.tut);
   await p.screenshot({ path: `${out}/x-${dev}-placing.png` });
   await E(() => { const b = document.getElementById('tutSkip'); b && b.click() });
-  const bc = await E(() => document.getElementById('bcard') && document.getElementById('bcard').textContent);
+  const bc = await E(() => { {const q=document.getElementById('bcQ');if(q&&!document.getElementById('bcard').classList.contains('open'))q.click()} return document.getElementById('bcard') && document.getElementById('bcard').textContent });
   check(dev, 'Building card: "Next to Hydro Farm: +10%"', /Next to Hydro Farm: \+10%/.test(bc || ''), (bc || '').slice(0, 60));
   await E(() => { sel = null; renderBuild(); paused = true; openTile(2 * MW + 1) }); await p.waitForTimeout(400);
   check(dev, 'Its window: "Neighbour bonus +10% · O2 Generator +10%"', await E(() => /Neighbour bonus \+10%/.test(document.getElementById('mbox').textContent)));

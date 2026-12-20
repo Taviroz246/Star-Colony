@@ -10,7 +10,10 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   const E = (f, a) => p.evaluate(f, a);
   const tapCard = async t => { const r = await E(t => { const e = document.querySelector(`.bb[data-t="${t}"]`); e.scrollIntoView({ block: 'nearest', inline: 'center' }); const q = e.getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2 } }, t);
     if (touch) await p.touchscreen.tap(r.x, r.y); else await p.mouse.click(r.x, r.y); await p.waitForTimeout(450) };
-  const card = () => E(() => { const h = document.getElementById('bcard'); return h && h.style.display === 'block' ? { t: h.textContent.replace(/\s+/g, ' '), warn: !!h.querySelector('.bwarn'), red: h.querySelectorAll('.bcost .neg').length, rect: h.getBoundingClientRect().toJSON() } : null });
+  // phone (4.0.2): the card is a one-line chip; read the whole card by opening the chip, then close it again
+  const card = async () => { const o = await E(() => { const q = document.getElementById('bcQ'), h = document.getElementById('bcard'); if (!q || h.classList.contains('open')) return false; q.click(); return true });
+    if (o) await p.waitForTimeout(200); const r = await card0(); if (o) { await E(() => document.getElementById('bcQ').click()); await p.waitForTimeout(200) } return r };
+  const card0 = () => E(() => { const h = document.getElementById('bcard'); return h && h.style.display === 'block' ? { t: h.textContent.replace(/\s+/g, ' '), warn: !!h.querySelector('.bwarn'), red: h.querySelectorAll('.bcost .neg').length, rect: h.getBoundingClientRect().toJSON() } : null });
   // select a Research Lab
   await tapCard('lab'); let c = await card();
   check(dev, 'Selecting a building shows the docked card (purpose, makes, uses, cost)', c && /Research Lab/.test(c.t) && /Produces research/.test(c.t) && /Makes/.test(c.t) && /Uses/.test(c.t) && /workers/.test(c.t) && /Cost/.test(c.t), c && c.t.slice(0, 160));

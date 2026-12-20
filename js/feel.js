@@ -42,7 +42,7 @@ $('bMis').onclick=()=>{_mis38();const c=document.querySelector('.ml.cur'),k=goal
 // Above the build bar on phone, next to the build list on PC; on PC hovering a build button shows that building.
 // One-line purpose, what it makes and uses, cost (red where you can't pay), notes, and what it will do here
 // (the placement warning: energy, workers).
-function bcardHtml(t,locked){const d=B[t],pi=S.cur,m=1,mk=[],us=[],nt=[];const chip=(i,s,c)=>`<span class="bc${c?' '+c:''}">${ic(i)}${s}</span>`;
+function bcardHtml(t,locked,phone,open){const d=B[t],pi=S.cur,m=1,mk=[],us=[],nt=[];const chip=(i,s,c)=>`<span class="bc${c?' '+c:''}">${ic(i)}${s}</span>`;
  if(d.p)for(const r in d.p){const v=d.p[r];if(v>0)mk.push(chip(r,'+'+(v*m*pmod(pi,t)*kmod(pi,r)).toFixed(1)+'/s'));else us.push(chip(r,(v*m).toFixed(1)+'/s','neg'))}
  if(d.cap)mk.push(chip('pop','+'+fmt(d.cap*(pi===5?1.2:1))+' housing'));
  if(d.en>0)mk.push(chip('en','+'+fmt(d.en*enMod(pi)*(t==='solar'?pmod(pi,'solar'):1))+' energy'));
@@ -62,18 +62,33 @@ function bcardHtml(t,locked){const d=B[t],pi=S.cur,m=1,mk=[],us=[],nt=[];const c
  if(typeof bcardNotes==='function')nt.push(...bcardNotes(t));
  const free=S.free&&S.free[t]>0,cost=free?`<span class="pos">Free ×${S.free[t]}</span>`:Object.entries(costOf(t)).map(([k,v])=>`<span class="${S[k]>=v?'':'neg'}">${ic(k)}${fmt(v)}</span>`).join('');
  const ef=locked?null:effectOf(t,pi);
- return`<div class="bh">${img(t)}<span class="bn"><b>${d.n}</b><span class="bd">${d.d.match(/^[^.]*\.?/)[0]}</span></span>${locked?'':'<button class="bx" id="bcX" aria-label="Cancel">✕</button>'}</div>
- ${mk.length?`<div class="bl"><span class="bk">Makes</span>${mk.join('')}</div>`:''}${us.length?`<div class="bl"><span class="bk">Uses</span>${us.join('')}</div>`:''}
+ const head=`<div class="bh">${img(t)}<span class="bn"><b>${d.n}</b><span class="bd">${d.d.match(/^[^.]*\.?/)[0]}</span></span>${locked?'':'<button class="bx" id="bcX" aria-label="Cancel">✕</button>'}</div>`;
+ const body=`${mk.length?`<div class="bl"><span class="bk">Makes</span>${mk.join('')}</div>`:''}${us.length?`<div class="bl"><span class="bk">Uses</span>${us.join('')}</div>`:''}
  ${nt.length?`<div class="bl bnote">${nt.map(x=>`<span>${x}</span>`).join('')}</div>`:''}
  <div class="bl"><span class="bk">Cost</span><span class="bcost">${cost}</span></div>
  ${locked?`<div class="bl bwarn">${ic('lock')}Unlocks at the ${STAGES[d.st].n} stage</div>`:ef&&ef.html?`<div class="bl ${ef.bad?'bwarn':'bok'}"><span class="bk">Here</span>${ef.html}</div>`:''}
- ${locked?'':`<div class="bhint">Tap an empty tile to build${d.dep?' (on a deposit)':''} · right-click or ✕ to cancel</div>`}`}
-let bcHover=null,bcKey='';
+ ${locked?'':`<div class="bhint">Tap an empty tile to build${d.dep?' (on a deposit)':''} · right-click or ✕ to cancel</div>`}`;
+ if(!phone||locked)return head+body;
+ // phone (4.0.2): one line at the top of the map: icon, name, cost, what it does here, ✕. Tap it for the whole card.
+ const efc=effectOf(t,pi,true),desc=d.d.match(/^[^.]*\.?/)[0],tr=S.track&&S.track.b===t;
+ return`<div class="bq" id="bcQ">${img(t)}<b class="bqn">${d.n}</b><span class="bcost">${cost}</span>${efc.html?`<span class="bqe${efc.bad?' bad':efc.warn?' warn':''}">${efc.html}</span>`:''}<i class="bqc">${open?'▴':'▾'}</i><button class="bx" id="bcX" aria-label="Cancel">✕</button></div>`
+  +(open?`<div class="bdesc">${desc}</div>${body}<div class="bl"><button class="btn" id="bcTrack">${tr?'📌 Tracked':'📌 Track'}</button></div>`:'')}
+let bcHover=null,bcKey='',bcOpen=false,bcLastT=null,bcSwallow=0;
 function bcardShow(){let h=$('bcard');if(!h){h=document.createElement('div');h.id='bcard';h.className='panel';$('gridwrap').appendChild(h)}
  const t=bcHover||sel,show=started&&t&&B[t]&&!beamMode&&!layoutMode&&moving===null&&!modalOpen()&&!tut;   // a guide explains it itself
- if(!show){if(h.style.display!=='none'){h.style.display='none';bcKey=''}return}
- const locked=bcHover&&B[bcHover].st>S.stage,html=bcardHtml(t,locked),key=t+'|'+html;if(key===bcKey&&h.style.display==='block')return;bcKey=key;
- h.innerHTML=html;h.className='panel'+(locked?' locked':'');h.style.display='block';const x=$('bcX');if(x)x.onclick=()=>{sel=null;renderBuild();bcardShow()}}
+ if(!show){if(h.style.display!=='none'){h.style.display='none';bcKey=''}$('gridwrap').classList.remove('bchip');return}
+ const locked=bcHover&&B[bcHover].st>S.stage,phone=!PC_LAYOUT.matches,chip=phone&&!locked;if(t!==bcLastT){bcLastT=t;bcOpen=false}
+ const open=chip&&bcOpen,html=bcardHtml(t,locked,chip,open),key=t+'|'+html+'|'+chip;
+ // phone: the chip sits under a disaster warning banner instead of behind it
+ let top='';if(chip){const dw=$('dwarn');if(dw&&getComputedStyle(dw).display!=='none'&&!dw.classList.contains('after'))top=(dw.offsetTop+dw.offsetHeight+4)+'px'}
+ if(h.style.top!==top)h.style.top=top;$('gridwrap').classList.toggle('bchip',chip);
+ if(key===bcKey&&h.style.display==='block')return;bcKey=key;
+ h.innerHTML=html;h.className='panel'+(locked?' locked':'')+(chip?' chip'+(open?' open':''):'');h.style.display='block';
+ const x=$('bcX');if(x)x.onclick=e=>{e.stopPropagation();bcOpen=false;sel=null;renderBuild();bcardShow()};
+ const q=$('bcQ');if(q)q.onclick=()=>{bcOpen=!bcOpen;bcKey='';bcardShow()};
+ const k=$('bcTrack');if(k)k.onclick=()=>{S.track={b:t};mhKey='';renderTrack();save();toast(`Pinned <b>${B[t].n}</b>. Its cost stays on screen.`);bcKey='';bcardShow()}}
+// phone: a tap on the map closes the open card and does nothing else (no building by accident)
+wc.addEventListener('pointerdown',()=>{if(bcOpen){bcOpen=false;bcSwallow=performance.now()+500;bcKey='';bcardShow()}},true);
 setInterval(bcardShow,250);
 // and at once when the selection changes (the build bar re-renders then)
 const _renderBuild38=renderBuild;renderBuild=function(){_renderBuild38();bcardShow()};
@@ -85,7 +100,7 @@ $('build').addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse')return
 function bcardNotes(t){if(t==='market')return[`${ic('cr')}One per planet. Level 2: +25% prices and bigger offers; level 3: +50% and rare offers`];
  if(t==='stall')return[`${ic('cr')}Build as many as you like`];return[]}
 const _tileClick38=tileClick;
-tileClick=function(i){if(sel==='market'&&!P().grid[i]&&moving===null&&!layoutMode&&!beamMode&&countOn(S.cur,'market')>=1){sfx('err');vibe(30);
+tileClick=function(i){if(performance.now()<bcSwallow){bcSwallow=0;return}if(sel==='market'&&!P().grid[i]&&moving===null&&!layoutMode&&!beamMode&&countOn(S.cur,'market')>=1){sfx('err');vibe(30);
   toast('<b>One Trade Hub per planet</b><br><span style="font-size:12px">Upgrade it instead: level 2 pays 25% more and brings bigger offers, level 3 pays 50% more and brings rare offers.</span>');return}
  _tileClick38(i)};
 window.__SC.tileClick=tileClick;

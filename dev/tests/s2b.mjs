@@ -38,7 +38,7 @@ for (const dev of (process.env.DEVS || 'phone,pc').split(',')) {
   await p.screenshot({ path: `${out}/b-${dev}-energy-window.png` });
   await p.waitForTimeout(500); await E(() => document.querySelector('[data-pfix="solar"]').click()); await p.waitForTimeout(300);
   check(dev, 'The fix button selects Solar Array and closes the window', await E(() => sel === 'solar' && document.getElementById('modal').style.display !== 'flex'));
-  await p.waitForTimeout(350); const hint = await E(() => { const h = document.getElementById('bcard'); return { shown: h && h.style.display === 'block', text: h && h.textContent } });   // the docked card replaced the hint bar
+  await p.waitForTimeout(350); const hint = await E(() => { {const q=document.getElementById('bcQ');if(q&&!document.getElementById('bcard').classList.contains('open'))q.click()} const h = document.getElementById('bcard'); return { shown: h && h.style.display === 'block', text: h && h.textContent } });   // the docked card replaced the hint bar
   check(dev, 'Building card shows the Solar Array effect', hint.shown && /[+]5 energy/.test(hint.text), (hint.text || '').slice(0, 80));
   await p.screenshot({ path: `${out}/b-${dev}-placing-solar.png` });
   // build solar arrays until the energy is fine; badges go away
@@ -49,7 +49,7 @@ for (const dev of (process.env.DEVS || 'phone,pc').split(',')) {
   const warn = await E(() => { P().grid[1 * MW + 5] = null; P().grid[1 * MW + 6] = null; tick(.1); S.stage = 2; renderBuild(); const ef1 = window.__SC.prob.effectOf('drill', 0); sel = 'drill'; return ef1 });
   await p.waitForTimeout(400);
   check(dev, 'Placement hint warns "short" before a Core Drill makes energy run out', warn.bad && /short/.test(warn.html), warn.html.replace(/<[^>]+>/g, ''));
-  await p.waitForTimeout(350); const hb = await E(() => !!document.querySelector('#bcard .bwarn'));
+  await p.waitForTimeout(350); const hb = await E(() => { {const q=document.getElementById('bcQ');if(q&&!document.getElementById('bcard').classList.contains('open'))q.click()} return !!document.querySelector('#bcard .bwarn') });
   check(dev, 'The card shows the warning', hb); await p.screenshot({ path: `${out}/b-${dev}-placing-warning.png` });
   await E(() => { sel = null; renderBuild(); sel = 'solar'; tileClick(1 * MW + 5); tileClick(1 * MW + 6); sel = null; renderBuild() });
   // ---- crystals stuck: the unlinked extractor fills up ----
