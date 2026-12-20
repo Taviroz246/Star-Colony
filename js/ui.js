@@ -36,7 +36,7 @@ function renderRes(){
  document.querySelectorAll('.bb[data-t]').forEach(b=>b.classList.toggle('no',!canPay(costOf(b.dataset.t))));
  renderTrack();
  const e=EXP.find(x=>x.size>paidSize(S.cur)),full=!!(P().col&&e&&mapFull(S.cur));
- $('bExp').innerHTML=`${ic('map')}${P().col?(e?`Expand ${fmt(e.cr*PD().fac)}`:'Max'):'—'}`;
+ $('bExp').innerHTML=P().col&&e?`<span class="xp">${ic('cr')}${fmt(e.cr*PD().fac)}</span>Expand`:`${ic('map')}${P().col?'Max':'—'}`;
  $('bExp').classList.toggle('full',full);
  const h=$('fullHint'),show=full&&!sel&&moving===null&&!layoutMode&&!document.body.classList.contains('exploring');h.style.display=show?'block':'none';
  if(show)h.textContent=S.stage<e.st?`Map full → Expand at ${STAGES[e.st].n}`:`Map full → Expand to ${e.size}×${e.size} (${fmt(e.cr*PD().fac)} credits)`;
