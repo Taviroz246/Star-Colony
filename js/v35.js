@@ -6,7 +6,7 @@
 
 // ---------- crystals and deposits ----------
 const FEED={0:'lab',1:'factory',2:'oxy',3:'drill',4:'reactor',5:'farm'};   // planet -> the building its crystal feeds
-const DEP_MAX=300,DEP_REGEN=.08,PULSE=3,FEED_USE=.2,FED_BONUS=1.25,BEAM_EN=.5;
+const DEP_MAX=300,DEP_REGEN=.08,LUNA_REGEN=.2,PULSE=3,FEED_USE=.2,FED_BONUS=1.25,BEAM_EN=.5;
 // Deposits live in full-map coordinates (the 20x20 map). A map of size n sits at offset (20-n)/2 inside it, which is
 // how expandEven grows it, so deposits stay under their buildings when the map expands.
 const mapOff=n=>(MW-n)/2;
@@ -25,7 +25,9 @@ function isDepo(pi,x,y){return !!depKey(pi,x,y)}
 const depOfTile=(pi,i)=>{const[x,y]=tileXY(i);return depKey(pi,x,y)};
 // a deposit refills faster under an upgraded Extractor, by its level's output multiplier (LM: x1.8 at level 2, x2.8 at 3),
 // so credits buy crystal flow; DM['pi:key'] = the level of the miner on it (from the last mineTick's pass, not saved)
-let DM={},DMn={};const depRegen=(pi,k)=>DEP_REGEN*(LM[DM[pi+':'+k]]||1);
+// 4.0: Luna refills faster at the start (0.2/s = what one level 1 Research Lab eats), so one Extractor keeps one Lab fed
+const regenAt=(pi,l)=>pi===0?LUNA_REGEN+DEP_REGEN*(LM[l]-1):DEP_REGEN*LM[l];
+let DM={},DMn={};const depRegen=(pi,k)=>regenAt(pi,LM[DM[pi+':'+k]]?DM[pi+':'+k]:1);
 const fmtR=v=>(Math.round(v*100)/100).toString();
 const depMax=pi=>DEP_MAX*(pi===6?2:1);                                      // Ceres deposits hold twice as much
 const depAmt=(pi,k)=>{if(k[0]==='R')return rdAmt(pi,k)/rdMax(pi,k)*depMax(pi);   // a rare deposit: its share, for the gauge (js/rare.js)
@@ -211,7 +213,7 @@ openTile=function(i){_openTile35(i);const p=P(),g=p.grid[i];if(!g)return;reindex
  const mv=$('tMove');if(mv)mv.closest('.row2').insertAdjacentHTML('beforebegin',h);bind35(g,i)};
 function panel35(g,i){const pi=S.cur,u=crystalOf(pi),d=B[g.t],L=[];let h='';
  const line=(icon,t)=>L.push(`<div>${ic(icon)}<span>${t}</span></div>`);
- if(isMiner(g)){const k=depOfTile(pi,i);if(k&&k[0]==='R')rareLines(g,pi,k,line);else{if(k)line(u,`Deposit ${fmt(depAmt(pi,k))} / ${depMax(pi)} · refills ${fmtR(depRegen(pi,k))}/s${g.l<3?` (level ${g.l+1}: ${fmtR(DEP_REGEN*LM[g.l+1])}/s)`:''}`);
+ if(isMiner(g)){const k=depOfTile(pi,i);if(k&&k[0]==='R')rareLines(g,pi,k,line);else{if(k)line(u,`Deposit ${fmt(depAmt(pi,k))} / ${depMax(pi)} · refills ${fmtR(depRegen(pi,k))}/s${g.l<3?` (level ${g.l+1}: ${fmtR(regenAt(pi,g.l+1))}/s)`:''}`);
   line(u,`Mining ${(g._rate||0).toFixed(2)}/s · holds ${fmt(g.buf||0)} / ${bufCap(g)}`)}}
  if(isStore(g)){line(u,`Holds ${fmt(g.st||0)} / ${fmt(stCap(g))} ${RN[u]}`);
   line(pi===0?'lq':'rocket',pi===0?'Luna\'s Storages are your Lunar Quartz total':countOn(pi,'cargo')?'Cargo Ports ship it home':'Build a Cargo Port to ship it home');

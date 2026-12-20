@@ -69,12 +69,17 @@ function crystalsAvailable(){return UNI.filter((k,j)=>{const pi=PLANETS.findInde
 // the best Trade Hub decides the offers: level 2 bigger ones, level 3 also rare ones
 const hubLv=()=>{let l=0;each(g=>{if(g.t==='market'&&g.dis<=0)l=Math.max(l,g.l)});return l};
 const skinOwned=k=>k==='cyan'||NETM.some(m=>S.ms[m.id]&&m.rew.skin===k)||!!S.ms['skin_'+k];
-function newOffer(){const ks=crystalsAvailable();if(!ks.length)return null;const k=ks[Math.floor(Math.random()*ks.length)],st=S.stage,lv=Math.max(1,hubLv()),big=lv>=2?1.5:1;
- const need=Math.max(30,Math.round((60+st*90)*(k==='lq'?1:.6)*big/10)*10),dur=Math.round((7+Math.random()*5)*60*(lv>=2?1.2:1));
- const rew={cr:Math.round((need*(SELL[k]||3)*2.5*(lv>=2?1.25:1)+120*(st+1))/10)*10};
+// 4.0: before Star City most offers that would ask for Lunar Quartz ask for minerals, food or oxygen instead (handed over from
+// stock), so the Research Lab's feed isn't competing with the Trade Hub
+const STOCKP={mi:1.5,fo:1,ox:1};
+function newOffer(){const ks=crystalsAvailable();if(!ks.length)return null;let k=ks[Math.floor(Math.random()*ks.length)];const st=S.stage,lv=Math.max(1,hubLv()),big=lv>=2?1.5:1;
+ if(k==='lq'&&st<3&&Math.random()<.75)k=Object.keys(STOCKP)[Math.floor(Math.random()*3)];
+ const dur=Math.round((7+Math.random()*5)*60*(lv>=2?1.2:1)),rate=(S.rates||{})[k]||0;
+ const need=STOCKP[k]?Math.round((Math.max(100+st*150,(S[k]||0)*.6)+Math.max(0,rate)*dur*.3)*big/10)*10:Math.max(30,Math.round((60+st*90)*(k==='lq'?1:.6)*big/10)*10);
+ const rew={cr:Math.round((need*(STOCKP[k]||SELL[k]||3)*(STOCKP[k]?1.8:2.5)*(lv>=2?1.25:1)+120*(st+1))/10)*10};
  if(lv>=3&&Math.random()<.35){const R=[];if(st>=2)R.push({free:'relay'},{free:'split'});const sk=['violet','gold','green'].filter(s=>!skinOwned(s));if(sk.length)R.push({skin:sk[0]});R.push({big:1});
   const r=R[Math.floor(Math.random()*R.length)];if(r.big)rew.cr*=2;else Object.assign(rew,r);rew.rare=1}
- else{const opts=BONUS.filter(([ok])=>ok(st)),[,b]=opts[Math.floor(Math.random()*opts.length)];if(b==='mi')rew.mi=40*(st+1);else if(b==='rs')rew.rs=15*(st+1);else rew.free=b}
+ else{const opts=BONUS.filter(([ok,b])=>ok(st)&&!(b==='mi'&&k==='mi')),[,b]=opts[Math.floor(Math.random()*opts.length)];if(b==='mi')rew.mi=40*(st+1);else if(b==='rs')rew.rs=15*(st+1);else rew.free=b}
  return{id:++S.cid,k,need,dur,rew}}
 const rewText=rw=>[rw.rare?'<span class="rare">★ Rare</span>':'',rw.cr?`${ic('cr')}${fmt(rw.cr)}`:'',rw.mi?`${ic('mi')}${fmt(rw.mi)}`:'',rw.rs?`${ic('rs')}${fmt(rw.rs)}`:'',rw.free?`${img(rw.free)}1 free ${B[rw.free].n}`:'',rw.skin?`${SKINS[rw.skin][2]} beams`:''].filter(Boolean).join(' ');
 const left=c=>Math.max(0,c.end-S.t);
@@ -103,7 +108,7 @@ function conHtml(withOffers){const act=S.con.filter(c=>!c.done);let h='';
   <div class="cbar"><i data-cbar="${c.id}" style="width:${(100*c.got/c.need).toFixed(1)}%"></i></div><div class="ct"><span class="mut">${fmt(c.got)} / ${fmt(c.need)} · ${rewText(c.rew)}</span><button class="btn" data-cdel="${c.id}">Deliver from stock</button></div></div>`).join('')}</div>`;
  if(withOffers){h+=`<div class="sec">Offers</div>`;h+=S.offers.length?`<div class="brk">${S.offers.map(o=>`<div class="con"><div class="ct">${ic(o.k)}<b>Deliver ${fmt(o.need)} ${RN[o.k]}</b><span class="v">${mmss(o.dur)}</span></div><div class="ct"><span class="mut">${rewText(o.rew)}</span><button class="btn g" data-cacc="${o.id}">Accept</button></div></div>`).join('')}</div>`
   :`<p style="font-size:12.5px;color:#94A3B8">New offers arrive every few minutes${crystalsAvailable().length?'':' once you mine crystals'}.</p>`;
-  h+=`<p style="font-size:12px;color:#94A3B8">Beam crystals into a Trade Hub: they count for contracts first, the rest is sold.</p>`}
+  h+=`<p style="font-size:12px;color:#94A3B8">Beam crystals into a Trade Hub: they count for contracts first, the rest is sold. Minerals, food and oxygen are handed over with "Deliver from stock".</p>`}
  return h}
 function conBind(after){document.querySelectorAll('[data-cacc]').forEach(b=>b.onclick=()=>{conAccept(+b.dataset.cacc);after()});
  document.querySelectorAll('[data-cdel]').forEach(b=>b.onclick=()=>{conDeliverStock(+b.dataset.cdel);after()})}
