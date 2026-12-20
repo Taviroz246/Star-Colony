@@ -5,8 +5,8 @@ Star Colony is a pixel-art space colony builder by **DN Labs** (Boss, GitHub Tav
 Boss usually writes in Indonesian or casual English; reply in his language.
 
 ## Where the plans live
-- The full feedback history and the **3.5 plan** are in the claude.ai Project "Game dDevelopment", doc `claude/star-colony-feedback.md`. Read it before planning or building anything; update it when decisions change.
-- A copy of the 3.5 plan is in this repo at `docs/3.5-plan.md` (the Project copy is the master; update both).
+- The full feedback history and the **4.0 plan** (written as 3.5) are in the claude.ai Project "Game dDevelopment", doc `claude/star-colony-feedback.md`. Read it before planning or building anything; update it when decisions change.
+- A copy of that plan is in this repo at `docs/3.5-plan.md` (the Project copy is the master; update both).
 - Local studio folder on Boss's PC: `O:\Star-Colony\` (outside OneDrive) with `game\` (this repo), `tools\` (e.g. pixelcore) and `references\` (logo, icon art, Gemini mockups, screenshots).
 
 ## Files
@@ -34,7 +34,7 @@ Boss usually writes in Indonesian or casual English; reply in his language.
 - `style.css` ends with the 3.5 console theme; its pixel frames (`--f-*`) are made by `dev/ui-frames.cjs` (not loaded by the game)
 
 ## Rules
-1. **Saves.** localStorage key `starcolony_save` (+ `starcolony_save_backup`). Versioned with `SAVE_V` and a `MIGRATE` table in `js/engine.js`. Never wipe a save on a load error. 3.5 and 4.0 are planned fresh starts (Boss's decision): archive the old save, don't delete it.
+1. **Saves.** localStorage key `starcolony_save` (+ `starcolony_save_backup`). Versioned with `SAVE_V` and a `MIGRATE` table in `js/engine.js`. Never wipe a save on a load error. 4.0 (planned as 3.5) is a fresh start (Boss's decision): archive the old save, don't delete it. 4.0.x patches carry saves over.
 2. **Phone and PC.** Every feature must work on phone and in the PC layout (≥1000 px wide, landscape). Test at 390×844, 1366×768, 1920×1080, 1280×600, and tap accuracy with a canvas taller than the window (iPhone toolbar case). Map taps must go through `toCv()`.
 3. **Releasing.** While working, set `"maintenance": true` in `status.json` (players see a notice). To release: bump `VERSION` in `sw.js` and list every new file in its `FILES`, set `window.GAME_VERSION` in `index.html`, then set `status.json` to `{"maintenance": false, "version": "<new>"}`. Open games show "Update now" within a minute.
 4. **Ask before pushing** anything that changes the live game.

@@ -185,9 +185,9 @@ function whatsNew(fresh){const N=[
  ['🎮','<b>Visitors</b> bring requests and four mini-games'],
  ['🎨','A whole new look: hand-drawn 32 px art and console-style panels'],
  ['📘','Short guides show up the moment something new unlocks (replay them from Menu → Guides)']];
- modal(`<h2>${img('ext')}Welcome to Star Colony 3.5!</h2>
+ modal(`<h2>${img('ext')}Welcome to Star Colony 4.0!</h2>
  <ul class="news">${N.map(([a,b])=>`<li><span>${a}</span><span>${b}</span></li>`).join('')}</ul>
- <div class="trait" style="font-size:13px">3.5 starts a <b>fresh colony</b>. Your 3.1 colony is kept safe: export it any time from Menu → <b>3.1 archive</b>.</div>
+ <div class="trait" style="font-size:13px">4.0 is a new game and starts a <b>fresh colony</b>. Your 3.1 colony is kept safe: export it any time from Menu → <b>3.1 archive</b>.</div>
  <div class="row2"><button class="btn g" id="wnOk">Let's go!</button></div>`);
  $('wnOk').onclick=()=>{S.seen=window.GAME_VERSION;save();closeModal();if(fresh)setTimeout(()=>modal(`<h2>${img('hab')} Welcome, Commander</h2><p>Your lander touched down on <b>Luna</b> with 5 colonists, a habitat and a solar array.</p><p>Grow your colony, scan and settle <b>seven more worlds</b>, ship their unique resources home with Cargo Ports, and build the <b>Warp Gate</b> to reach the ninth.</p><p style="font-size:12px;color:#9aa6d6">Tip: drag the map to look around, pinch or use + and − to zoom, tap a building to upgrade or move it, and tap any resource to learn where it comes from.</p><div class="row2"><button class="btn g" data-close>Let's go!</button></div>`),250)}}
 renderBottom();

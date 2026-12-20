@@ -18,7 +18,7 @@ const LABK=k=>LAB?k.replace('starcolony','sclab'):k;
 const SAVE_KEY=LABK('starcolony_save'),SAVE_BAK=LABK('starcolony_save_backup'),SAVE_V=3;
 // Stage 6b: before a format-2 save (20-wide grid) is moved to the 40-wide grid, a copy is kept here (Menu -> Backups)
 const MAP_BAK=LABK('starcolony_save_v2map');
-// 3.5 is a fresh start: a 3.1 save (format 1) is copied here on first open and a new colony begins. Never deleted.
+// 4.0 is a fresh start: a 3.1 save (format 1) is copied here on first open and a new colony begins. Never deleted.
 const ARCH_KEY=LABK('starcolony_save_31');
 const MIGRATE={
  // 1: 3.1. 2: 3.5 (beams, deposits, tutorials). Format-1 saves are archived, not migrated (3.5 is a fresh start).

@@ -100,7 +100,7 @@ function hscroll(el){
 function tileClick(i){const p=P(),g=p.grid[i];
  if(!p.col){showColonize(S.cur);return}
  if(layoutMode){layoutTap(i);return}
- if(!g&&!sel&&moving===null&&isDepo(S.cur,...tileXY(i))){sfx('scan');toast('<b>Unknown crystal deposit</b><br><span style="font-size:12px">Scientists are studying it. Mining arrives in 3.5!</span>');return}
+ if(!g&&!sel&&moving===null&&isDepo(S.cur,...tileXY(i))){sfx('scan');toast('<b>Unknown crystal deposit</b><br><span style="font-size:12px">Scientists are studying it. Mining arrives in 4.0!</span>');return}
  if(moving!==null){if(!g&&!isVent(S.cur,i)){p.grid[i]=p.grid[moving];p.grid[moving]=null;delete popAt[S.cur+':'+moving];moving=null;popAt[S.cur+':'+i]=wt;sfx('build');vibe(20);floatAt(i,'Moved!');wKey='';save()}else{moving=null;toast('Move cancelled')}return}
  if(!g){
   if(isVent(S.cur,i)){toast('A lava vent. Nothing can be built here.');return}

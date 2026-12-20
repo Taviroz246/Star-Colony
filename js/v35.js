@@ -305,12 +305,12 @@ function guidesPage(){modal(`<h2>${ic('scan')} Guides</h2><p style="font-size:13
  document.querySelectorAll('[data-tut]').forEach(b=>b.onclick=()=>{closeModal();tutStart(b.dataset.tut)})}
 
 // ---------- the 3.1 archive ----------
-// 3.5 is a fresh start: a 3.1 save found on first open is copied to ARCH_KEY (load() in engine.js), never deleted.
+// 4.0 is a fresh start: a 3.1 save found on first open is copied to ARCH_KEY (load() in engine.js), never deleted.
 function archivePage(){const t=localStorage.getItem(ARCH_KEY);
  if(!t){modal(`<h2>${ic('rocket')} 3.1 archive</h2><p>There is no 3.1 colony on this device.</p><div class="row2"><button class="btn" data-close>Close</button></div>`);return}
  let o;try{o=JSON.parse(t)}catch(e){o=null}
  const code='SC31:'+btoa(unescape(encodeURIComponent(t)));
- modal(`<h2>${ic('rocket')} 3.1 archive</h2><p style="font-size:13px">Your 3.1 colony is kept safe here. 3.5 is a fresh start, so it can't be played in this version, but you can export it.</p>
+ modal(`<h2>${ic('rocket')} 3.1 archive</h2><p style="font-size:13px">Your 3.1 colony is kept safe here. 4.0 is a fresh start, so it can't be played in this version, but you can export it.</p>
  ${o?`<div class="trait">${STAGES[o.stage]?STAGES[o.stage].n:''} · ${fmt(o.pop||0)} colonists · ${Math.floor((o.t||0)/60)} min played${o.when?`<br><span style="font-size:12px;color:#94A3B8">Saved ${new Date(o.when).toLocaleString()}</span>`:''}</div>`:''}
  <textarea class="code" readonly id="aCode">${code}</textarea>
  <div class="row2"><button class="btn g" id="aCopy">Copy code</button><button class="btn" id="aFile">Download file</button></div><div class="row2"><button class="btn" data-close>Close</button></div>`);

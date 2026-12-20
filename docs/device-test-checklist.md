@@ -1,12 +1,12 @@
-# Star Colony 3.5 — device test checklist (Boss)
+# Star Colony 4.0 — device test checklist (Boss)
 
 Tick as you go; write what is wrong next to the item (device, what you tapped, a screenshot if you can).
 
 ## How to open the game on each device
 - **Same Wi-Fi as the PC:** run `python -m http.server 8765` (or `npx serve`) in `O:\Star-Colony\game`, find the PC's address (`ipconfig`, IPv4), and open `http://<PC-IP>:8765/` on the device. Windows Firewall may ask: allow private networks.
 - Scenarios (Test Lab) need `http://<PC-IP>:8765/?lab=1&dev=1` (Menu → Dev → Test Lab). The lab has its own save and never touches the real one.
-- **Install as app (PWA) does not work over plain `http://` on a phone** (it needs https). Test installing on the live site after the release (see `docs/release-3.5-checklist.md`), or on the PC at `localhost`.
-- Use a fresh browser tab or a private window for "fresh start" so old saves do not mix in. For a 3.1 colony on the device, leave it in place: the first 3.5 open archives it (Menu → 3.1 archive).
+- **Install as app (PWA) does not work over plain `http://` on a phone** (it needs https). Test installing on the live site after the release (see `docs/release-4.0-checklist.md`), or on the PC at `localhost`.
+- Use a fresh browser tab or a private window for "fresh start" so old saves do not mix in. For a 3.1 colony on the device, leave it in place: the first 4.0 open archives it (Menu → 3.1 archive).
 
 ## Devices
 iPad (your wife's) · Android phone · iPhone (include the **toolbar case**: Safari with the address bar showing, then scroll so it collapses, and again with the bottom bar) · PC (Chrome, window maximised, then narrow/short).
@@ -44,4 +44,4 @@ iPad (your wife's) · Android phone · iPhone (include the **toolbar case**: Saf
 - [ ] `localhost:8765/?lab=1&dev=1`: Test Lab → Balance → Fresh start, play, and press **Copy pace** in the lab bar to copy the pacing log (stage-ups, chapter starts, goals, in minutes of real play).
 
 ## Send back
-Device, browser/version, which item, what happened, screenshot. Items marked wrong become fixes on `v3.5-stage7` before the release.
+Device, browser/version, which item, what happened, screenshot. Items marked wrong become fixes on `v3.5-stage7` (branch name kept) before the release.
