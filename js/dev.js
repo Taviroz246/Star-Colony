@@ -154,6 +154,7 @@ function devOrbJam(s){const S0=S;S=s;try{const lu=devPut(0,'orb',3),eu=devPut(2,
 function devMega(s,t){const p=s.pl[0];for(let y=2;y<p.size;y++)for(let x=0;x+2<p.size;x++){const i=y*MW+x;if(bigSpaceWhy(t,0,i))continue;p.grid[i]={t,l:1,dis:0};s.mp=s.mp||{};s.mp[t]={stage:0,on:true,got:{}};return i}return null}
 const labCard=c=>s=>{s.chap=c-1;s.tut=s.tut||{};s.tut.chapters=1;return s};
 const LABS={
+ track:['Events','Long requests in Track','Two visitor requests with long names and big amounts are running: in the Track panel (bottom left on PC) each timer stays inside the panel, on phone and PC',()=>{const s=devStarCity();s.rm=4200;s.mag=80;s.rid=2;s.reqs=[{id:1,kind:'sci',name:VNAMES[0],k:'rm',need:12500,left:540,T:600,rew:{cr:900}},{id:2,kind:'trader',name:VNAMES[1],k:'mag',need:25000,left:3599,T:3600,rew:{cr:900}}];return s}],
  ch1:['Chapters','Chapter 1 start (new game)','Welcome window, then the chapter 1 card "First Light"; the first guides lead to an O2 Generator and a Hydro Farm',()=>{const s=newState();s.seen=window.GAME_VERSION;S=s;return s}],
  ch2:['Chapters','Chapter 2 start (Settlement)','The chapter 2 card "Red & Ice" shows; Mars, Europa and Ceres can be scanned and colonized; Relay, Splitter, Merger in the build bar; Explore opens ring 1',()=>labCard(1)(devSettlement())],
  ch3:['Chapters','Chapter 3 start (Star City)','The chapter 3 card "Fire & Forge"; Refinery and Fabricator can be built',()=>labCard(2)(devStarCity())],
