@@ -24,6 +24,16 @@ for (const dev of ['phone', 'small', 'pc']) {
     check(dev, '…nothing is cut off sideways, the cost is red (cannot pay) and the effect is red (short of energy / workers)', !info.over && info.neg && info.bad, info.txt);
     check(dev, '…the "Building: X · Track" hint and the Day clock are hidden while it shows', info.hint === 'none' && info.clock === 'none', JSON.stringify({ h: info.hint, c: info.clock }));
     await p.screenshot({ path: `${out}/${dev}-chip.png` });
+    // the top row of tiles can always be moved (or is centred) below the chip, at every zoom
+    const rows = await p.evaluate(() => { const c = document.getElementById('bcQ').getBoundingClientRect().bottom, [a0, b0] = toCv(0, 0), [a1, b1] = toCv(100, 100), sy = (b1 - b0) / 100, out = [];
+      const y0 = () => (view.oy + TOP * view.s - b0) / sy;   // client y of the top edge of row 0
+      const keep = { z: view.z, cx: view.cx, cy: view.cy };
+      out.push({ z: 'default', y: y0(), chip: c });
+      for (const z of zoomSteps()) { view.z = z; view.cy = -1e9; clampView(); out.push({ z, y: y0(), chip: c }) }
+      const n0 = S.pl[0].size; S.pl[0].size = 40; for (const z of zoomSteps()) { view.z = z; view.cy = -1e9; clampView(); out.push({ z: 'big' + z, y: y0(), chip: c }) }   // a 40-wide map: less room above it
+      S.pl[0].size = n0; Object.assign(view, keep); clampView(); return out });
+    check(dev, 'top row of tiles is never stuck under the chip (default view and panned to the top at every zoom)', rows.every(r => r.y >= r.chip - 1), JSON.stringify(rows.map(r => [typeof r.z === 'number' ? +r.z.toFixed(2) : r.z, Math.round(r.y), Math.round(r.chip)])));
+
     // open: tap the chip
     await p.touchscreen.tap(q.x + 30, q.y + q.h / 2); await p.waitForTimeout(300);
     const o = await p.evaluate(() => ({ open: document.getElementById('bcard').classList.contains('open'), n: document.getElementById('bcard').getBoundingClientRect().height, track: !!document.getElementById('bcTrack'), built: S.pl[0].grid.filter(Boolean).length }));

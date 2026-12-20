@@ -74,18 +74,23 @@ function bcardHtml(t,locked,phone,open){const d=B[t],pi=S.cur,m=1,mk=[],us=[],nt
  return`<div class="bq" id="bcQ">${img(t)}<b class="bqn">${d.n}</b><span class="bcost">${cost}</span>${efc.html?`<span class="bqe${efc.bad?' bad':efc.warn?' warn':''}">${efc.html}</span>`:''}<i class="bqc">${open?'▴':'▾'}</i><button class="bx" id="bcX" aria-label="Cancel">✕</button></div>`
   +(open?`<div class="bdesc">${desc}</div>${body}<div class="bl"><button class="btn" id="bcTrack">${tr?'📌 Tracked':'📌 Track'}</button></div>`:'')}
 let bcHover=null,bcKey='',bcOpen=false,bcLastT=null,bcSwallow=0;
+// the chip covers the top of the map: tell the camera (topPad, js/engine.js), so the top row of tiles can be moved out from under it
+function bcPad(chip){let pad=0;if(chip){const q=$('bcQ');if(q){const r=q.getBoundingClientRect(),c=wc.getBoundingClientRect(),k=wc.height/c.height;pad=Math.max(0,(r.bottom-c.top)*k-G.y+4*k)}}
+ if(Math.abs(pad-topPad)>1){topPad=pad;clampView()}}
 function bcardShow(){let h=$('bcard');if(!h){h=document.createElement('div');h.id='bcard';h.className='panel';$('gridwrap').appendChild(h)}
  const t=bcHover||sel,show=started&&t&&B[t]&&!beamMode&&!layoutMode&&moving===null&&!modalOpen()&&!tut;   // a guide explains it itself
- if(!show){if(h.style.display!=='none'){h.style.display='none';bcKey=''}$('gridwrap').classList.remove('bchip');return}
+ if(!show){if(h.style.display!=='none'){h.style.display='none';bcKey=''}$('gridwrap').classList.remove('bchip');topPad=0;return}
  const locked=bcHover&&B[bcHover].st>S.stage,phone=!PC_LAYOUT.matches,chip=phone&&!locked;if(t!==bcLastT){bcLastT=t;bcOpen=false}
  const open=chip&&bcOpen,html=bcardHtml(t,locked,chip,open),key=t+'|'+html+'|'+chip;
  // phone: the chip sits under a disaster warning banner instead of behind it
  let top='';if(chip){const dw=$('dwarn');if(dw&&getComputedStyle(dw).display!=='none'&&!dw.classList.contains('after'))top=(dw.offsetTop+dw.offsetHeight+4)+'px'}
  if(h.style.top!==top)h.style.top=top;$('gridwrap').classList.toggle('bchip',chip);
+ bcPad(chip);
  if(key===bcKey&&h.style.display==='block')return;bcKey=key;
  h.innerHTML=html;h.className='panel'+(locked?' locked':'')+(chip?' chip'+(open?' open':''):'');h.style.display='block';
  const x=$('bcX');if(x)x.onclick=e=>{e.stopPropagation();bcOpen=false;sel=null;renderBuild();bcardShow()};
  const q=$('bcQ');if(q)q.onclick=()=>{bcOpen=!bcOpen;bcKey='';bcardShow()};
+ bcPad(chip);
  const k=$('bcTrack');if(k)k.onclick=()=>{S.track={b:t};mhKey='';renderTrack();save();toast(`Pinned <b>${B[t].n}</b>. Its cost stays on screen.`);bcKey='';bcardShow()}}
 // phone: a tap on the map closes the open card and does nothing else (no building by accident)
 wc.addEventListener('pointerdown',()=>{if(bcOpen){bcOpen=false;bcSwallow=performance.now()+500;bcKey='';bcardShow()}},true);
