@@ -97,7 +97,16 @@ worldTap=function(cx,cy){if(started&&P().col&&!beamMode&&!sel&&moving===null&&!l
  _worldTap37(cx,cy)};
 
 // ---------- placement preview: what a building will do, before it is built ----------
-function effectOf(t,pi){const d=B[t],c=S._c||calc(),L=[];let bad=false;
+function effectOf(t,pi,chip){const d=B[t],c=S._c||calc(),L=[];let bad=false;
+ // chip: the short form for the phone chip (js/feel.js): warnings first, red when it will not work, amber when it only just does
+ if(chip){const W=[],O=[];let warn=false;
+  if(d.en){const k=d.en*(d.en>0?enMod(pi)*(t==='solar'?pmod(pi,'solar'):1):1),spare=c.enP-c.enC+k;
+   if(k<0){if(spare<-1e-6){bad=true;W.push(`<span class="neg">⚡ short ${fmt(Math.ceil(-spare*10)/10)}</span>`)}else if(spare<Math.max(2,c.enP*.1)){warn=true;W.push(`<span class="amb">⚡ ${fmt(spare)} spare</span>`)}else O.push(`⚡ ${fmt(k)}`)}
+   else O.push(`<span class="pos">⚡ +${fmt(k)}</span>`)}
+  if(d.jobs){const free=S.pop-c.jobs;if(free<d.jobs){bad=true;W.push(`<span class="neg">👷 ${fmt(Math.ceil(d.jobs-Math.max(0,free)))} unfilled</span>`)}else O.push(`👷 ${d.jobs}`)}
+  if(d.cap)O.push(`<span class="pos">🏠 +${fmt(d.cap*(pi===5?1.2:1))}</span>`);
+  if(d.dep)O.push('💎 deposit');
+  return{html:[...W,...O].join(' '),bad,warn}}
  if(d.en){let k=d.en*(d.en>0?enMod(pi)*(t==='solar'?pmod(pi,'solar'):1):1);const spare=c.enP-c.enC+k;
   if(k<0){const tx=`⚡ ${fmt(k)}`;if(spare<-1e-6){bad=true;L.push(`<span class="neg">${tx} → short ${fmt(Math.ceil(-spare*10)/10)}</span>`)}else L.push(`${tx} → ${fmt(spare)} spare`)}
   else L.push(`<span class="pos">⚡ +${fmt(k)}</span>`)}

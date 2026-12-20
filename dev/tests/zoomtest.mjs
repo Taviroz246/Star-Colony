@@ -14,7 +14,7 @@ for (const [name, viewport, dpr] of [['phone', { width: 390, height: 844 }, 3], 
   const row = [];
   for (const size of [6, 8, 10, 12, 14, 16, 20]) {
     const ctx = await b.newContext({ viewport, deviceScaleFactor: dpr, serviceWorkers: 'block' }); const p = await ctx.newPage();
-    await p.goto('http://localhost:8770/index.html'); await p.waitForTimeout(300); await start(p, size);
+    await p.goto('http://localhost:8770/index.html'); await p.waitForTimeout(300); await p.waitForFunction(() => !document.getElementById('splash'));   // the DN Labs splash would swallow the first tap await start(p, size);
     const r = await p.evaluate(() => ({ z: view.z, f: fitScale(), seen: Math.min(1, G.w / (2 * mapW())) * Math.min(1, G.h / (2 * mapH())) }));
     row.push(`${size}:z${+r.z.toFixed(2)}(fit ${+r.f.toFixed(2)}, seen@2x ${Math.round(r.seen * 100)}%)`); await ctx.close() }
   console.log(name.padEnd(13), row.join('  '));
@@ -23,7 +23,7 @@ console.log('== iPhone toolbar: canvas 120 px taller than the window');
 for (const size of [6, 10]) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, serviceWorkers: 'block' }); const p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto('http://localhost:8770/index.html'); await p.waitForTimeout(300);
+  await p.goto('http://localhost:8770/index.html'); await p.waitForTimeout(300); await p.waitForFunction(() => !document.getElementById('splash'));   // the DN Labs splash would swallow the first tap
   await p.evaluate((size) => { const s = newState(); s.seen = window.GAME_VERSION; s.t = 480; s.nextEv = 1e9; s.music = false; s.sfx = false; s.pl[0].size = size;
     const g = s.pl[0].grid; g[1 * MW + 1] = { t: 'reactor', l: 1, dis: 0 }; g[(size - 1) * MW + (size - 2)] = { t: 'lab', l: 1, dis: 0 }; g[(size - 2) * MW + 1] = { t: 'farm', l: 1, dis: 0 };
     window.__SC.S = s; window.__SC.chQuiet = true; window.__intro.t = 10; document.getElementById('bStart').click() }, size);

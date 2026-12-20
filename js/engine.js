@@ -138,8 +138,11 @@ const PC_LAYOUT=window.matchMedia('(min-width:1000px) and (orientation:landscape
 function startScale(){const f=fitScale();if(!PC_LAYOUT.matches||f>=2||!zoomSteps().includes(2))return f;
  const seen=Math.min(1,G.w/(2*mapW()))*Math.min(1,G.h/(2*mapH()));return seen>=.72?2:f}
 function resetView(){view.z=startScale();view.cx=mapW()/2;view.cy=mapH()/2;view.ready=true}
+// topPad: canvas px at the top of the map that something sits on (the phone building chip, js/feel.js): the map can always be moved
+// (or is centred) so that its top row is below it
+let topPad=0;
 function clampView(){const L=zoomSteps();if(view.z<L[0])view.z=L[0];if(view.z>L[L.length-1])view.z=L[L.length-1];const z=view.z,W=mapW(),H=mapH(),hw=G.w/2/z,hh=G.h/2/z,M=TS*2;
- view.cx=W+2*M<=hw*2?W/2:Math.max(hw-M,Math.min(W+M-hw,view.cx));view.cy=H+2*M<=hh*2?H/2:Math.max(hh-M,Math.min(H+M-hh,view.cy));
+ view.cx=W+2*M<=hw*2?W/2:Math.max(hw-M,Math.min(W+M-hw,view.cx));{const tp=topPad/z;view.cy=H+2*M+tp<=hh*2?hh-Math.max(hh-H/2,tp):Math.max(hh-M-tp,Math.min(H+M-hh,view.cy))}
  view.s=z;view.ox=Math.round(G.x+G.w/2-view.cx*z);view.oy=Math.round(G.y+G.h/2-view.cy*z)}
 function zoomBy(dir,ax,ay){const L=zoomSteps();let i=L.findIndex(z=>Math.abs(z-view.z)<1e-6);if(i<0)i=0;const ni=Math.max(0,Math.min(L.length-1,i+dir));if(ni===i)return;
  if(ax===undefined){ax=G.x+G.w/2;ay=G.y+G.h/2}

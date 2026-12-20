@@ -464,3 +464,20 @@ body.exploring #build{opacity:.35;pointer-events:none;filter:grayscale(.6)}body.
 #splash.on .spIn{opacity:1}
 #splash img{width:min(78vw,56vh,384px);aspect-ratio:1;image-rendering:pixelated}
 #splash p{margin:0;font:600 14px ui-monospace,Menlo,Consolas,monospace;letter-spacing:2px;color:#cbd5e1}
+
+/* 4.0.2 phone: the docked building card is one line at the top of the map; tap it for the whole card */
+@media not all and (min-width:1000px) and (orientation:landscape){
+ #bcard.chip{left:6px;right:6px;top:4px;bottom:auto;max-width:none;padding:1px 7px;z-index:5}
+ #bcard.chip .bq{display:flex;align-items:center;gap:6px;min-height:24px;white-space:nowrap;cursor:pointer}
+ #bcard.chip .bq,#bcard.chip .bq *,#bcard #bcTrack{pointer-events:auto}
+ #bcard.chip .bq img{width:20px;height:20px;object-fit:contain;image-rendering:pixelated;flex:none}
+ #bcard.chip .bqn{flex:1 0 auto;max-width:46%;min-width:72px;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+ #bcard.chip .bq .bcost{flex:none;gap:6px;font-size:12px}
+ #bcard.chip .bqe{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;color:#cbd5e1}#bcard.chip .bqe.bad{color:#fca5a5}#bcard.chip .bqe .neg{color:#fca5a5}
+ #bcard.chip .bqe.warn .amb,#bcard.chip .amb{color:#fb923c}
+ #bcard.chip .bqc{flex:none;font-style:normal;font-size:11px;color:#94A3B8}
+ #bcard.chip .bx{align-self:center;width:24px;height:24px}
+ #bcard .bdesc{margin-top:3px;color:#cbd5e1;font-size:11.5px}
+ #bcard.chip.open .bhint{display:none}
+ #gridwrap.bchip #clock,#gridwrap.bchip #modehint{display:none!important}
+}

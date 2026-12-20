@@ -17,11 +17,11 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   check(dev, 'Rising cost: a 2nd Research Lab costs +6%, a 3rd Habitat Pod +6% (2 × 3%), the first of a type is base price', rc.a.cr === Math.ceil(150 * 1.06) && rc.h.cr === Math.ceil(60 * 1.06) && rc.ex.cr === 80 && rc.paid === rc.a.cr && rc.a2.cr === Math.ceil(150 * 1.12), JSON.stringify(rc));
   check(dev, 'The build bar shows the rising price', rc.bar.includes(String(rc.a.cr)), rc.bar);
   await E(() => { sel = 'lab'; renderBuild() }); await p.waitForTimeout(400);
-  const bc = await E(() => document.getElementById('bcard') && document.getElementById('bcard').textContent);
+  const bc = await E(() => { {const q=document.getElementById('bcQ');if(q&&!document.getElementById('bcard').classList.contains('open'))q.click()} return document.getElementById('bcard') && document.getElementById('bcard').textContent });
   check(dev, 'Building card: "You have 2: each extra one costs 6% more"', /You have 2: each extra one costs 6% more/.test(bc || ''), (bc || '').slice(0, 80));
   await E(() => { sel = 'arc'; renderBuild() }); await p.waitForTimeout(400);
   await p.screenshot({ path: `${out}/f-${dev}-card-upkeep.png` });
-  const bc2 = await E(() => document.getElementById('bcard').textContent);
+  const bc2 = await E(() => { {const q=document.getElementById('bcQ');if(q&&!document.getElementById('bcard').classList.contains('open'))q.click()} return document.getElementById('bcard').textContent });
   check(dev, 'Building card shows upkeep for big buildings ("Upkeep 0.7 credits/s")', /Upkeep 0\.7 credits\/s/.test(bc2), bc2.slice(0, 100));
   // ---- upkeep ----
   const up = await E(() => { tileClick(6 * MW + 6); sel = null; renderBuild(); S.cr = 1000; for (let k = 0; k < 10; k++) { S.pop = 60; tick(.1) } return { upk: +S._upk.toFixed(3), exp: +(1100 / 1500).toFixed(3) } });
