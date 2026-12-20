@@ -331,6 +331,10 @@ body.tutOn #toast{z-index:37}
 .mbar.ok i{background:var(--mint);box-shadow:0 0 4px rgba(74,222,128,.6)}.mbar.warn i{background:#FACC15;box-shadow:0 0 4px rgba(250,204,21,.6)}.mbar.bad i{background:var(--coral);box-shadow:0 0 4px rgba(248,113,113,.7);animation:mbb 1s ease-in-out infinite}
 @keyframes mbb{50%{opacity:.55}}
 #res .r i.warn{color:#FACC15}
+#res .r i s{text-decoration:none}
+/* phone cards are narrow: the sign and colour already show the direction, so the arrow goes */
+@media not all and (min-width:1000px) and (orientation:landscape){#res .r i s{display:none}}
+@media (max-width:374px){#res.r9 .r:not(.wide){padding-left:3px;padding-right:2px;gap:3px}#res.r9 .r:not(.wide) i{font-size:9.5px;letter-spacing:-.2px}#res.r9 .r:not(.wide) svg{width:13px;height:13px}}
 /* phone: 10 narrow columns, singles take 2 and Population / Energy take 3, so all 9 cards fit in 2 rows */
 @media not all and (min-width:1000px) and (orientation:landscape){#res.r9{grid-template-columns:repeat(10,minmax(0,1fr));grid-auto-flow:row dense}#res.r9 .r{grid-column:span 2}#res.r9 .r.wide{grid-column:span 3}#res.r9 .r.wide b{font-size:11px;letter-spacing:-.2px}}
 /* ===== 3.5 feedback: stage requirements on the goal banner and in its help ===== */
@@ -348,7 +352,8 @@ body.tutOn #toast{z-index:37}
 #bcard .bx{pointer-events:auto;flex:none;align-self:flex-start;width:26px;height:26px;padding:0;border:1px solid #1b2536;background:#22304a;color:#e2e8f0;font:700 13px system-ui;cursor:pointer}
 #bcard .bl{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;margin-top:4px}
 #bcard .bk{font:700 10px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.5px;color:#94A3B8;text-transform:uppercase;min-width:38px}
-#bcard .bc,#bcard .bcost span,#bcard .bnote span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+#bcard .bc,#bcard .bcost span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+#bcard .bnote>span{display:block;min-width:0}#bcard .bnote>span svg{display:inline-block;vertical-align:-2px;margin-right:3px}
 #bcard svg{width:13px;height:13px;flex:none}#bcard .bcost{display:inline-flex;gap:8px;flex-wrap:wrap;font-variant-numeric:tabular-nums;color:#fcd34d}
 #bcard .bnote{color:#bae6fd}#bcard .bwarn{color:#fecaca}#bcard .bok{color:#cbd5e1}#bcard .bhint{margin-top:4px;font-size:10.5px;color:#64748b}
 #bcard.locked{opacity:.92}

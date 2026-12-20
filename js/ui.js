@@ -8,7 +8,9 @@ function renderPlanets(){
 // a resource card; bar = [share 0..1, 'ok' | 'warn' | 'bad'] draws a thin meter along its bottom edge; wide = a wider card
 function card(icon,val,sub,cls,bar,wide){return`<div class="r panel${wide?' wide':''}" data-k="${icon}" title="Tap for details">${ic(icon)}<div class="tx"><b>${val}</b><i class="${cls||'mut'}">${sub}</i></div>${bar?`<span class="mbar ${bar[1]}"><i style="width:${(Math.max(0,Math.min(1,bar[0]))*100).toFixed(1)}%"></i></span>`:''}</div>`}
 // a rate with an arrow: ▲ rising, ▼ falling, – steady
-const arrowRate=v=>Math.abs(v)<.05?`– ${rate(0).slice(1)}`:(v>0?'▲ ':'▼ ')+rate(v);
+// at most 5 characters before "/s" (112, 1.2k, 125k, 1.2M) so it fits a phone card
+const shortRate=v=>{const a=Math.abs(v),s=v<0?'-':'+';return s+(a<10?a.toFixed(1):a<999.5?Math.round(a):a<9950?(a/1e3).toFixed(1)+'k':a<999500?Math.round(a/1e3)+'k':(a/1e6).toFixed(a<9.95e6?1:0)+'M')+'/s'};
+const arrowRate=v=>Math.abs(v)<.05?`– ${rate(0).slice(1)}`:`<s>${v>0?'▲':'▼'} </s>${shortRate(v)}`;
 // energy and housing numbers: one decimal when small and not whole (beams cost 0.5)
 const efmt=n=>Math.abs(n%1)>.05&&Math.abs(n)<100?n.toFixed(1):fmt(Math.round(n));
 function renderRes(){

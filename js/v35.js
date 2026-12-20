@@ -326,7 +326,7 @@ $('bMenu').onclick=()=>{_menu35();const r=$('mExp')&&$('mExp').closest('.row2');
 // ---------- Lunar Quartz in the resource bar ----------
 const _renderRes35=renderRes;
 renderRes=function(){_renderRes35();let cap=0,n=0;S.pl[0].grid.forEach(g=>{if(g&&g.t==='store'){cap+=stCap(g);n++}});
- const r=S._lqr||0,full=n&&S.lq>=cap-.5,sub=!n?(PC_LAYOUT.matches?'No Storage':'No store'):full?(PC_LAYOUT.matches?'Storage full':'Full'):r>.01?'▲ +'+r.toFixed(1)+'/s':`of ${fmt(cap)}`;
+ const r=S._lqr||0,full=n&&S.lq>=cap-.5,sub=!n?(PC_LAYOUT.matches?'No Storage':'No store'):full?(PC_LAYOUT.matches?'Storage full':'Full'):r>=.05?arrowRate(r):`of ${fmt(cap)}`;
  $('res').insertAdjacentHTML('beforeend',card('lq',fmt(S.lq),sub,full||!n?'neg':r>.01?'pos':'mut'));$('res').classList.add('r9');
  const u=document.querySelector('#uniq [data-k="lq"]');if(u)u.remove()};
 window.__SC.v35={get tutQ(){return tutQ},get tutPlay(){return tutPlay},TUT_GAP,sellCrystal,SELL,get IX(){return IX},reindex,pulse,beamStart,beamPick,tutStart,get tut(){return tut},get beamMode(){return beamMode},DEPOS,FEED};
