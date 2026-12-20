@@ -10,6 +10,7 @@ for (const [name, viewport, dpr, mobile] of [['phone-touch', { width: 390, heigh
   const ctx = await b.newContext({ viewport, deviceScaleFactor: dpr, isMobile: mobile, hasTouch: mobile, serviceWorkers: 'block' });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(`http://localhost:${port}/index.html`); await p.waitForTimeout(400);
+  await p.waitForFunction(() => !document.getElementById('splash'));   // the DN Labs splash would swallow the taps
   await p.evaluate(() => { const s = newState(); s.seen = window.GAME_VERSION; s.t = 480; s.nextEv = 1e9; s.music = false; s.sfx = false; s.cr = 9999; s.mi = 999; s.pl[0].size = 10;
     window.__SC.S = s; window.__SC.chQuiet = true; window.__intro.t = 10; document.getElementById('bStart').click() });
   await p.waitForTimeout(1200); await p.evaluate(() => { const m = document.getElementById('modal'); if (m) m.style.display = 'none' });
