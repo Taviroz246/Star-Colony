@@ -27,6 +27,7 @@ Boss usually writes in Indonesian or casual English; reply in his language.
 - `js/visitors.js` Stage 5: visitors, timed requests (timers run only in tick, not offline), reputation, specialists, boosts
 - `js/minigames.js` Stage 5: mini-game frame (offer, overlay, countdown, results, rewards) and the games (GAMES / GAMEFN)
 - `js/dev.js` dev-only jump saves (Menu → Dev on localhost or ?dev=1, never on github.io); they write only the preview save `starcolony35p_save`; the Test Lab (Menu → Dev → Test Lab) opens ready-made scenarios in its own save (`?lab=1` → `sclab_*` keys). Every new feature or balance change gets a Test Lab scenario
+- `js/splash.js` DN Labs splash on a cold start (not in the Test Lab); logo in `assets/dnlabs.webp`
 - `js/intro.js` opening scene, tap-to-begin, intro music
 - `js/status.js` maintenance / update notices read from `status.json`
 - `feedback.html` player feedback form (answers go out via WhatsApp)

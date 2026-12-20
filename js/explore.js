@@ -104,21 +104,30 @@ const _renderBottom67=renderBottom;renderBottom=function(){_renderBottom67();con
 renderBottom();
 
 // ---------- drawing ----------
-// the astronaut, from small pixel pictures (2 px per pixel), facing right; feet at (x, y).
-// O outline, W suit, w suit shade, V visor, C glint, P backpack, B blue band, G boots, L helmet light
+// the astronaut, from small pixel pictures (2 px per pixel), facing right; feet at (x, y). 4.0.1: white suit, orange
+// accents. O navy outline, W suit, s suit shade (light from top-left), V visor, C glint, L visor glow (the helmet
+// light), A / a orange and its shade, H oxygen hose, R antenna tip
+const AST_HEAD=['.....R........','.....O........','....OOOOO.....','...OWWWWWO....','..OWWOOOOOO...','..OWOCVVVVO...','..OWOVVVLVO...','.HOWsOOOOOO...','.H.OsssssO....'];
+const AST_LEGS=['...OWWOssO....','..OAAOOaaO....','..OOOO.OOOO...'];
+const AST_BODY=['.HOWWWWWssO...','.HOWOAAWOsO...','..OAOWWWOaO...'];
 const AST_PIX={
- stand:['...OOOO...','..OWWWWOL.','.OWWWVVVO.','.OWwVVCVO.','.OWWWVVVO.','..OWWWWO..','.OOOWWWOO.','OPPWWWWWWO','OPPWBBBWwO','.OOWWWWWO.','..OWWOWWO.','..OWO.OwO.','..OGO.OGO.','..OOO.OOO.'],
- step:['...OOOO...','..OWWWWOL.','.OWWWVVVO.','.OWwVVCVO.','.OWWWVVVO.','..OWWWWO..','.OOOWWWOO.','OPPWWWWWWO','OPPWBBBWwO','.OOWWWWWO.','..OWWOWWO.','.OWO..OwO.','.OGO...OGO','.OOO...OOO'],
- arms:['O..OOOO..O','OWOWWWWOLW','OWWWWVVVWO','.OWwVVCVO.','.OWWWVVVO.','..OWWWWO..','.OOOWWWOO.','OPPWWWWWO.','OPPWBBBWO.','.OOWWWWWO.','..OWWOWWO.','..OWO.OwO.','..OGO.OGO.','..OOO.OOO.'],
- sit:['...OOOO.....','..OWWWWOL...','.OWWWVVVO...','.OWwVVCVO...','.OWWWVVVO...','..OWWWWO....','.OOOWWWOO...','OPPWWWWWWO..','OPPWBBBWWWOO','.OOWWWWWWwGO','...OOOOOOOOO']};
-const AST_COL={O:'#0f1424',W:'#e8ecf7',w:'#b8c0d8',V:'#1e3a5f',C:'#7dd3fc',P:'#9aa6c0',B:'#38bdf8',G:'#5d647e'};
-function drawAstro(x,y,o){const k=o.sit?'sit':o.arms?'arms':o.mv&&Math.floor(o.ph||0)%2?'step':'stand',T=AST_PIX[k],s=2,w=T[0].length,h=T.length,d=o.dir||1;
- const by=o.hover?Math.round(Math.sin(wt*4)*1.5)*s:0,L=o.light??1,lamp=L>.5?'#fff3a6':L>.2?'#bfae5c':'#4a4636';
- R_(x-8,y+(o.hover?6:0),16,2,'rgba(0,0,0,.3)');
- if(o.hover){const f=Math.floor(wt*12)%2;R_(x-5,y-by,4,4+2*f,'#ff9f43');R_(x+1,y-by,4,4+2*(1-f),'#ff9f43');R_(x-4,y-by,2,2,'#fff3a6');R_(x+2,y-by,2,2,'#fff3a6')}
- const ox=Math.round(x-(o.sit?4.5:w/2)*s),oy=Math.round(y-h*s-by);
- for(let r=0;r<h;r++)for(let c=0;c<w;c++){const ch=T[r][c];if(ch==='.')continue;const col=ch==='L'?lamp:AST_COL[ch];const cc=d>0?c:(o.sit?9-c:w-1-c);R_(ox+cc*s,oy+r*s,s,s,col)}
- if(L>.5){const lc=T[1].indexOf('L'),cc=d>0?lc:(o.sit?9-lc:w-1-lc);wx.globalAlpha=.3*L;R_(ox+cc*s-3,oy+s-3,s+6,s+6,'#fff3a6');wx.globalAlpha=1}}
+ stand:[...AST_HEAD,...AST_BODY,...AST_LEGS],
+ step:[...AST_HEAD,...AST_BODY,'..OWWO.OssO...','.OAAO...OaaO..','.OOOO...OOOO..'],
+ arms:['.....R........','.OO..O....OO..','OAAOOOOOOOaaO.','OAAOWWWWWOaaO.','.OWWWOOOOOOsO.','.OWWOCVVVVOsO.','.OWWOVVVLVOsO.','..OWsOOOOOOO..','...OsssssOO...',
+  '...OWWWWssO...','...OWAAWssO...','...OWWWWssO...',...AST_LEGS],
+ sit:[...AST_HEAD,'.HOWWWWWssO...','.HOWOAAWOOOO..','..OAOWWWWWsAAO','...OOOOssOaaaO','..........OOOO']};
+const AST_COL={O:'#121833',W:'#f4f6fd',s:'#aeb7cf',V:'#1d2b4f',C:'#e4f6ff',A:'#ff8c2e',a:'#cc6318',H:'#2c3352',R:'#ff4d4d'};
+const AST_CX=6.5;                                                        // the column line the body is centred on
+function drawAstro(x,y,o){const k=o.sit?'sit':o.arms?'arms':o.mv&&Math.floor(o.ph||0)%2?'step':'stand',T=AST_PIX[k],s=2,d=o.dir||1,X=Math.round(x);
+ const by=o.hover?Math.round(Math.sin(wt*4)*1.5)*s:0,L=o.light??1,lamp=L>.5?'#6ef6ff':L>.2?'#2b9fc0':'#1e4a66';
+ const oy=Math.round(y-T.length*s-by),left=(c,n=1)=>X+Math.round((d>0?c-AST_CX:AST_CX-c-n)*s);
+ const cell=(c,r,n,m,col)=>R_(left(c,n),oy+r*s,n*s,m*s,col);
+ if(!o.sit){const gy=y+(o.hover?6:0);R_(X-11,gy-1,22,4,'rgba(8,11,30,.25)');R_(X-8,gy,16,3,'rgba(8,11,30,.45)')}
+ if(o.hover){const f=Math.floor(wt*12)%2;cell(0,9,3,4,AST_COL.O);cell(.5,9.5,2,3,'#8b93ad');cell(.5,10.5,2,.5,AST_COL.A);        // jet pack
+  cell(.5,13,2,2+f,'#ff9f43');cell(1,13,1,1+f,'#fff3a6')}
+ let lx=null,ly=0;
+ for(let r=0;r<T.length;r++)for(let c=0;c<T[r].length;c++){const ch=T[r][c];if(ch==='.')continue;if(ch==='L'){lx=c;ly=r}cell(c,r,1,1,ch==='L'?lamp:AST_COL[ch])}
+ if(L>.5&&lx!==null){wx.globalAlpha=.3*L;R_(left(lx)-3,oy+ly*s-3,s+6,s+6,'#6ef6ff');wx.globalAlpha=1}}
 // a rock to sit on, under the seat
 function drawRock(x,y,d){const c=x-(d>0?3:-3);R_(c-11,y-7,22,7,'#0f1424');R_(c-10,y-8,20,6,'#4b5168');R_(c-8,y-10,15,3,'#5d647e');R_(c-6,y-11,9,2,'#6d7590');R_(c-10,y-3,20,2,'#3a3f55');R_(c-11,y,22,2,'rgba(0,0,0,.3)')}
 // "zzz": three little Zs drifting up

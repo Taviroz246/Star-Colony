@@ -13,7 +13,8 @@ export async function open(b, url, dev, opts = {}) {
   const ctx = opts.ctx || await b.newContext({ viewport, deviceScaleFactor: dpr, isMobile: mobile, hasTouch: mobile, serviceWorkers: 'block' });
   const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') p.errs.push(m.text()) });
   if (opts.before) await p.addInitScript(opts.before);
-  await p.goto(url); await p.waitForTimeout(400); return { ctx, p };
+  await p.goto(url); await p.waitForTimeout(400); await p.waitForFunction(() => !document.getElementById('splash'));   // the DN Labs splash covers the first few seconds
+  return { ctx, p };
 }
 // start a game from a state made in the page by fn (a function source string that returns S)
 // opt.chapters: keep the automatic chapter cards (js/chapters.js); other suites start with the current chapter seen
