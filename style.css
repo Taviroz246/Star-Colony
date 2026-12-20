@@ -444,3 +444,7 @@ body.exploring #build{opacity:.35;pointer-events:none;filter:grayscale(.6)}body.
 #labbar b{color:#e9d5ff;letter-spacing:.06em;flex:none}#labbar .lt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}#labbar i{color:#cbd5e1;font-style:normal;font-weight:500}
 #labbar button{flex:none;font:700 11px system-ui,sans-serif;color:#f3e8ff;background:#3b1a63;border:1px solid #a855f7;border-radius:5px;padding:2px 7px;cursor:pointer}
 #labbar.fold .lt,#labbar.fold #labS,#labbar.fold #labL,#labbar.fold #labP{display:none}
+/* 4.0: the "Map full" hint on the map, and the Expand button lit while the map is full */
+#fullHint{display:none;position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 110px);padding:8px 12px;background:#3b2a05;border:2px solid #fbbf24;color:#fde68a;font:700 12.5px system-ui;cursor:pointer;z-index:3}
+#bExp{white-space:nowrap}
+#bExp.full{box-shadow:0 0 0 2px #fbbf24,0 0 12px rgba(251,191,36,.6)}

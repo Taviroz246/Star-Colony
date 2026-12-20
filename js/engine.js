@@ -414,7 +414,7 @@ const GOALS=[
  ['Reach the Colony stage',()=>S.stage>=1,{cr:250}],
  ['Build a Research Lab',()=>count('lab'),{cr:150,mi:20}],
  ['Build a Core Drill',()=>count('drill'),{cr:250}],
- ['Expand Luna to 8×8',()=>S.pl[0].size>=8,{cr:250}],
+ ['Expand Luna to 8×8',()=>(S.pl[0].core!==undefined?S.pl[0].core:S.pl[0].size)>=8,{cr:250}],
  ['Build a Bio Dome Park',()=>count('park'),{cr:150}],
  ['Upgrade any building to level 2',()=>anyL(2),{cr:250,mi:30}],
  ['Have 3 beams running',()=>{reindex();return S.beams.filter(b=>!beamProblem(b)).length>=3},{cr:300,mi:30}],

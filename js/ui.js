@@ -35,9 +35,15 @@ function renderRes(){
  $('goal').innerHTML=g;$('goal').classList.toggle('warn',!!(S._short||S._r<1));
  document.querySelectorAll('.bb[data-t]').forEach(b=>b.classList.toggle('no',!canPay(costOf(b.dataset.t))));
  renderTrack();
- const e=EXP.find(x=>x.size>P().size);
- $('bExp').innerHTML=`${ic('map')}${P().col?(e?fmt(e.cr*PD().fac):'Max'):'—'}`;
+ const e=EXP.find(x=>x.size>paidSize(S.cur)),full=!!(P().col&&e&&mapFull(S.cur));
+ $('bExp').innerHTML=`${ic('map')}${P().col?(e?`Expand ${fmt(e.cr*PD().fac)}`:'Max'):'—'}`;
+ $('bExp').classList.toggle('full',full);
+ const h=$('fullHint'),show=full&&!sel&&moving===null&&!layoutMode&&!document.body.classList.contains('exploring');h.style.display=show?'block':'none';
+ if(show)h.textContent=S.stage<e.st?`Map full → Expand at ${STAGES[e.st].n}`:`Map full → Expand to ${e.size}×${e.size} (${fmt(e.cr*PD().fac)} credits)`;
 }
+// the paid map size (p.size is the whole 40x40 grid once the astronaut has explored), and whether no free tile is left to build on
+const paidSize=pi=>S.pl[pi].core!==undefined?S.pl[pi].core:S.pl[pi].size;
+function mapFull(pi){const p=S.pl[pi];for(let y=0;y<p.size;y++)for(let x=0;x<p.size;x++){const i=y*MW+x;if(!p.grid[i]&&(pi===7||!isVent(pi,i))&&!isDepo(pi,x,y)&&isOpen(pi,i))return false}return true}
 function renderBuild(){
  let h='';
  for(const[k,d]of Object.entries(B)){
@@ -132,8 +138,9 @@ function openTile(i){openIdx=i;const p=P(),g=p.grid[i],d=B[g.t],canUp=!d.wonder&
 $('bMis').onclick=()=>{
  modal(`<h2>${ic('goal')} Colony goals</h2>`+endGameHtml()+GOALS.map((m,i)=>`<div class="ml ${i<S.mis?'done':i===S.mis?'cur':''}"><span class="k">${i<S.mis?'✓':i+1}</span><span>${m[0]}<br><span class="rw">${costHtml(m[2])}</span></span></div>`).join('')+'<div class="row2"><button class="btn" data-close>Close</button></div>');
  bindEndGame();if(!S.won)setTimeout(()=>{const c=document.querySelector('.ml.cur');c&&c.scrollIntoView({block:'center'})},50)};
+$('fullHint').onclick=()=>$('bExp').onclick();
 $('bExp').onclick=()=>{const p=P(),pd=PD();if(!p.col){showColonize(S.cur);return}
- const e=EXP.find(x=>x.size>(p.core!==undefined?p.core:p.size));if(!e){toast(`${pd.n} is at maximum size`);return}
+ const e=EXP.find(x=>x.size>paidSize(S.cur));if(!e){toast(`${pd.n} is at maximum size`);return}
  if(S.stage<e.st){sfx('err');toast(`Reach ${STAGES[e.st].n} to expand to ${e.size}×${e.size}`);return}
  const cost=Math.round(e.cr*pd.fac);
  modal(`<h2>${ic('map')} Expand ${pd.n}</h2><p>Grow the build area to <b>${e.size}×${e.size}</b>.</p><div class="stats"><div>${ic('cr')}${fmt(cost)} credits</div></div><div class="row2"><button class="btn g" id="xY">Expand</button><button class="btn" data-close>Later</button></div>`);

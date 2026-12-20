@@ -4,7 +4,7 @@
 // ---------- stage requirements: what the next stage needs, in full words, with progress ----------
 const REQ_TXT={
  pop:['Colonists','New colonists arrive while there is free housing, enough food and oxygen, and happiness is 35% or more.'],
- rs:['Research','Research Labs make research. Beam Lunar Quartz into a Lab for +25%.'],
+ rs:['Research','Research Labs make research: build more Labs, or tap one and upgrade it. Beam Lunar Quartz into a Lab for +25%.'],
  pl:['Worlds','Scan and colonize more worlds from the planet tabs at the top.'],
  circ:['Circuits','Delivered when the stage is reached. Fabricators make them from Glass and Alloy.'],hull:['Hull Plates','Delivered when the stage is reached. Fabricators make them from Alloy and Ceramics.'],
  cryo:['Cryo Cores','Delivered when the stage is reached. Fabricators make them from Coolant and Glass.']};
