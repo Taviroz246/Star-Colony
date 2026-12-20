@@ -36,7 +36,7 @@ git push origin main
 ## Smoke test on Boss's phone, right after (about 5 minutes)
 - [ ] Before opening: if this phone has a 3.1 colony you care about, that is fine; it is archived, not deleted.
 - [ ] Open the game (tap "Update now" if shown, or close and reopen). Start screen says **Version 4.0**.
-- [ ] Tap to begin: "Welcome to Star Colony 4.0!", then "Welcome, Commander", then the guide "Your first Extractor".
+- [ ] Tap to begin: a 3-screen intro (with one line about your 3.1 colony if this phone had one), then straight to the guide "Your first Extractor".
 - [ ] Menu → 3.1 archive shows the old colony; Copy code works.
 - [ ] Build an Extractor on a deposit, a Storage, a beam: crystals arrive.
 - [ ] The bottom button says **Expand** with its price. Tap Explore, then Explore again: it still says Expand (not Max).

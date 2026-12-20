@@ -157,7 +157,7 @@ $('bMenu').onclick=()=>{
  $('mMus').onclick=()=>{S.music=!S.music;if(musG)musG.gain.value=S.music?.5:0;$('mMus').textContent='Music: '+(S.music?'On':'Off');save()};
  $('mSfx').onclick=()=>{S.sfx=!S.sfx;if(sfxG)sfxG.gain.value=S.sfx?.5:0;$('mSfx').textContent='Sounds: '+(S.sfx?'On':'Off');save()};
  $('mExp').onclick=exportSave;$('mImp').onclick=importSave;
- $('mReset').onclick=()=>{const b=$('mReset');if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Tap again to confirm';return}const m=S.music,f=S.sfx;S=newState();S.music=m;S.sfx=f;S.seen=window.GAME_VERSION;sel=null;moving=null;popAt={};exitLayout(true);save();closeModal();renderAll()};
+ $('mReset').onclick=()=>{const b=$('mReset');if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Tap again to confirm';return}const m=S.music,f=S.sfx;S=newState();S.music=m;S.sfx=f;S.seen=window.GAME_VERSION;sel=null;moving=null;popAt={};exitLayout(true);save();closeModal();renderAll();newIntro()};
 };
 
 // keyboard (PC): Esc cancels or closes, + − zoom, 0 recenters, arrows/WASD pan, Space pauses
@@ -187,8 +187,7 @@ if(saved){$('bStart').textContent='Continue game';$('bNew').style.display='flex'
 {const l=$('logo').getContext('2d');l.imageSmoothingEnabled=false;l.drawImage(SPR.cargo,8,4,16,Math.round(16*SPR.cargo.height/SPR.cargo.width))}
 function begin(){window.__introStop&&window.__introStop();initAudio();if(AC&&AC.state==='suspended')AC.resume();$('start').style.display='none';started=true;last=performance.now();resizeWorld();renderAll();sfx('stage');
 if(loadNote)setTimeout(()=>toast(loadNote),900);
- if((S.seen||'').split('.').slice(0,2).join('.')!==window.GAME_VERSION.split('.').slice(0,2).join('.')){setTimeout(()=>whatsNew(!saved||S.t<1),400);return}
- if(!saved||S.t<1)setTimeout(()=>modal(`<h2>${img('hab')} Welcome, Commander</h2><p>Your lander touched down on <b>Luna</b> with 5 colonists, a habitat and a solar array.</p><p>Grow your colony, scan and settle <b>seven more worlds</b>, ship their unique resources home with Cargo Ports, and build the <b>Warp Gate</b> to reach the ninth.</p><p style="font-size:12px;color:#9aa6d6">Tip: drag the map to look around, pinch or use + and − to zoom, and tap a building to upgrade or move it.</p><div class="row2"><button class="btn g" data-close>Let's go!</button></div>`),400)}
+ if(S.t<1)setTimeout(newIntro,400);else if(S.seen!==window.GAME_VERSION){S.seen=window.GAME_VERSION;save()}}
 $('bStart').onclick=begin;
 $('bNew').onclick=()=>{const b=$('bNew');if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Tap again to erase save';return}S=newState();save();begin()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else if(AC&&AC.state==='suspended')AC.resume()});

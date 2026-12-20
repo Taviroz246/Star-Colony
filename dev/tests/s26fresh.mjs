@@ -19,8 +19,8 @@ for (const dev of (process.env.DEVS || 'phone,pc').split(',')) {
   await p.evaluate(() => { window.__intro.t = 10; document.getElementById('bStart').click() }); await p.waitForTimeout(1200);
   const st = await p.evaluate(() => ({ t: S.t, stage: S.stage, mis: S.mis, tut: Object.keys(S.tut).length, chap: S.chap, pace: S.pace && S.pace.s < 5 && !(S.pace.log || []).length, cr: S.cr, pop: S.pop, gap: window.__SC.tutGap, sys: window.__SC.tutSysGap, chQuiet: window.__SC.chQuiet, cur: S.cur }));
   check(dev, 'New game: game time 0, Landing stage, goal 1, no guide marked seen, no test hooks set (tutGap, chQuiet), pace log empty', st.t < 5 && st.stage === 0 && st.mis === 0 && st.tut === 0 && st.gap === undefined && st.sys === undefined && !st.chQuiet && st.pace, JSON.stringify(st));
-  const wm = await p.evaluate(() => { const m = document.getElementById('modal'); return m.style.display === 'flex' && /Welcome to Star Colony/.test(m.textContent) });
-  check(dev, 'the welcome card shows first, and guides wait behind it', wm);
+  const wm = await p.evaluate(() => { const m = document.getElementById('modal'); return m.style.display === 'flex' && /first human colony beyond Earth/.test(m.textContent) && !/3\.1|What.s new/.test(m.textContent) });
+  check(dev, 'the new game intro shows first (no 3.1 line on a clean profile), and guides wait behind it', wm);
   // the cards a new player meets, in order: tap each one's main button (guides wait behind every card)
   const cards = []; for (let k = 0; k < 6; k++) { const t = await p.evaluate(() => { modalAt = -1e9; const m = document.getElementById('modal'); if (m.style.display !== 'flex') return null; const h = m.querySelector('h2'), bt = [...m.querySelectorAll('button')].find(x => !/^$/.test(x.textContent)); const r = (h ? h.textContent : '?').trim(); bt.click(); return r }); if (!t) break; cards.push(t); await p.waitForTimeout(700) }
   console.log(dev.padEnd(6), 'cards before the first guide:', JSON.stringify(cards));

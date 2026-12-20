@@ -32,7 +32,7 @@ for (const dev of ['phone', 'pc']) {
     const a = await E(() => ({ arch: !!localStorage.getItem('starcolony_save_31'), same: localStorage.getItem('starcolony_save_31'), v: S.v, t: S.t, stage: S.stage, newShown: getComputedStyle(document.getElementById('bNew')).display !== 'none' }));
     check(dev, '3.1 save: archived whole (starcolony_save_31), this build starts a fresh 3.5 game', a.arch && a.same === s31.json && a.t < 1 && a.stage === 0 && !a.newShown, JSON.stringify({ ...a, same: a.same === s31.json }));
     await E(() => { S.music = false; S.sfx = false; window.__intro.t = 10; window.__SC.tutGap = 0; document.getElementById('bStart').click() }); await p.waitForTimeout(1500);
-    const m = await E(() => { const b = document.querySelector('#modal [data-close],#modal .btn.g,#wnOk'); b && b.click(); return 1 }); await p.waitForTimeout(800);
+    const m = await E(() => { const b = document.querySelector('#modal [data-close],#modal #inSkip'); b && b.click(); return 1 }); await p.waitForTimeout(800);
     await E(() => { closeModal && closeModal(); document.getElementById('bMenu').click() }); await p.waitForTimeout(400);
     const ex = await E(() => { const b = [...document.querySelectorAll('#modal button, #modal .btn')].find(e => /3\.1/.test(e.textContent)); if (!b) return { menu: false }; b.click(); return { menu: true } }); await p.waitForTimeout(400);
     const ex2 = await E(() => ({ txt: document.getElementById('modal').innerText.slice(0, 200), dl: !!document.querySelector('#modal [id*="31"], #modal [data-a31]') || /Download|Export|Copy/.test(document.getElementById('modal').innerText) }));
@@ -49,7 +49,7 @@ for (const dev of ['phone', 'pc']) {
     check(dev, 'Mid-3.5 save (format 2) moves to the 40-wide map with every building, beam and resource; the format-2 backup is kept', a.v === 3 && a.size === 1600 && a.nb === s6.nb && a.beams === s6.beams && !a.lost && a.stage === s6.stage && JSON.stringify(a.res) === JSON.stringify(s6.res) && a.bak, JSON.stringify(a));
     check(dev, '…its goal is kept (goal list 5), new fields have safe defaults (rare minerals 0, no boosts)', a.goal === s6.goal && a.gv === 5 && a.msil === 0 && Array.isArray(a.pb) && a.pb.every(v => !v), JSON.stringify({ goal: a.goal, want: s6.goal, gv: a.gv, msil: a.msil, pb: a.pb }));
     await E(() => { S.music = false; S.sfx = false; window.__intro.t = 10; window.__SC.tutGap = 0; document.getElementById('bStart').click() }); await p.waitForTimeout(1500);
-    await E(() => { const b = document.querySelector('#wnOk'); b && b.click() }); await p.waitForTimeout(600); await E(() => { closeModal() });
+    await E(() => { const b = document.querySelector('#inSkip'); b && b.click() }); await p.waitForTimeout(600); await E(() => { closeModal() });
     const r = await E(() => { paused = true; const c0 = S.cr; for (let k = 0; k < 1200; k++) tick(.1); paused = false; renderAll(); let nb = 0; S.pl.forEach(p => p.grid.forEach(g => { if (g) nb++ })); const lost = S.beams.filter(b => !IX[b.f] || !IX[b.t]).length, flow = S.beams.filter(b => b._f || b.flow || b.r).length; return { cr: S.cr > c0, nb, beams: S.beams.length, lost, fo: S.rates.fo, short: !!S._short } });
     await p.waitForTimeout(1000);
     check(dev, '…plays 2 minutes of game time: credits grow, nothing lost, no page errors', r.cr && r.nb === s6.nb && r.beams === s6.beams && !r.lost && p.errs.length === 0, JSON.stringify(r) + p.errs.slice(0, 3).join(' | '));

@@ -176,18 +176,18 @@ function importSave(){modal(`<h2>Import save</h2><p style="font-size:13px">Paste
   $('iOk').onclick=()=>{const b=$('iOk');if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Tap again to confirm';return}
    const m=S.music,f=S.sfx;S=s;S.music=m;S.sfx=f;S.seen=window.GAME_VERSION;sel=null;moving=null;popAt={};exitLayout(true);view.ready=false;save();closeModal();renderAll();sfx('stage');toast('<b>Colony imported!</b> Welcome back, Commander.')}}}
 
-// ---------- what's new in 3.1 ----------
-function whatsNew(fresh){const N=[
- ['💎','<b>Mining</b>: build Crystal Extractors on the glowing deposits. Every world has its own crystal'],
- ['⚡','<b>Beams</b>: link buildings and crystals zap from one to the next on their own'],
- ['🌍','<b>Five chapters</b> across nine worlds: from Luna to the Warp Gate and Proxima b'],
- ['🧭','<b>Explore</b> the fog for rare minerals and wrecks, craft parts, and shield your colony from meteors'],
- ['🎮','<b>Visitors</b> bring requests and four mini-games'],
- ['🎨','A whole new look: hand-drawn 32 px art and console-style panels'],
- ['📘','Short guides show up the moment something new unlocks (replay them from Menu → Guides)']];
- modal(`<h2>${img('ext')}Welcome to Star Colony 4.0!</h2>
- <ul class="news">${N.map(([a,b])=>`<li><span>${a}</span><span>${b}</span></li>`).join('')}</ul>
- <div class="trait" style="font-size:13px">4.0 is a new game and starts a <b>fresh colony</b>. Your 3.1 colony is kept safe: export it any time from Menu → <b>3.1 archive</b>.</div>
- <div class="row2"><button class="btn g" id="wnOk">Let's go!</button></div>`);
- $('wnOk').onclick=()=>{S.seen=window.GAME_VERSION;save();closeModal();if(fresh)setTimeout(()=>modal(`<h2>${img('hab')} Welcome, Commander</h2><p>Your lander touched down on <b>Luna</b> with 5 colonists, a habitat and a solar array.</p><p>Grow your colony, scan and settle <b>seven more worlds</b>, ship their unique resources home with Cargo Ports, and build the <b>Warp Gate</b> to reach the ninth.</p><p style="font-size:12px;color:#9aa6d6">Tip: drag the map to look around, pinch or use + and − to zoom, tap a building to upgrade or move it, and tap any resource to learn where it comes from.</p><div class="row2"><button class="btn g" data-close>Let's go!</button></div>`),250)}}
+// ---------- the opening of a new game: three short screens, then straight into the guides ----------
+const INTRO=[
+ ['hab','Humanity\'s first colony','You lead the first human colony beyond Earth. Your lander has just touched down on <b>Luna</b>.'],
+ ['ext','Mine and automate','Explore new worlds, mine their <b>crystals</b>, and link buildings with <b>beams</b> so the work runs itself.'],
+ ['gate','Reach another star','Grow your colony until you can open the <b>Warp Gate</b> to another star.']];
+function newIntro(){S.seen=window.GAME_VERSION;S.chap=Math.max(S.chap||0,0);S.chs[0]=S.chs[0]||{t:S.t};save();   // no other card between the intro and the first guide
+ const old=!!localStorage.getItem(ARCH_KEY);
+ const page=k=>{const[art,head,text]=INTRO[k],last=k===INTRO.length-1;
+  modal(`<div class="intro"><div class="introArt">${img(art)}</div><h2>${head}</h2><p>${text}</p>
+  ${old&&!k?'<div class="trait">Your 3.1 colony is saved in Menu → 3.1 archive.</div>':''}
+  <div class="introDots">${INTRO.map((_,i)=>`<i class="${i===k?'on':''}"></i>`).join('')}</div>
+  <div class="row2">${last?'<button class="btn g" data-close id="inGo">Start</button>':'<button class="btn" data-close id="inSkip">Skip</button><button class="btn g" id="inNext">Next</button>'}</div></div>`);
+  const n=$('inNext');if(n)n.onclick=()=>{sfx('click');page(k+1)}};
+ page(0)}
 renderBottom();

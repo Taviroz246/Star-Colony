@@ -18,7 +18,7 @@ for (const dev of ['phone', 'pc']) {
   await p.evaluate(() => { S.music = false; S.sfx = false; window.__intro.t = 10; window.__SC.tutGap = 0 });   /* the pause between guides is tested in s24wrap */ await p.waitForTimeout(300);
   await tapEl('#bStart'); await p.waitForTimeout(800);
   await shot('1-whatsnew');
-  await tapEl('#wnOk'); await p.waitForTimeout(700);
+  await tapEl('#inSkip'); await p.waitForTimeout(700);
   await p.waitForTimeout(800); await p.evaluate(() => { const b = document.querySelector('#modal [data-close],#modal .btn.g'); b && b.click() }); await p.waitForTimeout(2200);
   check(dev, 'Old save key now holds the 3.5 colony; archive kept', await p.evaluate(() => { save(); return JSON.parse(localStorage.getItem('starcolony_save')).v === SAVE_V && JSON.parse(localStorage.getItem('starcolony_save_31')).cr === 4321 }));
   await p.evaluate(() => { S.cr = 600; S.mi = 80; S.nextEv = 1e9 });

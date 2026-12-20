@@ -448,3 +448,7 @@ body.exploring #build{opacity:.35;pointer-events:none;filter:grayscale(.6)}body.
 #fullHint{display:none;position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 110px);padding:8px 12px;background:#3b2a05;border:2px solid #fbbf24;color:#fde68a;font:700 12.5px system-ui;cursor:pointer;z-index:3}
 #bExp{white-space:nowrap}#bExp .xp{display:flex;align-items:center;justify-content:center;gap:2px;height:20px;font:700 11px ui-monospace,Menlo,Consolas,monospace;color:#fcd34d}#bExp .xp svg{width:11px;height:11px;margin:0}
 #bExp.full{box-shadow:0 0 0 2px #fbbf24,0 0 12px rgba(251,191,36,.6)}
+/* 4.0: the new game intro */
+.intro{text-align:center}.intro h2{justify-content:center}.intro p{font-size:15px;line-height:1.5;margin:8px 0}
+.introArt img{width:96px;height:96px;object-fit:contain;image-rendering:pixelated}
+.introDots{display:flex;justify-content:center;gap:6px;margin:10px 0}.introDots i{width:8px;height:8px;background:#2a3654}.introDots i.on{background:var(--cyan)}

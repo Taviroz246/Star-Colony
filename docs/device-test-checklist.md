@@ -13,7 +13,7 @@ iPad (your wife's) · Android phone · iPhone (include the **toolbar case**: Saf
 
 ## For each device (tick per device: iPad / Android / iPhone / PC)
 1. **Fresh start**
-   - [ ] Tap to begin → welcome card → "Welcome, Commander" → first guide "Your first Extractor" shows; no Dev/Test Lab things on screen unless you opened `?lab=1&dev=1`.
+   - [ ] Tap to begin → 3-screen intro (Skip works) → first guide "Your first Extractor" shows; no Dev/Test Lab things on screen unless you opened `?lab=1&dev=1`.
 2. **Tap, drag, zoom**
    - [ ] A tap on a tile selects/builds exactly that tile (also with the iPhone toolbar showing, and after the toolbar collapses).
    - [ ] One-finger drag moves the map; pinch (phone/iPad) or wheel (PC) zooms; the map doesn't jump when a panel opens or closes.
