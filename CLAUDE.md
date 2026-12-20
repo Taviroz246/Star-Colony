@@ -9,6 +9,9 @@ Boss usually writes in Indonesian or casual English; reply in his language.
 - A copy of that plan is in this repo at `docs/3.5-plan.md` (the Project copy is the master; update both).
 - Local studio folder on Boss's PC: `O:\Star-Colony\` (outside OneDrive) with `game\` (this repo), `tools\` (e.g. pixelcore) and `references\` (logo, icon art, Gemini mockups, screenshots).
 
+## Working from a cloud workspace
+Small fixes without Boss's PC (branch per fix, the small test set, preview copy, publishing a patch, bug reports): follow `docs/remote-workflow.md`.
+
 ## Files
 - `index.html`, `style.css`
 - `js/data.js` icons, planets, buildings, tile size (`TS` = 32, `U` = TS/16)
@@ -39,7 +42,7 @@ Boss usually writes in Indonesian or casual English; reply in his language.
 2. **Phone and PC.** Every feature must work on phone and in the PC layout (≥1000 px wide, landscape). Test at 390×844, 1366×768, 1920×1080, 1280×600, and tap accuracy with a canvas taller than the window (iPhone toolbar case). Map taps must go through `toCv()`.
 3. **Releasing.** While working, set `"maintenance": true` in `status.json` (players see a notice). To release: bump `VERSION` in `sw.js` and list every new file in its `FILES`, set `window.GAME_VERSION` in `index.html`, then set `status.json` to `{"maintenance": false, "version": "<new>"}`. Open games show "Update now" within a minute.
 4. **Ask before pushing** anything that changes the live game.
-5. Tests are in `dev/tests/`. During work run only the related suites (`bash dev/tests/run-all.sh s24wrap s25lab`); the full suite (`bash dev/tests/run-all.sh`, `JOBS=3` for parallel) only before a merge or release, and tell Boss when (see the Progress section of docs/3.5-plan.md). Test with Playwright (headless Chromium) before every release: no page errors, features work, screenshots look right. Test hooks: `window.__SC` and `window.__intro`.
+5. Tests are in `dev/tests/`. During work run only the related suites (`bash dev/tests/run-all.sh s24wrap s25lab`); the full suite (`bash dev/tests/run-all.sh`, `JOBS=3` for parallel) only before a merge or release, and tell Boss when (see the Progress section of docs/3.5-plan.md). Test with Playwright (headless Chromium) before every release: no page errors, features work, screenshots look right. Test hooks: `window.__SC` and `window.__intro`. The pre-release set for a patch is `bash dev/tests/run-small.sh`.
 
 ## Run locally
 `python -m http.server 8765` (or `npx serve`) in this folder, then open http://localhost:8765/. Opening `index.html` directly from disk won't register the service worker.

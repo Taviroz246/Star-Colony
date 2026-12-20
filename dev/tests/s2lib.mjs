@@ -7,7 +7,9 @@ export async function serve(root) {
   await new Promise(r => srv.listen(0, r)); return { srv, url: `http://localhost:${srv.address().port}/index.html` };
 }
 export const DEV = { phone: [{ width: 390, height: 844 }, 3, true], pc: [{ width: 1366, height: 768 }, 1, false], hd: [{ width: 1920, height: 1080 }, 1, false], short: [{ width: 1280, height: 600 }, 1, false] };
-export async function browser() { return chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe' }) }
+// which browser: CHROME_PATH if set, else Google Chrome on Boss's Windows PC, else the Chromium that Playwright installed (Linux)
+const WIN_CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+export async function browser() { const exe = process.env.CHROME_PATH || (fs.existsSync(WIN_CHROME) ? WIN_CHROME : ''); return chromium.launch(exe ? { executablePath: exe } : {}) }
 export async function open(b, url, dev, opts = {}) {
   const [viewport, dpr, mobile] = DEV[dev];
   const ctx = opts.ctx || await b.newContext({ viewport, deviceScaleFactor: dpr, isMobile: mobile, hasTouch: mobile, serviceWorkers: 'block' });

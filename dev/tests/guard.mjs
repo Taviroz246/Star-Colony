@@ -1,11 +1,11 @@
 // Tap-through test: a building sits exactly under where its Upgrade button will appear. A map tap must open the
 // window without upgrading; a deliberate tap on Upgrade (600 ms later) must upgrade. Usage: node guard.mjs <gameDir>
-import { chromium } from 'playwright-core'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
+import { browser } from './s2lib.mjs'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 const root = process.argv[2], port = 8772 + Math.floor(Math.random() * 100);
 const srv = http.createServer((q, s) => { const f = path.join(root, q.url.split('?')[0].replace(/^\/$/, '/index.html'));
   fs.readFile(f, (e, b) => { if (e) { s.writeHead(404); s.end(); return } s.writeHead(200, { 'content-type': f.endsWith('.js') ? 'text/javascript' : f.endsWith('.css') ? 'text/css' : 'text/html' }); s.end(b) }) });
 await new Promise(r => srv.listen(port, r));
-const b = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe' }); let bad = 0;
+const b = await browser(); let bad = 0;
 for (const [name, viewport, dpr, mobile] of [['phone-touch', { width: 390, height: 844 }, 3, true], ['pc-mouse', { width: 1366, height: 768 }, 1, false]]) {
   const ctx = await b.newContext({ viewport, deviceScaleFactor: dpr, isMobile: mobile, hasTouch: mobile, serviceWorkers: 'block' });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));

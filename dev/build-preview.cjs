@@ -1,22 +1,24 @@
-// Builds the 3.5 preview into ./preview/ so it can run at /Star-Colony/preview/ next to the live game.
-// The preview has its own save keys, service worker cache and status.json, so it never touches the live game's
-// save (starcolony_save / starcolony_save_backup) or its offline cache. Run: node dev/build-preview.cjs
+// Builds a playtest copy into ./preview/. The folder can be uploaded to any static host, at any sub-path.
+// The copy has its own save keys, service worker cache and status.json, so even on the live game's own address it never
+// touches the live save (starcolony_save / starcolony_save_backup) or the live offline cache. Run: node dev/build-preview.cjs
 const fs=require('fs'),path=require('path');
 const root=path.join(__dirname,'..'),out=path.join(root,'preview');
-const FILES=['index.html','style.css','manifest.json','logo.png','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','favicon.ico','favicon-32.png',
- 'js/data.js','js/art.js','js/engine.js','js/ui.js','js/v31.js','js/v35.js','js/auto.js','js/problems.js','js/feel.js','js/craft.js','js/disaster.js','js/difficulty.js','js/worlds.js','js/links.js','js/districts.js','js/visitors.js','js/minigames.js','js/gate.js','js/mega.js','js/chapters.js','js/away.js','js/world.js','js/explore.js','js/rare.js','js/beams.js','js/terraform.js','js/supply.js','js/guides.js','js/dev.js','js/pace.js','js/intro.js','js/status.js'];
+// the same files the live game caches offline, so a new file in sw.js FILES is picked up here by itself
+const FILES=eval(fs.readFileSync(path.join(root,'sw.js'),'utf8').match(/const FILES=(\[.*?\]);/)[1]).filter(f=>f!=='./');
 const VER=(fs.readFileSync(path.join(root,'index.html'),'utf8').match(/GAME_VERSION='([^']+)'/)||[])[1]||'4.0.0';
-fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(path.join(out,'js'),{recursive:true});
+fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});
 for(const f of FILES){let t=fs.readFileSync(path.join(root,f));
  if(f==='js/engine.js'){t=t.toString();const n=t.length;
   t=t.replace(/'starcolony_save/g,"'starcolony35p_save");   // every save key (the Test Lab's sclab_ keys come from these)
-  if(/'starcolony_save/.test(t))throw new Error('engine.js still uses a live save key');}
- if(f==='index.html')t=t.toString().replace('<title>Star Colony</title>','<title>Star Colony 4.0 Preview</title>').replace('content="Star Colony">','content="SC 4.0 Preview">');
- if(f==='manifest.json'){const m=JSON.parse(t);m.name='Star Colony 4.0 Preview';m.short_name='SC Preview';m.id='./';m.start_url='./';m.scope='./';t=JSON.stringify(m,null,1)}
- fs.writeFileSync(path.join(out,f),t)}
+  if(/'starcolony_save/.test(t))throw new Error('engine.js still uses a live save key');
+  // the Test Lab keeps its usual sclab_ keys (js/dev.js writes them by name)
+  const lk="k.replace('starcolony','sclab')";if(!t.includes(lk))throw new Error('engine.js lab key rule not found');t=t.replace(lk,"k.replace(/starcolony(35p)?/,'sclab')");}
+ if(f==='index.html')t=t.toString().replace('<title>Star Colony</title>','<title>Star Colony '+VER+' Preview</title>').replace('content="Star Colony">','content="SC Preview">');
+ if(f==='manifest.json'){const m=JSON.parse(t);m.name='Star Colony Preview';m.short_name='SC Preview';m.id='./';m.start_url='./';m.scope='./';t=JSON.stringify(m,null,1)}
+ fs.mkdirSync(path.dirname(path.join(out,f)),{recursive:true});fs.writeFileSync(path.join(out,f),t)}
 fs.writeFileSync(path.join(out,'status.json'),JSON.stringify({maintenance:false,version:VER,message:''}));
 const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8').replace(/const VERSION='[^']*';/,`const VERSION='star-colony-preview-${VER}';`)
- .replace(/caches\.keys\(\)\.then\(ks=>Promise\.all\(ks\.filter\(k=>k!==VERSION\)/,"caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('star-colony-preview-')&&k!==VERSION)");
+ .replace("k.startsWith('star-colony-v')","k.startsWith('star-colony-preview-')");
 if(!sw.includes("startsWith('star-colony-preview-')"))throw new Error('sw.js cleanup rule not found');
 fs.writeFileSync(path.join(out,'sw.js'),sw);
 console.log('preview built:',VER,FILES.length+2,'files');

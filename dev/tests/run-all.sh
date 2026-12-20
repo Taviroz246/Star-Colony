@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs Star Colony test suites against the game folder (two levels up) and prints one line per suite.
-# Needs: Node 20+, Google Chrome at C:/Program Files/Google/Chrome/Application/chrome.exe, and once:
+# Needs: Node 20+, a browser (see browser() in s2lib.mjs; on Linux: docs/remote-workflow.md), and once:
 #   cd dev/tests && npm install
 # Usage (Git Bash, from anywhere):  bash dev/tests/run-all.sh                 # all suites (before a merge or release)
 #                                   bash dev/tests/run-all.sh s13met s25lab   # only the named suites (during work)
