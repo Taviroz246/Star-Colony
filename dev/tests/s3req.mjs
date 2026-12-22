@@ -14,7 +14,7 @@ for (const dev of (process.env.DEVS || 'phone,pc,hd,short').split(',')) {
   await E(() => { paused = true; S.pop = 82; S.rs = 31; tick(.1); S.pop = 82; S.rs = 31; renderRes() });
   const ban = await E(() => ({ goal: document.getElementById('goal').textContent, next: document.getElementById('stnext').textContent }));
   check(dev, 'Goal banner lists each requirement with progress', /Colonists 82 \/ 250/.test(ban.goal) && /Research 31 \/ 2,500/.test(ban.goal), ban.goal);
-  check(dev, 'Stage bar uses full words', ban.next === 'Next: Settlement · 250 colonists, 2,500 research', ban.next);
+  check(dev, 'Stage bar names the next stage (4.0.3: requirements live in the goal banner)', ban.next === 'Next stage: Settlement', ban.next);
   await p.screenshot({ path: `${out}/g2-${dev}-banner.png` });
   await E(() => { S.rs = 2600; renderRes() });
   const ok = await E(() => ({ t: document.getElementById('goal').textContent, okN: document.querySelectorAll('#goal .req.ok').length }));

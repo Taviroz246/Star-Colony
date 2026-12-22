@@ -122,14 +122,24 @@ $('res').addEventListener('mouseover',e=>{const r=e.target.closest('[data-k]');i
 
 // ---------- Layout mode: select several buildings, move them together ----------
 function renderLBar(){const b=$('lbar');if(!layoutMode){b.className='panel';b.innerHTML='';return}b.className='panel on';
- b.innerHTML=`<span>${lsel.size?`<b>${lsel.size}</b> selected · tap where the top-left goes`:'Tap buildings to select'}</span><button data-l="all">All</button>${lsel.size?'<button data-l="clr">Clear</button>':''}<button class="g" data-l="done">Done</button>`}
+ b.innerHTML=`<span>${lsel.size?`<b>${lsel.size}</b> selected · tap where the top-left goes`:'Tap buildings to select'}</span><button data-l="all">All</button>${lsel.size?'<button data-l="clr">Clear</button>':''}${lsel.size?`<button class="red" data-l="del">${lDelArm?`Tap again: demolish ${lsel.size} (+${fmt(lDelRefund().cr)})`:'Demolish'}</button>`:''}<button class="g" data-l="done">Done</button>`}
+// 4.0.3: demolish every selected building at once (same rules as one building: +50% of its base cost back, wonders stay)
+let lDelArm=false;
+const lKeep=t=>B[t].wonder||(typeof MEGAS!=='undefined'&&MEGAS[t]);   // Warp Gate, Dyson and megaprojects are never demolished
+function lDelRefund(){const p=P(),r={cr:0,mi:0};lsel.forEach(i=>{const g=p.grid[i];if(!g)return;if(lKeep(g.t))return;const d=B[g.t];for(const k in d.cost)if(k==='cr'||k==='mi')r[k]+=d.cost[k]*.5});return r}
+function layoutDemolish(){const p=P(),r=lDelRefund();let n=0,w=0;
+ lsel.forEach(i=>{const g=p.grid[i];if(!g)return;if(lKeep(g.t)){w++;return}p.grid[i]=null;n++;const[x,y]=tileXY(i);spawn('stone',x*TS+TS/2,TOP+y*TS+10*U,6)});
+ S.cr+=r.cr;S.mi+=r.mi;lsel.clear();lDelArm=false;sfx('del');wKey='';renderLBar();renderRes();save();
+ toast(`Demolished <b>${n}</b> building${n===1?'':'s'} · +${fmt(r.cr)} credits${r.mi?` · +${fmt(r.mi)} minerals`:''}${w?`<br><span style="font-size:12px">Big structures stay: ${w} kept.</span>`:''}`)}
 $('lbar').addEventListener('click',e=>{const a=e.target.closest('[data-l]');if(!a)return;const k=a.dataset.l;
+ if(k!=='del')lDelArm=false;
+ if(k==='del'){if(!lDelArm){lDelArm=true;sfx('click');renderLBar();return}layoutDemolish();return}
  if(k==='done')exitLayout();else if(k==='clr'){lsel.clear();renderLBar()}else if(k==='all'){lsel.clear();bldList().forEach(i=>lsel.add(i));renderLBar()}});
 function enterLayout(){layoutMode=true;sel=null;moving=null;lsel.clear();renderBuild();renderBottom();renderLBar();mhKey='';toast('<b>Layout mode</b><br><span style="font-size:12px">Tap buildings to select them, then tap a free spot to move the whole group. Tap <b>All</b> to move your entire layout.</span>')}
 function exitLayout(quiet){if(!layoutMode)return;layoutMode=false;lsel.clear();renderBottom();renderLBar();mhKey='';if(!quiet)toast('Layout saved')}
 $('bLay').onclick=()=>{if(!P().col){showColonize(S.cur);return}layoutMode?exitLayout():enterLayout()};
 function layoutTap(i){const p=P(),g=p.grid[i];
- if(g){if(lsel.has(i))lsel.delete(i);else lsel.add(i);sfx('click');renderLBar();return}
+ if(g){if(lsel.has(i))lsel.delete(i);else lsel.add(i);lDelArm=false;sfx('click');renderLBar();return}
  if(!lsel.size){toast('Tap buildings first to select them');return}
  const L=[...lsel].map(j=>tileXY(j)),mx=Math.min(...L.map(a=>a[0])),my=Math.min(...L.map(a=>a[1])),[tx,ty]=tileXY(i),dx=tx-mx,dy=ty-my,n=p.size;
  if(!dx&&!dy)return;
