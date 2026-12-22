@@ -15,10 +15,17 @@ const reqLine=k=>stageReqs(k).map(r=>`<span class="req${r.ok?' ok':''}">${r.ok?'
 // which stage a goal is about ("Reach the Settlement stage"), or -1
 const goalStage=m=>{const r=m&&/^Reach the (.+) stage$/.exec(m[0]);return r?STAGES.findIndex(s=>s.n===r[1]):-1};
 const _renderRes38=renderRes;
+// 4.0.3: one target. The stage bar names the next stage; the goal banner is "step x/y" on the way there
+// (the goals between two "Reach the X stage" goals), so players see one path, not two main goals.
+function goalStep(){const i=S.mis;if(!GOALS[i])return null;let a=i-1;while(a>=0&&goalStage(GOALS[a])<1)a--;let b=i;while(b<GOALS.length&&goalStage(GOALS[b])<1)b++;
+ if(b>=GOALS.length)return null;return{n:i-a,of:b-a,to:STAGES[goalStage(GOALS[b])].n}}
 renderRes=function(){_renderRes38();const nx=STAGES[S.stage+1];
- if(nx){const parts=[`${fmt(nx.pop)} colonists`];if(nx.rs)parts.push(`${fmt(nx.rs)} research`);if(nx.pl)parts.push(`${nx.pl} worlds`);if(nx.parts)for(const q in nx.parts)parts.push(`${fmt(nx.parts[q])} ${RN[q]}`);$('stnext').textContent=`Next: ${nx.n} · ${parts.join(', ')}`}
- const m=GOALS[S.mis],k=goalStage(m);
- if(k>0&&!S._short&&!(S._r<1))$('goal').innerHTML=`${ic('goal')}<span>${m[0]} <span class="rw">${costHtml(m[2])}</span><br><span class="reqs">${reqLine(k)}</span></span>`};
+ if(nx)$('stnext').textContent=`Next stage: ${nx.n}`;
+ const m=GOALS[S.mis],k=goalStage(m),st=goalStep();
+ if(S._short||S._r<1)return;
+ const pre=st?`<span class="step">${st.n===st.of?`Last step to ${st.to}`:`Step ${st.n}/${st.of} to ${st.to}`}</span>`:'';
+ if(k>0)$('goal').innerHTML=`${ic('goal')}<span>${pre}${m[0]} <span class="rw">${costHtml(m[2])}</span><br><span class="reqs">${reqLine(k)}</span></span>`;
+ else if(m)$('goal').innerHTML=`${ic('goal')}<span>${pre}${m[0]} <span class="rw">${costHtml(m[2])}</span></span>`};
 // tap the goal banner: how to get there (or, during a shortage, how to fix it)
 function stageHelp(k){const st=STAGES[k],pi=S.cur,btn=t=>B[t]&&B[t].st<=S.stage&&(!B[t].pl||B[t].pl===PLANETS[pi].id)?`<button class="btn g" data-pfix="${t}">${img(t)}${B[t].n}</button>`:'';
  const how={pop:()=>fixers('house',pi).map(([t])=>btn(t)).join('')+btn('farm')+btn('oxy'),rs:()=>btn('lab')+btn('uni')+btn('qins')+(pi===0?btn('ext'):''),pl:()=>`<button class="btn g" id="gPl">${ic('map')}Planets</button>`,circ:()=>btn('fab'),hull:()=>btn('fab'),cryo:()=>btn('fab')};
@@ -54,7 +61,7 @@ function bcardHtml(t,locked,phone,open){const d=B[t],pi=S.cur,m=1,mk=[],us=[],nt
  if(d.en<0)us.push(chip('en',d.en+' energy'));
  if(d.jobs)us.push(chip('jobs',d.jobs+' workers'));
  const fk=Object.keys(FEED).find(q=>FEED[q]===t);
- if(fk!==undefined)nt.push(+fk===pi?`${ic(PLANETS[pi].u)}Feed with ${RN[PLANETS[pi].u]} by beam: +25%`:`${ic(PLANETS[+fk].u)}Fed with ${RN[PLANETS[+fk].u]} on ${PLANETS[+fk].n} only`);
+ if(fk!==undefined)nt.push(+fk===pi?`${ic(PLANETS[pi].u)}Feed with ${RN[PLANETS[pi].u]} by beam: +25%`:(typeof xfxOf==='function'&&xfxOf(t,pi)?`${ic(PLANETS[+fk].u)}Feed with ${RN[PLANETS[+fk].u]}: ship it here from ${PLANETS[+fk].n} by Orbital Relay (Metropolis)`:`${ic(PLANETS[+fk].u)}Fed with ${RN[PLANETS[+fk].u]} on ${PLANETS[+fk].n} only`));
  if(d.dep)nt.push(`${ic('ext')}Must stand on a crystal deposit`);
  if(d.pl)nt.push(`${ic('map')}${PLANETS.find(p=>p.id===d.pl).n} only`);
  if(d.noLuna)nt.push(`${ic('map')}Not on Luna`);

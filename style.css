@@ -481,3 +481,7 @@ body.exploring #build{opacity:.35;pointer-events:none;filter:grayscale(.6)}body.
  #bcard.chip.open .bhint{display:none}
  #gridwrap.bchip #clock,#gridwrap.bchip #modehint{display:none!important}
 }
+
+#lbar{max-width:calc(100% - 12px);flex-wrap:wrap;justify-content:center}
+#lbar button.red{background:#5c1620;border-color:#f87171;color:#ffd6d6}
+#goal .step{display:block;font-size:11px;font-weight:600;letter-spacing:.04em;color:#7fe3ff;text-transform:uppercase;margin-bottom:1px}
